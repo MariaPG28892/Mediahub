@@ -21,14 +21,14 @@
             <input type="hidden" name="tipo" value="serie">
             <input type="hidden" name="modulo" value="series">
 
-            <input type="text" name="nombre" placeholder="Escribe el nombre de la lista..." required class="input-neon">
+            <input type="text" name="nombre" aria-label="Nombre de la nueva lista" placeholder="Escribe el nombre de la lista..." required class="input-neon">
             <button type="submit" class="btn-editar">
                 Crear lista
             </button>
         </form>
         {{--Filtro --}}
         <form method="GET" style="margin-top:25px;">
-            <select name="tipo" onchange="this.form.submit()" class="select-neon">
+            <select name="tipo" aria-label="Filtrar mis elementos" onchange="this.form.submit()" class="select-neon">
                 <option value="pendientes" {{ $tipo == 'pendientes' ? 'selected' : '' }}>Pendientes</option>
                 <option value="vistas" {{ $tipo == 'vistas' ? 'selected' : '' }}>Vistas</option>
                 <option value="favoritos" {{ $tipo == 'favoritos' ? 'selected' : '' }}>Favoritos</option>

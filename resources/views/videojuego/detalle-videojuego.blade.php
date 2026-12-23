@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Detalle Juego')
+@section('tiene_h1', '1')
 
 @section('styles')
     <link rel="stylesheet" href="{{ asset('adminlte/dist/css/mediahub-secciones.css') }}">
@@ -113,7 +114,7 @@
                                 @csrf
                                 <input type="hidden" name="videojuego_id" value="{{ $juego['id'] }}">
                                 <div class="detalle-media-list-row">
-                                    <select name="lista_id" class="detalle-media-select" required>
+                                    <select name="lista_id" aria-label="Elegir lista" class="detalle-media-select" required>
                                         <option value="">Selecciona...</option>
                                             @foreach($listas as $lista)
                                                 <option value="{{ $lista->id }}">
@@ -181,7 +182,7 @@
         {{-- LISTA RESEÑAS --}}
         <div class="reseñas-seccion">
             <div class="reseñas-lista">
-                <h4 class="reseñas-title">Lista de reseñas:</h4>
+                <h3 class="reseñas-title">Lista de reseñas:</h3>
                 @forelse($resenas as $resena)
                     <div class="reseña-card">
                         <div class="reseña-header">

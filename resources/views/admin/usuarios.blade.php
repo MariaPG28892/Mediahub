@@ -50,7 +50,7 @@
                             {{-- CAMBIAR ROL --}}
                             <form method="POST" action="{{ route('admin_cambiar_rol', $user->id) }}">
                                 @csrf
-                                <select name="role" class="gestor-btn select-rol">
+                                <select name="role" aria-label="Rol de {{ $user->nombre_usuario }}" class="gestor-btn select-rol">
                                     <option value="user" @if($user->role=='user') selected @endif>Usuario</option>
                                     <option value="gestor" @if($user->role=='gestor') selected @endif>Gestor</option>
                                     <option value="admin" @if($user->role=='admin') selected @endif>Admin</option>

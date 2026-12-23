@@ -22,23 +22,23 @@
             @csrf
             @method('PUT')
 
-            <label>Cambiar foto</label>
-            <input type="file" name="foto">
+            <label for="foto">Cambiar foto</label>
+            <input type="file" id="foto" name="foto">
 
-            <label>Nombre</label>
-            <input type="text" name="name" value="{{ old('name', $usuario->name) }}">
+            <label for="name">Nombre</label>
+            <input type="text" id="name" name="name" value="{{ old('name', $usuario->name) }}">
 
-            <label>Fecha de nacimiento</label>
-            <input type="date" name="fecha_nacimiento" value="{{ old('fecha_nacimiento', $usuario->fecha_nacimiento) }}">
+            <label for="fecha_nacimiento">Fecha de nacimiento</label>
+            <input type="date" id="fecha_nacimiento" name="fecha_nacimiento" value="{{ old('fecha_nacimiento', $usuario->fecha_nacimiento) }}">
 
-            <label>Email</label>
-            <input type="email" name="email" value="{{ old('email', $usuario->email) }}">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" value="{{ old('email', $usuario->email) }}">
 
-            <label>Teléfono</label>
-            <input type="text" name="telefono" value="{{ old('telefono', $usuario->telefono) }}">
+            <label for="telefono">Teléfono</label>
+            <input type="text" id="telefono" name="telefono" value="{{ old('telefono', $usuario->telefono) }}">
 
-            <label>Biografía</label>
-            <textarea name="biografia">{{ old('biografia', $usuario->biografia) }}</textarea>
+            <label for="biografia">Biografía</label>
+            <textarea id="biografia" name="biografia">{{ old('biografia', $usuario->biografia) }}</textarea>
 
             <button type="submit">
                 Guardar cambios

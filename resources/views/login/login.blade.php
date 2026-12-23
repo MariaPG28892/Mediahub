@@ -8,10 +8,10 @@
     <link rel="stylesheet" href="{{ asset('adminlte/dist/css/mediahub-login.css') }}">
 </head>
 <body class="mediahub-login-body">
-    <div class="login-wrapper">
+    <main class="login-wrapper">
         <div class="register-box">
             <div class="register-logo">
-                <b>MEDIAHUB</b>
+                <b role="heading" aria-level="1">MEDIAHUB</b>
                 <div class="arcade-subtitle">ACCESO AL SISTEMA</div>
             </div>
             <div class="card mediahub-card">
@@ -43,7 +43,7 @@
                 </form>
             </div>
         </div>
-    </div>
+    </main>
     <script src="{{ asset('assets/js/pages/login/login.js') }}"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('titulo', 'Series')
+@section('title', 'Series')
 
 @section('styles')
     <link rel="stylesheet" href="{{ asset('adminlte/dist/css/mediahub-secciones.css') }}">
@@ -113,7 +113,7 @@
             @foreach($series as $serie)
                 <a href="{{ route('ver_detalle_serie', $serie['id']) }}" class="card-media-link">
                     <div class="card-media">
-                        <img loading="lazy" src="https://image.tmdb.org/t/p/w500{{ $serie['poster_path'] ?? '/no-poster.png' }}" alt="{{ $serie['name'] ?? 'Sin título' }}">
+                        <img loading="lazy" src="https://image.tmdb.org/t/p/w500{{ $serie['poster_path'] ?? '/no-poster.png' }}" alt="">
                         <div class="titulo-media">
                             {{ $serie['name'] ?? 'Sin título' }}
                         </div>

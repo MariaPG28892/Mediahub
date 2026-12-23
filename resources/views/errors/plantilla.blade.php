@@ -1,9 +1,10 @@
 @extends('layouts.app')
 
 @section('title', trim($__env->yieldContent('titulo')))
+@section('tiene_h1', '1')
 
 @section('content')
-    <main class="error-pagina">
+    <div class="error-pagina">
         <p class="error-codigo">@yield('codigo')</p>
         <h1 class="error-titulo">@yield('titulo')</h1>
         <p class="error-texto">@yield('mensaje')</p>
@@ -13,5 +14,5 @@
                 {{ auth()->check() ? 'Volver al inicio' : 'Ir al login' }}
             </a>
         </div>
-    </main>
+    </div>
 @endsection

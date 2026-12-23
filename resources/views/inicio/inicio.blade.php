@@ -12,19 +12,19 @@
         <a href="{{route('inicio_peliculas')}}" class="arcade-opcion">
             <div class="arcade-categoria"></div>
             <img src="{{Storage::url('pelicula.png')}}" alt="">
-            <h3>Películas</h3>
+            <h2>Películas</h2>
         </a>
         {{-- Series --}}
         <a href="{{route('inicio_series')}}" class="arcade-opcion">
             <div class="arcade-categoria"></div>
             <img src="{{Storage::url('series.png')}}" alt="">
-            <h3>Series</h3>
+            <h2>Series</h2>
         </a>
         {{-- Videojuegos --}}
         <a href="{{route('inicio_videojuegos')}}" class="arcade-opcion">
             <div class="arcade-categoria"></div>
             <img src="{{ Storage::url('mando.png') }}" alt="">
-            <h3>Videojuegos</h3>
+            <h2>Videojuegos</h2>
         </a>
     </div>
 @endsection

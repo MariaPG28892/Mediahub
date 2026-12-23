@@ -1,4 +1,4 @@
-<nav class="navbar-arcade">
+<nav class="navbar-arcade" aria-label="Principal">
     <div class="menu-toggle" onclick="toggleMenu()">
         <i class="fas fa-bars"></i>
     </div>

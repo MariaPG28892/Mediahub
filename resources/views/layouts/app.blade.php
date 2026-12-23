@@ -16,6 +16,8 @@
 
     <body class="hold-transition sidebar-mini">
 
+    <a href="#contenido" class="saltar-contenido">Saltar al contenido</a>
+
     <div class="wrapper">
 
         {{-- NAVBAR --}}
@@ -26,11 +28,14 @@
         @include('layouts.mensajes')
         
         {{-- CONTENIDO --}}
-        <div class="content-wrapper" style="overflow: visible; transform: none;">
+        <main id="contenido" class="content-wrapper" style="overflow: visible; transform: none;">
+            @if(! $__env->hasSection('tiene_h1'))
+                <h1 class="solo-lectores">@yield('title', 'MediaHub')</h1>
+            @endif
             <section class="content">
                 @yield('content')
             </section>
-        </div>
+        </main>
 
         {{-- FOOTER --}}
         @include('layouts.footer')
