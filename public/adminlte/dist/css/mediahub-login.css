@@ -462,3 +462,9 @@ a:hover {
     outline: 2px solid #fff;
     outline-offset: 3px;
 }
+
+/* overflow: clip recorta el brillo animado sin crear un contenedor desplazable
+   (con hidden, un scrollIntoView o el foco podían desplazar el contenido de la tarjeta) */
+.mediahub-card {
+    overflow: clip;
+}

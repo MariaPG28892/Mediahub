@@ -970,3 +970,14 @@
     }
     
 }
+/* foco de teclado en las tarjetas: el enlace queda recortado por el overflow de la tarjeta,
+   así que el contorno se dibuja en la propia tarjeta */
+.perfil-container .card a:focus-visible {
+    outline: none;
+}
+
+.perfil-container .card:has(a:focus-visible) {
+    outline: 3px solid #00f7ff;
+    outline-offset: 3px;
+    box-shadow: 0 0 18px rgba(0, 247, 255, 0.45);
+}
