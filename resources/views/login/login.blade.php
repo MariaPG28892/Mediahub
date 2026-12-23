@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <title>Login</title>
     <link rel="icon" href="{{ Storage::url('favicon.ico') }}">
-    <link rel="stylesheet" href="{{ asset('adminlte/dist/css/adminlte.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('adminlte/dist/css/adminlte-login.min.css') }}">
     <link rel="stylesheet" href="{{ asset('adminlte/dist/css/mediahub-login.css') }}">
 </head>
 <body class="mediahub-login-body">
