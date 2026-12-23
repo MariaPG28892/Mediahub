@@ -81,6 +81,8 @@ class SerieController extends Controller
         $creditos = app(TmdbService::class)->getCreditosSerie($id);
         $actores = array_slice($creditos['cast'] ?? [], 0, 12);
         $trailer = app(TmdbService::class)->claveTrailer($serie);
+        $proveedores = app(TmdbService::class)->proveedores($serie);
+        $recomendadas = app(TmdbService::class)->recomendadas($serie, $this->idsOcultos('serie'));
         $temporadas = collect($serie['seasons'] ?? [])
             ->where('season_number', '>', 0)
             ->map(fn ($t) => [
@@ -118,7 +120,7 @@ class SerieController extends Controller
 
         $oculta = $this->estaOculto('serie', $id, $usuario);
 
-        return view('serie.detalle-serie', compact('trailer', 'temporadas', 'creadores', 'serie','actores','estado','puntuacion','serieBD','generosBD','resenas','miResena','resumenResenas','listaResenas','listas', 'oculta'));
+        return view('serie.detalle-serie', compact('proveedores', 'recomendadas', 'trailer', 'temporadas', 'creadores', 'serie','actores','estado','puntuacion','serieBD','generosBD','resenas','miResena','resumenResenas','listaResenas','listas', 'oculta'));
     }
 
      /**

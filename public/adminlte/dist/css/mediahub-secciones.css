@@ -1780,3 +1780,216 @@ body {
     .barra-unificada .form-busqueda:last-child .boton-busqueda { width: 100%; }
     .barra-unificada .form-busqueda:first-child .boton-busqueda { width: auto; }
 }
+
+/* Tráiler: botón de play grande sobre la imagen de la cabecera */
+.detalle-hero .detalle-trailer-btn {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    right: 9%;
+    transform: translateY(-50%);
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border-radius: 0;
+    color: #fff;
+    box-shadow: none;
+}
+
+.detalle-hero .detalle-trailer-btn:hover { transform: translateY(-50%); box-shadow: none; }
+
+.trailer-play {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    height: 88px;
+    padding-left: 6px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #00f6ff, #9b6bff);
+    color: #07071a;
+    font-size: 32px;
+    box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.12), 0 10px 34px rgba(0, 247, 255, 0.45);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.trailer-texto {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+.detalle-trailer-btn:hover .trailer-play,
+.detalle-trailer-btn:focus-visible .trailer-play {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 14px rgba(255, 255, 255, 0.18), 0 12px 40px rgba(0, 247, 255, 0.6);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .trailer-play { animation: trailer-pulso 2.6s ease-out infinite; }
+    .detalle-trailer-btn:hover .trailer-play { animation: none; }
+}
+
+@keyframes trailer-pulso {
+    0%   { box-shadow: 0 0 0 0 rgba(0, 246, 255, 0.5), 0 10px 34px rgba(0, 247, 255, 0.45); }
+    70%  { box-shadow: 0 0 0 22px rgba(0, 246, 255, 0), 0 10px 34px rgba(0, 247, 255, 0.45); }
+    100% { box-shadow: 0 0 0 0 rgba(0, 246, 255, 0), 0 10px 34px rgba(0, 247, 255, 0.45); }
+}
+
+@media (max-width: 991px) {
+    .detalle-hero .detalle-trailer-btn { top: 38%; right: 50%; transform: translate(50%, -50%); }
+    .detalle-hero .detalle-trailer-btn:hover { transform: translate(50%, -50%); }
+    .trailer-play { width: 68px; height: 68px; font-size: 24px; }
+}
+
+/* ===== Dónde verla y recomendadas ===== */
+.donde-ver { margin: 26px 0 0; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+
+.donde-ver-grupo { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; }
+
+.donde-ver-etiqueta { flex: 0 0 190px; margin: 0; color: #cfd3e6; font-size: 14px; font-weight: 600; }
+
+.donde-ver-lista { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+
+.donde-ver-lista img {
+    display: block;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: #111;
+}
+
+.donde-ver-fuente { margin: 6px 0 0; color: #b7bdd6; font-size: 13px; }
+
+.donde-ver-fuente a { color: #00f7ff; text-decoration: underline; margin-left: 6px; }
+
+.donde-ver-fuente a:hover { color: #fff; }
+
+.donde-ver-fuente a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 4px; }
+
+.recomendadas { margin: 36px 0 10px; }
+
+.recomendadas-titulo {
+    margin: 0 0 6px;
+    color: #fff;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+/* mismo estilo que los carruseles del perfil */
+.recomendadas-carrusel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 0 50px;
+}
+
+.recomendadas-fila {
+    display: flex;
+    gap: 16px;
+    margin: 0;
+    padding: 20px;
+    list-style: none;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    width: 100%;
+}
+
+.recomendadas-fila::-webkit-scrollbar { display: none; }
+
+.recomendadas-fila li { flex: 0 0 140px; }
+
+.recomendada {
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(0, 247, 255, 0.15);
+    box-shadow: 0 0 10px rgba(0, 247, 255, 0.1);
+    color: #fff;
+    text-align: center;
+    text-decoration: none;
+    transition: 0.3s ease;
+}
+
+.recomendada:hover,
+.recomendada:focus-visible {
+    transform: scale(0.99) translateY(-5px);
+    box-shadow: 0 0 18px #ff00ff;
+    border-color: #00f7ff;
+}
+
+.recomendada:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+.recomendada img {
+    display: block;
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+    transition: 0.3s ease;
+}
+
+.recomendada:hover img,
+.recomendada:focus-visible img { transform: scale(1.05); filter: brightness(1.1) saturate(1.2); }
+
+.recomendada-nombre {
+    display: block;
+    padding: 8px 8px 2px;
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+.recomendada-nota { display: block; padding: 0 8px 8px; color: #ffd166; font-size: 12px; }
+
+.recomendadas-flecha {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    border: 1.5px solid transparent;
+    /* cristal: relleno translúcido y borde en degradado */
+    background:
+        linear-gradient(rgba(14, 14, 34, 0.5), rgba(14, 14, 34, 0.5)) padding-box,
+        linear-gradient(135deg, rgba(0, 246, 255, 0.85), rgba(155, 107, 255, 0.85)) border-box;
+    backdrop-filter: blur(8px);
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(0, 247, 255, 0.18);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.recomendadas-flecha[hidden] { display: none; }
+
+.recomendadas-flecha.izquierda { left: 0; }
+
+.recomendadas-flecha.derecha { right: 0; }
+
+.recomendadas-flecha:hover {
+    transform: translateY(-50%) scale(1.08);
+    background:
+        linear-gradient(135deg, rgba(0, 246, 255, 0.6), rgba(155, 107, 255, 0.6)) padding-box,
+        linear-gradient(135deg, rgba(0, 246, 255, 0.85), rgba(155, 107, 255, 0.85)) border-box;
+    box-shadow: 0 6px 24px rgba(0, 247, 255, 0.4);
+}
+
+.recomendadas-flecha:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+@media (max-width: 575px) {
+    .donde-ver-etiqueta { flex-basis: 100%; }
+    .recomendadas-carrusel { padding: 0 6px; }
+    .recomendadas-fila { padding: 14px 6px; }
+    .recomendadas-flecha { display: none !important; }
+}

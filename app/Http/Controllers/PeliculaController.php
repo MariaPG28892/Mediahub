@@ -87,6 +87,8 @@ class PeliculaController extends Controller
 
         $tmdb = app(TmdbService::class);
         $trailer = $tmdb->claveTrailer($pelicula);
+        $proveedores = $tmdb->proveedores($pelicula);
+        $recomendadas = $tmdb->recomendadas($pelicula, $this->idsOcultos('pelicula'));
         $crew = collect($creditos['crew'] ?? []);
         $equipo = [
             'Dirección' => $crew->where('job', 'Director')->pluck('name')->unique()->take(3)->all(),
@@ -128,7 +130,7 @@ class PeliculaController extends Controller
         //Para que el gestor pueda ocultar el contenido si lo ve necesario (403 para el resto)
         $oculta = $this->estaOculto('pelicula', $id, $usuario);
 
-        return view('pelicula.detalle-pelicula', compact('trailer', 'equipo', 'datos', 'pelicula', 'actores', 'estado', 'puntuacion', 'peliculaBD', 'generosBD', 'resenas', 'miResena', 'resumenResenas', 'listaResenas', 'listas', 'oculta'));
+        return view('pelicula.detalle-pelicula', compact('proveedores', 'recomendadas', 'trailer', 'equipo', 'datos', 'pelicula', 'actores', 'estado', 'puntuacion', 'peliculaBD', 'generosBD', 'resenas', 'miResena', 'resumenResenas', 'listaResenas', 'listas', 'oculta'));
     }
 
     /**

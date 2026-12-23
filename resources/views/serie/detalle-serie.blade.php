@@ -76,6 +76,7 @@
                     <p class="detalle-media-label">Sinopsis</p>
                     <p class="detalle-media-text">{{ $serie['overview'] }}</p>
                     @include('layouts.ficha-datos', ['items' => ['Creada por' => $creadores]])
+                    @include('layouts.donde-ver', ['proveedores' => $proveedores ?? null])
                     {{-- ESTADO EMISIÓN --}}
                     <p class="detalle-media-label">Estado de emisión</p>
                     <p class="detalle-media-text">{{ match ($serie['status'] ?? null) {
@@ -181,6 +182,8 @@
                 </div>
             </div>
         </div>
+        @include('layouts.recomendadas', ['recomendadas' => $recomendadas ?? [], 'rutaDetalle' => 'ver_detalle_serie', 'campoTitulo' => 'name', 'encabezado' => 'Si te gustó esta serie'])
+
         @include('layouts.resenas-detalle', [
             'guardarRoute' => 'guardar_resena_serie', 'campo' => 'serie_id', 'itemId' => $serie['id'],
             'actualizarRoute' => 'actualizar_resena_serie', 'eliminarRoute' => 'eliminar_resena_serie', 'tipoTexto' => 'serie',

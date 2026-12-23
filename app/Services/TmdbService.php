@@ -20,7 +20,7 @@ class TmdbService
     private const TTL_BUSQUEDAS = 600;   // 10 min
     private const TTL_DETALLES = 86400;  // 24 h: detalles y créditos
     // Detalle con los vídeos incluidos (tráiler) en la misma petición, en español, inglés o sin idioma
-    private const CON_VIDEOS = ['append_to_response' => 'videos', 'include_video_language' => 'es,en,null'];
+    private const CON_VIDEOS = ['append_to_response' => 'videos,watch/providers,recommendations', 'include_video_language' => 'es,en,null'];
 
     //Realizo un constructor que me guarde la URL y el token del archivo .env para poder usarlo más facilmente.
     public function __construct()
@@ -184,6 +184,47 @@ class TmdbService
             ->sortByDesc(fn ($v) => (($v['type'] ?? '') === 'Trailer' ? 2 : 0) + (($v['iso_639_1'] ?? '') === 'es' ? 1 : 0));
 
         return $videos->first()['key'] ?? null;
+    }
+
+    /**
+     * Dónde ver un título en España (datos de JustWatch que da TMDB), a partir del detalle ya pedido.
+     * Devuelve null si no hay ninguna plataforma.
+     */
+    public function proveedores(array $detalle, string $pais = 'ES'): ?array
+    {
+        $region = $detalle['watch/providers']['results'][$pais] ?? null;
+        if (!is_array($region)) {
+            return null;
+        }
+
+        $limpiar = fn (string $clave) => collect($region[$clave] ?? [])
+            ->filter(fn ($p) => !empty($p['provider_name']) && !empty($p['logo_path']))
+            ->sortBy('display_priority')
+            ->map(fn ($p) => ['nombre' => $p['provider_name'], 'logo' => $p['logo_path']])
+            ->values()
+            ->all();
+
+        $grupos = ['incluido' => $limpiar('flatrate'), 'alquiler' => $limpiar('rent'), 'compra' => $limpiar('buy')];
+        if (!array_filter($grupos)) {
+            return null;
+        }
+
+        return $grupos + ['enlace' => $region['link'] ?? null];
+    }
+
+    /**
+     * Títulos recomendados a partir del detalle ya pedido: solo con póster y sin contenido adulto.
+     * $ocultos son los ids que el gestor ha ocultado.
+     */
+    public function recomendadas(array $detalle, array $ocultos = [], int $max = 12): array
+    {
+        $resultados = $this->filtrarPeliculas($detalle['recommendations'] ?? []);
+
+        return collect($resultados['results'] ?? [])
+            ->filter(fn ($r) => !empty($r['poster_path']) && !in_array($r['id'] ?? null, $ocultos))
+            ->take($max)
+            ->values()
+            ->all();
     }
 
     // Detalles de una película

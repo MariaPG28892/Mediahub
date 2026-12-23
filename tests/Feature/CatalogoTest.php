@@ -593,4 +593,78 @@ class CatalogoTest extends TestCase
         $this->actingAs($this->usuario())->get(route('buscar_pelicula', ['q' => 'peli']))
             ->assertOk()->assertDontSee('id="selectOrden"', false);
     }
+
+    /** Simula una película con plataformas y recomendaciones (y una serie, para comprobar la otra ficha). */
+    private function fakeConProveedores(): void
+    {
+        $proveedores = ['results' => [
+            'ES' => [
+                'link' => 'https://www.themoviedb.org/movie/550/watch?locale=ES',
+                'flatrate' => [['provider_name' => 'Plataforma Uno', 'logo_path' => '/uno.jpg', 'display_priority' => 1]],
+                'rent' => [['provider_name' => 'Tienda Dos', 'logo_path' => '/dos.jpg', 'display_priority' => 2]],
+            ],
+            'US' => ['flatrate' => [['provider_name' => 'Solo Americana', 'logo_path' => '/us.jpg', 'display_priority' => 1]]],
+        ]];
+        $recomendaciones = ['results' => [
+            ['id' => 601, 'title' => 'Parecida Uno', 'poster_path' => '/r1.jpg', 'vote_average' => 7.9, 'overview' => 'Algo'],
+            ['id' => 602, 'title' => 'Parecida Oculta', 'poster_path' => '/r2.jpg', 'vote_average' => 6.0, 'overview' => 'Algo'],
+            ['id' => 603, 'title' => 'Parecida Sin Poster', 'poster_path' => null, 'overview' => 'Algo'],
+        ]];
+
+        Http::fake(function (Request $request) use ($proveedores, $recomendaciones) {
+            $url = $request->url();
+
+            return match (true) {
+                str_contains($url, '/credits') => Http::response(['cast' => [], 'crew' => []]),
+                str_contains($url, 'tmdb.test/3/movie/550') => Http::response([
+                    'id' => 550, 'title' => 'Peli Uno', 'poster_path' => '/p.jpg', 'overview' => 'Sinopsis', 'release_date' => '1999-10-15',
+                    'vote_average' => 8.4, 'genres' => [], 'watch/providers' => $proveedores, 'recommendations' => $recomendaciones,
+                ]),
+                str_contains($url, 'tmdb.test/3/tv/77') => Http::response([
+                    'id' => 77, 'name' => 'Serie Uno', 'poster_path' => '/s.jpg', 'overview' => 'Sinopsis', 'first_air_date' => '2020-01-02',
+                    'vote_average' => 7.5, 'genres' => [], 'seasons' => [], 'watch/providers' => ['results' => []],
+                    'recommendations' => ['results' => [['id' => 701, 'name' => 'Serie Parecida', 'poster_path' => '/sr.jpg', 'vote_average' => 8.1, 'overview' => 'Algo']]],
+                ]),
+                default => Http::response([], 404),
+            };
+        });
+    }
+
+    public function test_la_ficha_muestra_donde_verla_solo_en_espana_y_pide_las_plataformas_en_la_misma_peticion(): void
+    {
+        $this->fakeConProveedores();
+
+        $this->actingAs($this->usuario())->get(route('ver_detalle_pelicula', 550))->assertOk()
+            ->assertSee('Dónde verla')->assertSee('Incluido en tu suscripción')->assertSee('Alquiler')
+            ->assertSee('Plataforma Uno')->assertSee('Tienda Dos')->assertSee('JustWatch')
+            ->assertSee('image.tmdb.org/t/p/w92/uno.jpg', false)
+            ->assertDontSee('Solo Americana')->assertDontSee('Compra');
+
+        Http::assertSent(fn (Request $r) => str_contains($r->url(), 'tmdb.test/3/movie/550')
+            && !str_contains($r->url(), 'credits')
+            && str_contains(urldecode($r->url()), 'watch/providers') && str_contains($r->url(), 'recommendations'));
+    }
+
+    public function test_si_no_hay_plataformas_no_se_muestra_la_seccion(): void
+    {
+        $this->fakeConProveedores();
+
+        $this->actingAs($this->usuario())->get(route('ver_detalle_serie', 77))->assertOk()
+            ->assertDontSee('Dónde verla')->assertDontSee('JustWatch');
+    }
+
+    public function test_la_ficha_muestra_recomendadas_sin_poster_ni_ocultas(): void
+    {
+        $this->fakeConProveedores();
+        ContenidoControl::create(['tipo' => 'pelicula', 'api_id' => 602, 'visible' => false]);
+        $usuario = $this->usuario();
+
+        $this->actingAs($usuario)->get(route('ver_detalle_pelicula', 550))->assertOk()
+            ->assertSee('Si te gustó esta película')->assertSee('Parecida Uno')
+            ->assertSee('href="' . route('ver_detalle_pelicula', 601) . '"', false)
+            ->assertDontSee('Parecida Oculta')->assertDontSee('Parecida Sin Poster');
+        $this->actingAs($usuario)->get(route('ver_detalle_serie', 77))->assertOk()
+            ->assertSee('Si te gustó esta serie')->assertSee('Serie Parecida')
+            ->assertSee('href="' . route('ver_detalle_serie', 701) . '"', false);
+    }
 }

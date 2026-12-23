@@ -76,6 +76,7 @@
                     <p class="detalle-media-label">Sinopsis</p>
                     <p class="detalle-media-text">{{ $pelicula['overview'] }}</p>
                     @include('layouts.ficha-datos', ['items' => $equipo + $datos])
+                    @include('layouts.donde-ver', ['proveedores' => $proveedores ?? null])
                     {{--PUNTUACIÓN Y AÑADIR A LISTA--}}
                     <div class="detalle-media-rating-grid">
                         {{--PUNTUACIÓN--}}
@@ -138,6 +139,8 @@
                 </div>
             </div>
         </div>
+
+        @include('layouts.recomendadas', ['recomendadas' => $recomendadas ?? [], 'rutaDetalle' => 'ver_detalle_pelicula', 'campoTitulo' => 'title', 'encabezado' => 'Si te gustó esta película'])
 
         @include('layouts.resenas-detalle', [
             'guardarRoute' => 'guardar_resena', 'campo' => 'pelicula_id', 'itemId' => $pelicula['id'],

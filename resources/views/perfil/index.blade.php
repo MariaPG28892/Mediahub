@@ -73,7 +73,7 @@
             {{-- PELÍCULAS PENDIENTES --}}
             <div id="peliculas-pendientes" class="contenido-pestana activo">
                 <div class="carousel-wrapper">
-                    <button class="boton-carrusel izquierda" onclick="moverCarrusel(this, -1)">‹</button>
+                    <button class="boton-carrusel izquierda" type="button" aria-label="Ver anteriores" onclick="moverCarrusel(this, -1)">‹</button>
                     <div class="carousel">
                         @foreach($peliculasPendientes as $p)
                             <a href="{{ route('ver_detalle_pelicula', $p->tmdb_id) }}" class="card-link">
@@ -84,14 +84,14 @@
                             </a>
                         @endforeach
                     </div>
-                    <button class="boton-carrusel derecha" onclick="moverCarrusel(this, 1)">›</button>
+                    <button class="boton-carrusel derecha" type="button" aria-label="Ver más" onclick="moverCarrusel(this, 1)">›</button>
                 </div>
             </div>
 
             {{-- PELÍCULAS VISTAS --}}
             <div id="peliculas-vistas" class="contenido-pestana">
                 <div class="carousel-wrapper">
-                    <button class="boton-carrusel izquierda" onclick="moverCarrusel(this, -1)">‹</button>
+                    <button class="boton-carrusel izquierda" type="button" aria-label="Ver anteriores" onclick="moverCarrusel(this, -1)">‹</button>
                     <div class="carousel">
                         @foreach($peliculasVistas as $p)
                             <a href="{{ route('ver_detalle_pelicula', $p->tmdb_id) }}" class="card-link">
@@ -102,14 +102,14 @@
                             </a>
                         @endforeach
                     </div>
-                    <button class="boton-carrusel derecha" onclick="moverCarrusel(this, 1)">›</button>
+                    <button class="boton-carrusel derecha" type="button" aria-label="Ver más" onclick="moverCarrusel(this, 1)">›</button>
                 </div>
             </div>
 
             {{-- PELÍCULAS FAVORITAS --}}
             <div id="peliculas-favoritas" class="contenido-pestana">
                 <div class="carousel-wrapper">
-                    <button class="boton-carrusel izquierda" onclick="moverCarrusel(this, -1)">‹</button>
+                    <button class="boton-carrusel izquierda" type="button" aria-label="Ver anteriores" onclick="moverCarrusel(this, -1)">‹</button>
                     <div class="carousel">
                         @foreach($peliculasFavoritas as $p)
                             <a href="{{ route('ver_detalle_pelicula', $p->tmdb_id) }}" class="card-link">
@@ -120,7 +120,7 @@
                             </a>
                         @endforeach
                     </div>
-                    <button class="boton-carrusel derecha" onclick="moverCarrusel(this, 1)">›</button>
+                    <button class="boton-carrusel derecha" type="button" aria-label="Ver más" onclick="moverCarrusel(this, 1)">›</button>
                 </div>
             </div>
         </div>
@@ -151,7 +151,7 @@
             {{-- SERIES PENDIENTES --}}
             <div id="series-pendientes" class="contenido-pestana activo">
                 <div class="carousel-wrapper">
-                    <button class="boton-carrusel izquierda" onclick="moverCarruselSeries(this, -1)">‹</button>
+                    <button class="boton-carrusel izquierda" type="button" aria-label="Ver anteriores" onclick="moverCarruselSeries(this, -1)">‹</button>
                     <div class="carousel">
                         @foreach($seriesPendientes as $serie)
                             <a href="{{ route('ver_detalle_serie', $serie->tmdb_id) }}" class="card-link">
@@ -162,14 +162,14 @@
                             </a>
                         @endforeach
                     </div>
-                    <button class="boton-carrusel derecha" onclick="moverCarruselSeries(this, 1)">›</button>
+                    <button class="boton-carrusel derecha" type="button" aria-label="Ver más" onclick="moverCarruselSeries(this, 1)">›</button>
                 </div>
             </div>
 
             {{-- SERIES VISTAS --}}
             <div id="series-vistas" class="contenido-pestana">
                 <div class="carousel-wrapper">
-                    <button class="boton-carrusel izquierda" onclick="moverCarruselSeries(this, -1)">‹</button>
+                    <button class="boton-carrusel izquierda" type="button" aria-label="Ver anteriores" onclick="moverCarruselSeries(this, -1)">‹</button>
                     <div class="carousel">
                         @foreach($seriesVistas as $serie)
                             <a href="{{ route('ver_detalle_serie', $serie->tmdb_id) }}" class="card-link">
@@ -180,14 +180,14 @@
                             </a>
                         @endforeach
                     </div>
-                    <button class="boton-carrusel derecha" onclick="moverCarruselSeries(this, 1)">›</button>
+                    <button class="boton-carrusel derecha" type="button" aria-label="Ver más" onclick="moverCarruselSeries(this, 1)">›</button>
                 </div>
             </div>
 
             {{-- SERIES FAVORITAS --}}
             <div id="series-favoritas" class="contenido-pestana">
                 <div class="carousel-wrapper">
-                    <button class="boton-carrusel izquierda" onclick="moverCarruselSeries(this, -1)">‹</button>
+                    <button class="boton-carrusel izquierda" type="button" aria-label="Ver anteriores" onclick="moverCarruselSeries(this, -1)">‹</button>
                     <div class="carousel">
                         @foreach($seriesFavoritas as $serie)
                             <a href="{{ route('ver_detalle_serie', $serie->tmdb_id) }}" class="card-link">
@@ -198,7 +198,7 @@
                             </a>
                         @endforeach
                     </div>
-                    <button class="boton-carrusel derecha" onclick="moverCarruselSeries(this, 1)">›</button>
+                    <button class="boton-carrusel derecha" type="button" aria-label="Ver más" onclick="moverCarruselSeries(this, 1)">›</button>
                 </div>
             </div>
         </div>
@@ -228,7 +228,7 @@
         {{-- PENDIENTES --}}
         <div id="videojuegos-pendientes" class="contenido-pestana activo">
             <div class="carousel-wrapper">
-                <button class="boton-carrusel izquierda" onclick="moverCarruselVideojuegos(this, -1)">‹</button>
+                <button class="boton-carrusel izquierda" type="button" aria-label="Ver anteriores" onclick="moverCarruselVideojuegos(this, -1)">‹</button>
                 <div class="carousel">
                     @foreach($videojuegosPendientes as $juego)
                         <a href="{{ route('ver_detalle_videojuego', $juego->rawg_id) }}" class="card-link">
@@ -239,14 +239,14 @@
                         </a>
                     @endforeach
                 </div>
-                <button class="boton-carrusel derecha" onclick="moverCarruselVideojuegos(this, 1)">›</button>
+                <button class="boton-carrusel derecha" type="button" aria-label="Ver más" onclick="moverCarruselVideojuegos(this, 1)">›</button>
             </div>
         </div>
 
         {{-- JUGADOS --}}
         <div id="videojuegos-jugados" class="contenido-pestana">
             <div class="carousel-wrapper">
-                <button class="boton-carrusel izquierda" onclick="moverCarruselVideojuegos(this, -1)">‹</button>
+                <button class="boton-carrusel izquierda" type="button" aria-label="Ver anteriores" onclick="moverCarruselVideojuegos(this, -1)">‹</button>
                 <div class="carousel">
                     @foreach($videojuegosJugados as $juego)
                         <a href="{{ route('ver_detalle_videojuego', $juego->rawg_id) }}" class="card-link">
@@ -257,14 +257,14 @@
                         </a>
                     @endforeach
                 </div>
-                <button class="boton-carrusel derecha" onclick="moverCarruselVideojuegos(this, 1)">›</button>
+                <button class="boton-carrusel derecha" type="button" aria-label="Ver más" onclick="moverCarruselVideojuegos(this, 1)">›</button>
             </div>
         </div>
 
         {{-- FAVORITOS --}}
         <div id="videojuegos-favoritos" class="contenido-pestana">
             <div class="carousel-wrapper">
-                <button class="boton-carrusel izquierda" onclick="moverCarruselVideojuegos(this, -1)">‹</button>
+                <button class="boton-carrusel izquierda" type="button" aria-label="Ver anteriores" onclick="moverCarruselVideojuegos(this, -1)">‹</button>
                 <div class="carousel">
                     @foreach($videojuegosFavoritos as $juego)
                         <a href="{{ route('ver_detalle_videojuego', $juego->rawg_id) }}" class="card-link">
@@ -275,7 +275,7 @@
                         </a>
                     @endforeach
                 </div>
-                <button class="boton-carrusel derecha" onclick="moverCarruselVideojuegos(this, 1)">›</button>
+                <button class="boton-carrusel derecha" type="button" aria-label="Ver más" onclick="moverCarruselVideojuegos(this, 1)">›</button>
             </div>
         </div>
     </div>

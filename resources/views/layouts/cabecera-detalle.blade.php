@@ -10,6 +10,12 @@
     @if(!empty($fondo))
         <img class="detalle-hero-fondo" src="{{ $fondo }}" alt="" loading="eager">
     @endif
+    @if(!empty($trailer))
+        <button type="button" class="detalle-trailer-btn" data-trailer="{{ $trailer }}" aria-label="Ver tráiler de {{ $titulo }}">
+            <span class="trailer-play" aria-hidden="true"><i class="fas fa-play"></i></span>
+            <span class="trailer-texto" aria-hidden="true">Ver tráiler</span>
+        </button>
+    @endif
     <div class="detalle-hero-contenido">
         <h1 class="detalle-media-titulo">{{ $titulo }}</h1>
         <ul class="detalle-hero-datos">
@@ -23,11 +29,6 @@
                 <li>{{ $dato }}</li>
             @endforeach
         </ul>
-        @if(!empty($trailer))
-            <button type="button" class="detalle-trailer-btn" data-trailer="{{ $trailer }}">
-                <i class="fas fa-play" aria-hidden="true"></i> Ver tráiler
-            </button>
-        @endif
         @if(count($generos))
             <div class="contenedor-generos">
                 <span class="sr-only">Géneros:</span>
