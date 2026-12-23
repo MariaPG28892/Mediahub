@@ -33,7 +33,7 @@
                 @endforeach
             </select>
             @if(empty($query))
-                @include('layouts.selector-orden')
+                @include('layouts.selector-orden', ['conSiempre' => true])
             @endif
             <button type="submit" class="boton-busqueda">
                 Filtrar

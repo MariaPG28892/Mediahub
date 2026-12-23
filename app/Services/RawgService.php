@@ -69,10 +69,11 @@ class RawgService
     }
 
     /**
-     * Parámetros de ordenación para /games. $orden: popularidad (por defecto), nota o fecha.
+     * Parámetros de ordenación para /games. $orden: popularidad (por defecto), nota, fecha o siempre.
      * RAWG no trae un "populares ahora", así que se limita por fechas:
      * - popularidad: los más añadidos por los usuarios en los últimos 12 meses (sin límite salen siempre los clásicos).
      * - nota: mejor puntuados con Metacritic de 70 o más (sin ese filtro ganan juegos con 10 votos).
+     * - siempre: los más añadidos de toda la historia (los clásicos).
      * - fecha: los más añadidos de los últimos 3 meses (por fecha pura salen demos sin votos).
      */
     private function parametrosOrden(string $orden): array
@@ -81,6 +82,7 @@ class RawgService
 
         return match ($orden) {
             'nota' => ['ordering' => '-rating', 'metacritic' => '70,100'],
+            'siempre' => ['ordering' => '-added'],
             'fecha' => ['ordering' => '-added', 'dates' => now()->subMonths(3)->toDateString() . ',' . $hoy],
             default => ['ordering' => '-added', 'dates' => now()->subYear()->toDateString() . ',' . $hoy],
         };

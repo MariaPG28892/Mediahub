@@ -12,12 +12,12 @@ use Illuminate\Support\Facades\Auth;
  */
 trait ComparteCatalogo
 {
-    /** Orden pedido en la URL (?orden=): popularidad (por defecto), nota o fecha. */
+    /** Orden pedido en la URL (?orden=): popularidad (por defecto), nota, fecha o siempre (solo videojuegos). */
     protected function ordenSolicitado(Request $request): string
     {
         $orden = $request->query('orden');
 
-        return in_array($orden, ['nota', 'fecha'], true) ? $orden : 'popularidad';
+        return in_array($orden, ['nota', 'fecha', 'siempre'], true) ? $orden : 'popularidad';
     }
 
     /** Listas personalizadas del usuario para un tipo, con el número de elementos de cada una. */

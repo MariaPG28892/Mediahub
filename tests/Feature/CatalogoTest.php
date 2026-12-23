@@ -498,6 +498,20 @@ class CatalogoTest extends TestCase
         Http::assertSent(fn (Request $r) => str_contains($r->url(), 'with_genres=18') && str_contains($r->url(), 'primary_release_date.desc'));
     }
 
+    public function test_los_videojuegos_ofrecen_el_orden_de_siempre_sin_limite_de_fechas(): void
+    {
+        $this->fakeApis();
+
+        $this->actingAs($this->usuario())->get(route('inicio_videojuegos', ['orden' => 'siempre']))
+            ->assertOk()->assertSee('<option value="siempre" selected>', false);
+        Http::assertSent(fn (Request $r) => str_contains($r->url(), 'rawg.test')
+            && str_contains($r->url(), 'ordering=-added') && ! str_contains($r->url(), 'dates='));
+
+        // Películas y series no tienen esa opción en el selector.
+        $this->actingAs($this->usuario())->get(route('inicio_peliculas'))
+            ->assertOk()->assertDontSee('value="siempre"', false);
+    }
+
     public function test_un_orden_desconocido_se_trata_como_popularidad(): void
     {
         $this->fakeApis();
