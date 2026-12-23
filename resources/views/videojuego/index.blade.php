@@ -14,14 +14,14 @@
     <div class="barra-busqueda barra-unificada">
         {{--BUSCADOR--}}
         <form method="GET" action="{{ route('buscar_videojuego') }}" class="form-busqueda">
-            <input type="text" name="q" value="{{ request('q') ?? $query ?? '' }}" placeholder="Buscar videojuegos..." class="input-busqueda">
+            <input type="text" name="q" aria-label="Buscar videojuegos" value="{{ request('q') ?? $query ?? '' }}" placeholder="Buscar videojuegos..." class="input-busqueda">
             <button type="submit" class="boton-busqueda">
                 Buscar
             </button>
         </form>
         {{--BUSCADOR GENERO--}}
         <form method="GET" id="formGenero" class="form-busqueda" onsubmit="return enviarGenero()">
-            <select name="genero" class="select-genero" id="selectGenero">
+            <select name="genero" aria-label="Filtrar por género" class="select-genero" id="selectGenero">
                 <option value="">
                     Todos los géneros
                 </option>
@@ -67,6 +67,9 @@
         @empty
             <div class="sin-resultados">
                 No se encontraron videojuegos.
+                @if(!empty($query) || !empty($genero ?? $generoId ?? null))
+                    <br><a href="{{ route('inicio_videojuegos') }}">Ver todo el catálogo</a>
+                @endif
             </div>
         @endforelse
     </div>

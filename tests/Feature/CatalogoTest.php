@@ -431,4 +431,49 @@ class CatalogoTest extends TestCase
         $juego = Videojuego::where('rawg_id', 900)->firstOrFail();
         $this->assertDatabaseHas('videojuego_user', ['videojuego_id' => $juego->id, 'estado' => 'favorito', 'puntuacion' => 4]);
     }
+
+    // ------------------------------------------------------------ accesibilidad
+
+    public function test_todas_las_imagenes_de_catalogos_y_detalles_tienen_texto_alternativo(): void
+    {
+        $this->fakeApis();
+        $usuario = $this->usuario();
+
+        $rutas = [
+            route('inicio_peliculas'), route('inicio_series'), route('inicio_videojuegos'),
+            route('ver_detalle_pelicula', 550), route('ver_detalle_serie', 77), route('ver_detalle_videojuego', 900),
+        ];
+
+        foreach ($rutas as $ruta) {
+            $html = $this->actingAs($usuario)->get($ruta)->assertOk()->getContent();
+            preg_match_all('/<img\b[^>]*>/i', $html, $imagenes);
+
+            foreach ($imagenes[0] as $img) {
+                $this->assertMatchesRegularExpression('/\salt="/', $img, "Imagen sin alt en {$ruta}: {$img}");
+            }
+        }
+    }
+
+    public function test_una_busqueda_sin_resultados_ofrece_volver_al_catalogo(): void
+    {
+        Http::fake(fn () => Http::response(['results' => [], 'total_results' => 0]));
+        $usuario = $this->usuario();
+
+        $this->actingAs($usuario)->get(route('buscar_pelicula', ['q' => 'nada']))
+            ->assertOk()->assertSee('No se encontraron resultados')->assertSee(route('inicio_peliculas'));
+        $this->actingAs($usuario)->get(route('buscar_serie', ['q' => 'nada']))
+            ->assertOk()->assertSee(route('inicio_series'));
+    }
+
+    public function test_los_buscadores_tienen_etiqueta_accesible(): void
+    {
+        $this->fakeApis();
+        $usuario = $this->usuario();
+
+        foreach (['inicio_peliculas', 'inicio_series', 'inicio_videojuegos'] as $ruta) {
+            $this->actingAs($usuario)->get(route($ruta))
+                ->assertSee('aria-label="Buscar', false)
+                ->assertSee('aria-label="Filtrar por género"', false);
+        }
+    }
 }

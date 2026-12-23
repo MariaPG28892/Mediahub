@@ -31,7 +31,7 @@
                     {{-- HEADER --}}
                     <div class="resena-header">
                         <div class="resena-info gestor-user">
-                            <img loading="lazy" src="{{ $item->imagen ?? asset('img/default.png') }}" class="gestor-avatar">
+                            <img alt="{{ $item->titulo ?? $item->nombre ?? 'Contenido oculto' }}" loading="lazy" src="{{ $item->imagen ?? asset('img/default.png') }}" class="gestor-avatar">
                             <div class="gestor-user-text">
                                 <strong style="color:#00ff88;">
                                     {{ ucfirst($item->tipo) }}

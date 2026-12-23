@@ -35,7 +35,7 @@
             {{--IZQUIERDA--}}
             <div class="detalle-media-izquierda">
                 <div class="detalle-media-poster-juego">
-                    <img src="{{ $juego['background_image'] ?? asset('images/no-poster.png') }}">
+                    <img alt="Imagen de {{ $juego['name'] ?? 'el videojuego' }}" src="{{ $juego['background_image'] ?? asset('images/no-poster.png') }}">
                 </div>
                 {{--ESTADO--}}
                 <div class="detalle-media-actions">
@@ -186,7 +186,7 @@
                     <div class="reseña-card">
                         <div class="reseña-header">
                             <div class="usuario-info">
-                                <img loading="lazy" src="{{ $resena->usuario->foto ? Storage::url($resena->usuario->foto) : Storage::url('default.png') }}" class="usuario-avatar">
+                                <img alt="Foto de {{ $resena->usuario->name }}" loading="lazy" src="{{ $resena->usuario->foto ? Storage::url($resena->usuario->foto) : Storage::url('default.png') }}" class="usuario-avatar">
                                 <div class="usuario-texto">
                                     <strong>
                                         {{ $resena->usuario->name ?? 'Usuario' }}

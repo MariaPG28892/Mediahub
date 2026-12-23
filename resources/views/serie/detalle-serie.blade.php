@@ -34,7 +34,7 @@
             {{--IZQUIERDA--}}
             <div class="detalle-media-izquierda">
                 <div class="detalle-media-poster-serie">
-                    <img src="https://image.tmdb.org/t/p/w500{{ $serie['poster_path'] }}">
+                    <img alt="Póster de {{ $serie['name'] ?? 'la serie' }}" src="https://image.tmdb.org/t/p/w500{{ $serie['poster_path'] }}">
                 </div>
                 {{--ESTADO --}}
                 <div class="detalle-media-actions">
@@ -152,7 +152,7 @@
                         <div class="detalle-media-grid">
                             @foreach($actores as $actor)
                                 <div class="detalle-media-card">
-                                    <img loading="lazy" src="{{ $actor['profile_path'] ? 'https://image.tmdb.org/t/p/w200'.$actor['profile_path'] : Storage::url('default.png')}}">
+                                    <img alt="{{ $actor['name'] }}" loading="lazy" src="{{ $actor['profile_path'] ? 'https://image.tmdb.org/t/p/w200'.$actor['profile_path'] : Storage::url('default.png')}}">
                                     <p class="detalle-media-name">{{ $actor['name'] }}</p>
                                     <p class="detalle-media-sub">
                                         {{ $actor['character'] ?? '' }}
@@ -187,7 +187,7 @@
                     <div class="reseña-card">
                         <div class="reseña-header">
                             <div class="usuario-info">
-                                <img loading="lazy" src="{{ $resena->usuario->foto ? Storage::url($resena->usuario->foto) : Storage::url('default.png') }}"  class="usuario-avatar">
+                                <img alt="Foto de {{ $resena->usuario->name }}" loading="lazy" src="{{ $resena->usuario->foto ? Storage::url($resena->usuario->foto) : Storage::url('default.png') }}"  class="usuario-avatar">
                                 <div class="usuario-texto">
                                     <strong>
                                         {{ $resena->usuario->name ?? 'Usuario' }}

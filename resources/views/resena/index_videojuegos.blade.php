@@ -24,7 +24,7 @@
                     <div class="resena-header">
                         {{-- INFORMACION VIDEOJUEGO --}}
                         <div class="resena-info">
-                            <img loading="lazy" src="{{ $resena->videojuego?->poster ? $resena->videojuego->poster : asset('images/no-poster.png') }}">
+                            <img alt="Imagen de {{ $resena->videojuego?->nombre }}" loading="lazy" src="{{ $resena->videojuego?->poster ? $resena->videojuego->poster : asset('images/no-poster.png') }}">
                             <div>
                                 <strong class="resena-titulo">
                                     {{ $resena->videojuego?->nombre ?? 'Videojuego eliminado' }}

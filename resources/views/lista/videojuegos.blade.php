@@ -76,7 +76,7 @@
                 <div class="pelicula-item">
                     <div class="card">
                         <a href="{{ route('ver_detalle_videojuego', $videojuego->rawg_id) }}">
-                            <img loading="lazy" src="{{ $videojuego->poster ?? asset('images/no-poster.png') }}">
+                            <img alt="Imagen de {{ $videojuego->nombre }}" loading="lazy" src="{{ $videojuego->poster ?? asset('images/no-poster.png') }}">
                             <span>{{ $videojuego->nombre }}</span>
                         </a>
                         {{--Quitar videojuego de la lista--}}

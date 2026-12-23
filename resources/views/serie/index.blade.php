@@ -14,14 +14,14 @@
     <div class="barra-busqueda barra-unificada">
         {{-- BUSCADOR --}}
         <form method="GET" action="{{ route('buscar_serie') }}" class="form-busqueda">
-            <input type="text" name="q" value="{{ request('q') ?? $query ?? '' }}" placeholder="Buscar contenido..." class="input-busqueda">
+            <input type="text" name="q" aria-label="Buscar series" value="{{ request('q') ?? $query ?? '' }}" placeholder="Buscar contenido..." class="input-busqueda">
             <button type="submit" class="boton-busqueda">
                 Buscar
             </button>
         </form>
         {{-- FILTRO GÉNERO --}}
         <form method="GET" id="formGenero" class="form-busqueda" onsubmit="return enviarGenero()">
-            <select name="genero" class="select-genero" id="selectGenero">
+            <select name="genero" aria-label="Filtrar por género" class="select-genero" id="selectGenero">
                 <option value="" {{ request()->segment(3) == null ? 'selected' : '' }}>
                     Todos
                 </option>
@@ -120,6 +120,9 @@
         @else
             <div class="sin-resultados">
                 No se encontraron resultados.
+                @if(!empty($query) || !empty($genero ?? $generoId ?? null))
+                    <br><a href="{{ route('inicio_series') }}">Ver todo el catálogo</a>
+                @endif
             </div>
         @endif
     </div>

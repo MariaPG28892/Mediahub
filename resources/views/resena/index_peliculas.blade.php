@@ -23,7 +23,7 @@
                     <div class="resena-header">
                         {{-- INFORMACIÓN--}}
                         <div class="resena-info">
-                            <img loading="lazy" src="{{ $resena->pelicula?->poster_url ?? asset('images/no-poster.png') }}">
+                            <img alt="Póster de {{ $resena->pelicula?->titulo }}" loading="lazy" src="{{ $resena->pelicula?->poster_url ?? asset('images/no-poster.png') }}">
                             <div>
                                 <strong class="resena-titulo">
                                     {{ $resena->pelicula?->titulo ?? 'Película eliminada' }}

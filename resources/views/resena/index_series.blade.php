@@ -24,7 +24,7 @@
                     <div class="resena-header">
                         {{-- INFORMACIÓN SERIE --}}
                         <div class="resena-info">
-                            <img loading="lazy" src="{{ $resena->serie?->poster ? 'https://image.tmdb.org/t/p/w500' . $resena->serie->poster : asset('images/no-poster.png') }}">
+                            <img alt="Póster de {{ $resena->serie?->titulo }}" loading="lazy" src="{{ $resena->serie?->poster ? 'https://image.tmdb.org/t/p/w500' . $resena->serie->poster : asset('images/no-poster.png') }}">
                             <div>
                                 <strong class="resena-titulo">
                                     {{ $resena->serie?->titulo ?? 'Serie eliminada' }}

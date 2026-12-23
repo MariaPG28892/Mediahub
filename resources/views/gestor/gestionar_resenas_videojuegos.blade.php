@@ -30,7 +30,7 @@
                 <div class="resena-card gestor-card">
                     <div class="resena-header">
                         <div class="resena-info gestor-user">
-                            <img loading="lazy" src="{{ $resena->usuario->foto ? Storage::url($resena->usuario->foto) : Storage::url('default.png')}}" class="gestor-avatar">
+                            <img alt="Foto de {{ $resena->usuario->name }}" loading="lazy" src="{{ $resena->usuario->foto ? Storage::url($resena->usuario->foto) : Storage::url('default.png')}}" class="gestor-avatar">
                             <div class="gestor-user-text">
                                 <strong>{{ $resena->usuario->name }}</strong>
                                 <strong class="gestor-subtext">

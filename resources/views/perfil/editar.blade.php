@@ -14,7 +14,7 @@
         <h2>Editar perfil</h2>
         {{--FOTO--}}
         <div class="foto-perfil">
-            <img src="{{ $usuario->foto ? Storage::url($usuario->foto) : Storage::url('default.png') }}">
+            <img alt="Foto de perfil de {{ $usuario->name }}" src="{{ $usuario->foto ? Storage::url($usuario->foto) : Storage::url('default.png') }}">
         </div>
 
         {{-- FORMULARIO PARA ACTUALIZAR EL PERFIL --}}
