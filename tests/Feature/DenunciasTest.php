@@ -104,7 +104,7 @@ class DenunciasTest extends TestCase
         $resena = $this->resena(User::factory()->create());
         DenunciaResena::create(['user_id' => User::factory()->create()->id, 'tipo' => 'pelicula', 'resena_id' => $resena->id, 'motivo' => 'spam']);
 
-        $this->actingAs(User::factory()->create(['role' => 'admin']))->get(route('admin_index'))->assertSee(route('denuncias_index'), false)->assertSee('1 pendientes');
+        $this->actingAs(User::factory()->create(['role' => 'admin']))->get(route('admin_index'))->assertSee(route('denuncias_index'), false)->assertSee('1<span class="sr-only"> pendientes</span>', false);
         $this->actingAs(User::factory()->create(['role' => 'gestor']))->get(route('gestor_index'))->assertSee(route('denuncias_index'), false);
     }
 }

@@ -81,8 +81,8 @@ class GestorAdminTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder(['<span class="stat-num">1</span>', 'usuarios activos recientemente'], false)
             ->assertSeeInOrder(['<span class="stat-num">4</span>', 'usuarios registrados'], false)
-            ->assertSeeInOrder(['<span class="stat-num">2</span>', 'reseñas en total pendientes'], false)
-            ->assertSeeInOrder(['<span class="stat-num">1</span>', 'usuarios bloqueados'], false);
+            ->assertSeeInOrder(['<span class="adm-atencion-n">2</span>', 'reseñas por moderar'], false)
+            ->assertSeeInOrder(['<span class="adm-atencion-n">1</span>', 'usuarios bloqueados'], false);
 
     }
 

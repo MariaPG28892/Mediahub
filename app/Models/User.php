@@ -55,6 +55,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'fecha_nacimiento' => 'date',
             'ultimo_login' => 'datetime',
+            'bloqueado_hasta' => 'datetime',
             'perfil_publico' => 'boolean',
             'password' => 'hashed',
         ];

@@ -38,8 +38,8 @@ class PerfilPublico
     {
         $tipos = [
             'pelicula' => ['Película', 'peliculas', fn ($m) => ['titulo' => $m->titulo, 'poster' => $m->poster_url, 'url' => route('ver_detalle_pelicula', $m->tmdb_id)]],
-            'serie' => ['Serie', 'series', fn ($m) => ['titulo' => $m->titulo, 'poster' => 'https://image.tmdb.org/t/p/w500' . $m->poster, 'url' => route('ver_detalle_serie', $m->tmdb_id)]],
-            'videojuego' => ['Videojuego', 'videojuegos', fn ($m) => ['titulo' => $m->nombre, 'poster' => $m->poster ?: asset('img/no-image.png'), 'url' => route('ver_detalle_videojuego', $m->rawg_id)]],
+            'serie' => ['Serie', 'series', fn ($m) => ['titulo' => $m->titulo, 'poster' => $m->poster ? 'https://image.tmdb.org/t/p/w500' . $m->poster : asset('images/no-poster.png'), 'url' => route('ver_detalle_serie', $m->tmdb_id)]],
+            'videojuego' => ['Videojuego', 'videojuegos', fn ($m) => ['titulo' => $m->nombre, 'poster' => $m->poster ?: asset('images/no-poster.png'), 'url' => route('ver_detalle_videojuego', $m->rawg_id)]],
         ];
 
         return $usuario->listas()->where('publica', true)->orderBy('nombre')->get()->map(function ($lista) use ($tipos) {
@@ -63,8 +63,8 @@ class PerfilPublico
 
         return [
             ['titulo' => 'Películas favoritas', 'items' => $tira($usuario->peliculas(), fn ($p) => ['titulo' => $p->titulo, 'poster' => $p->poster_url], 'ver_detalle_pelicula', 'tmdb_id')],
-            ['titulo' => 'Series favoritas', 'items' => $tira($usuario->series(), fn ($s) => ['titulo' => $s->titulo, 'poster' => 'https://image.tmdb.org/t/p/w500' . $s->poster], 'ver_detalle_serie', 'tmdb_id')],
-            ['titulo' => 'Videojuegos favoritos', 'items' => $tira($usuario->videojuegos(), fn ($j) => ['titulo' => $j->nombre, 'poster' => $j->poster ?: asset('img/no-image.png')], 'ver_detalle_videojuego', 'rawg_id')],
+            ['titulo' => 'Series favoritas', 'items' => $tira($usuario->series(), fn ($s) => ['titulo' => $s->titulo, 'poster' => $s->poster ? 'https://image.tmdb.org/t/p/w500' . $s->poster : asset('images/no-poster.png')], 'ver_detalle_serie', 'tmdb_id')],
+            ['titulo' => 'Videojuegos favoritos', 'items' => $tira($usuario->videojuegos(), fn ($j) => ['titulo' => $j->nombre, 'poster' => $j->poster ?: asset('images/no-poster.png')], 'ver_detalle_videojuego', 'rawg_id')],
         ];
     }
 

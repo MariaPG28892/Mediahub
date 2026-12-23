@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Models\User;
+use App\Services\BloqueoUsuarios;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -80,10 +81,17 @@ class LoginController extends Controller
             $user = Auth::user();
 
             //Controlar si esta bloqueado
+            if ($user->bloqueado && $user->bloqueado_hasta?->isPast()) {
+                // El bloqueo temporal ya ha terminado: se reactiva y entra con normalidad.
+                app(BloqueoUsuarios::class)->liberarCaducados();
+                $user = $user->fresh();
+            }
+
             if ($user->bloqueado) {
+                $mensaje = BloqueoUsuarios::mensaje($user);
                 Auth::logout();
                 return back()->withErrors([
-                    'login' => 'Tu cuenta ha sido bloqueada por un administrador.'
+                    'login' => $mensaje
                 ]);
             }
 

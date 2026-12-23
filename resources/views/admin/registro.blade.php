@@ -9,6 +9,8 @@
 
 @section('content')
     @php $acciones = \App\Models\RegistroAccion::ACCIONES; @endphp
+    <div class="adm-layout">
+    @include('layouts.panel-menu')
     <div class="perfil-container gestor-container adm">
         <header class="adm-cabecera">
             <div>
@@ -53,5 +55,6 @@
         <div class="d-flex justify-content-center mt-3">
             {{ $registros->links('pagination::bootstrap-4') }}
         </div>
+    </div>
     </div>
 @endsection

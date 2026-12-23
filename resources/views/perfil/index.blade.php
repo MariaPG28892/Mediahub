@@ -7,42 +7,48 @@
 @endsection
 
 @section('content')
-    <div class="perfil-container">
-        {{--PERFIL--}}
-        <div class="perfil-card">
-            <div class="perfil-foto">
-                <img alt="Foto de perfil de {{ $usuario->name }}" src="{{ $usuario->foto ? Storage::url($usuario->foto) : Storage::url('default.png') }}">
-                <a href="{{ route('editar_perfil') }}" class="btn-lapiz" aria-label="Editar perfil" title="Editar perfil">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                </a>
-            </div>
-
-            <div class="perfil-info">
-                <h2>{{ $usuario->nombre_usuario }}@if($usuario->role !== 'usuario') <span class="perfil-rol">{{ $usuario->role === 'admin' ? 'Admin' : 'Gestor' }}</span>@endif</h2>
+    <div class="perfil-container perfil-v3">
+        <div class="pv3-grid">
+        <aside class="pv3-lateral" aria-label="Datos del perfil">
+            <section class="pv3-card pv3-id">
+                <div class="pv3-banner" aria-hidden="true"></div>
+                <div class="pv3-foto">
+                    <img alt="Foto de perfil de {{ $usuario->name }}" src="{{ $usuario->foto ? Storage::url($usuario->foto) : Storage::url('default.png') }}">
+                    <a href="{{ route('editar_perfil') }}" class="pv3-lapiz" aria-label="Editar perfil" title="Editar perfil">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                    </a>
+                </div>
+                <h2 class="pv3-nombre">{{ $usuario->nombre_usuario }}@if($usuario->role !== 'usuario') <span class="perfil-rol">{{ $usuario->role === 'admin' ? 'Admin' : 'Gestor' }}</span>@endif</h2>
                 @if($usuario->frase)
-                    <p class="perfil-frase">“{{ $usuario->frase }}”</p>
+                    <p class="pv3-frase">“{{ $usuario->frase }}”</p>
                 @endif
-                <p class="perfil-meta">{{ $usuario->email }} · Miembro desde {{ $usuario->created_at->locale('es')->translatedFormat('F \d\e Y') }}</p>
-                <ul class="perfil-stats" aria-label="Resumen de tu actividad">
-                    <li><strong>{{ $colecciones[0]['total'] }}</strong> películas</li>
-                    <li><strong>{{ $colecciones[1]['total'] }}</strong> series</li>
-                    <li><strong>{{ $colecciones[2]['total'] }}</strong> videojuegos</li>
-                    @if($generoFavorito)
-                        <li>Género favorito: <strong>{{ $generoFavorito }}</strong></li>
-                    @endif
-                    <li class="perfil-stat-logros"><a href="{{ route('logros_perfil') }}"><span aria-hidden="true">🏆</span> <strong>{{ collect($logros)->where('conseguido', true)->count() }}/{{ count($logros) }}</strong> logros</a></li>
-                    <li class="perfil-stat-estadisticas"><a href="{{ route('estadisticas_perfil') }}"><span aria-hidden="true">📊</span> Estadísticas</a></li>
-                    <li class="perfil-stat-estadisticas"><a href="{{ route('usuarios_buscar', ['vista' => 'seguidores']) }}"><span aria-hidden="true">👥</span> {{ $usuario->seguidores()->count() }} seguidores · {{ $usuario->siguiendo()->count() }} siguiendo</a></li>
+                <p class="pv3-meta">Miembro desde {{ $usuario->created_at->locale('es')->translatedFormat('F \d\e Y') }}</p>
+
+                <ul class="pv3-numeros" aria-label="Resumen de tu actividad">
+                    <li><strong>{{ $colecciones[0]['total'] }}</strong><span>películas</span></li>
+                    <li><strong>{{ $colecciones[1]['total'] }}</strong><span>series</span></li>
+                    <li><strong>{{ $colecciones[2]['total'] }}</strong><span>videojuegos</span></li>
                 </ul>
+                @if($generoFavorito)
+                    <p class="pv3-genero">Género favorito: <strong>{{ $generoFavorito }}</strong></p>
+                @endif
+
+                <nav class="pv3-enlaces" aria-label="Accesos del perfil">
+                    <a href="{{ route('logros_perfil') }}"><span aria-hidden="true">🏆</span> <span class="pv3-enlace-texto"><strong>{{ collect($logros)->where('conseguido', true)->count() }}/{{ count($logros) }}</strong> logros</span></a>
+                    <a href="{{ route('estadisticas_perfil') }}"><span aria-hidden="true">📊</span> <span class="pv3-enlace-texto">Estadísticas</span></a>
+                    <a href="{{ route('usuarios_buscar', ['vista' => 'seguidores']) }}"><span aria-hidden="true">👥</span> <span class="pv3-enlace-texto">Seguidores</span> <strong>{{ $usuario->seguidores()->count() }}</strong></a>
+                    <a href="{{ route('usuarios_buscar', ['vista' => 'siguiendo']) }}"><span aria-hidden="true">➡️</span> <span class="pv3-enlace-texto">Siguiendo</span> <strong>{{ $usuario->siguiendo()->count() }}</strong></a>
+                </nav>
 
                 @if($usuario->biografia)
-                    <h3>Biografía</h3>
-                    <p>{{ $usuario->biografia }}</p>
+                    <div class="pv3-bio">
+                        <h3>Biografía</h3>
+                        <p>{{ $usuario->biografia }}</p>
+                    </div>
                 @endif
-            </div>
-        </div>
+            </section>
 
-        <section class="perfil-seccion meta-anual" aria-labelledby="titulo-meta">
+        <section class="perfil-seccion meta-anual pv3-card" aria-labelledby="titulo-meta">
             <div class="cabecera-seccion"><h3 id="titulo-meta">Meta de {{ now()->year }}</h3></div>
             @if($meta)
                 <div class="meta-cuerpo">
@@ -72,7 +78,9 @@
                 @error('meta_peliculas')<span class="meta-error" role="alert">{{ $message }}</span>@enderror
             </form>
         </section>
+        </aside>
 
+        <div class="pv3-principal">
         @if($seguirViendo->isNotEmpty())
             <section class="perfil-seccion seguir-viendo" aria-labelledby="titulo-seguir-viendo">
                 <div class="cabecera-seccion"><h3 id="titulo-seguir-viendo">Seguir viendo</h3></div>
@@ -172,7 +180,7 @@
                     @foreach($paraTi as $r)
                         <li>
                             <a class="para-ti-item" href="{{ $r['url'] }}">
-                                <img src="{{ $r['poster'] ?? asset('img/no-image.png') }}" alt="" loading="lazy">
+                                <img src="{{ $r['poster'] ?? asset('images/no-poster.png') }}" alt="" loading="lazy">
                                 <span class="para-ti-tipo">{{ $r['tipo'] }}</span>
                                 <span class="para-ti-nombre">{{ $r['titulo'] }}</span>
                                 @if(!empty($r['nota']))<span class="para-ti-nota"><span aria-hidden="true">★</span> {{ number_format($r['nota'], 1) }}</span>@endif
@@ -200,5 +208,7 @@
             </ol>
         </section>
     @endif
+        </div>
+        </div>
     </div>
 @endsection

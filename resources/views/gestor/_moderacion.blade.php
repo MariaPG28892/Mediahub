@@ -9,7 +9,9 @@
     [$nombreTipo, $icono] = $pestanas[$tipo];
     $pagina = $resenas->pluck('id')->all();
 @endphp
-<div class="perfil-container gestor-container adm">
+<div class="adm-layout">
+    @include('layouts.panel-menu')
+    <div class="perfil-container gestor-container adm">
     <header class="adm-cabecera">
         <div>
             <h2 class="gestor-titulo">Moderar reseñas</h2>
@@ -92,3 +94,4 @@
         {{ $resenas->links('pagination::bootstrap-4') }}
     </div>
 </div>
+    </div>

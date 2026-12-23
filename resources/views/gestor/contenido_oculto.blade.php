@@ -12,6 +12,8 @@
         $volver = auth()->user()->role === 'admin' ? route('admin_index') : route('gestor_index');
         $tipos = ['pelicula' => ['Película', 'fas fa-film'], 'serie' => ['Serie', 'fas fa-video'], 'videojuego' => ['Videojuego', 'fas fa-gamepad']];
     @endphp
+    <div class="adm-layout">
+    @include('layouts.panel-menu')
     <div class="perfil-container gestor-container adm">
         <header class="adm-cabecera">
             <div>
@@ -44,5 +46,6 @@
         @else
             <p class="adm-vacio"><i class="fas fa-check-circle" aria-hidden="true"></i> No hay contenido oculto.</p>
         @endif
+    </div>
     </div>
 @endsection

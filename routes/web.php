@@ -1,6 +1,10 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AvisoController;
+use App\Http\Controllers\CatalogoGestionController;
+use App\Http\Controllers\HistorialUsuarioController;
+use App\Http\Controllers\PalabraProhibidaController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\EstrenosController;
 use App\Http\Controllers\GestorController;
@@ -45,6 +49,9 @@ use Illuminate\Support\Facades\Route;
         Route::get('/admin/exportar/resenas', [AdminController::class, 'exportarResenas'])->middleware('throttle:10,1')->name('admin_exportar_resenas');
         Route::get('/admin/exportar/registro', [AdminController::class, 'exportarRegistro'])->middleware('throttle:10,1')->name('admin_exportar_registro');
         Route::get('/admin/registro', [AdminController::class, 'registro'])->name('admin_registro');
+        Route::get('/admin/palabras-prohibidas', [PalabraProhibidaController::class, 'index'])->name('admin_palabras');
+        Route::post('/admin/palabras-prohibidas', [PalabraProhibidaController::class, 'guardar'])->middleware('throttle:30,1')->name('admin_palabras_guardar');
+        Route::delete('/admin/palabras-prohibidas/{id}', [PalabraProhibidaController::class, 'eliminar'])->whereNumber('id')->name('admin_palabras_eliminar');
         Route::get('/admin/usuarios/buscar', [AdminController::class, 'buscarUsuarios'])->name('admin_buscar_usuarios');
         Route::get('/admin/gestionar-resena/peliculas', [GestorController::class, 'peliculas'])->name('admin_peliculas');
         Route::get('/admin/gestionar-resena/series', [GestorController::class, 'series'])->name('admin_series');
@@ -69,6 +76,10 @@ use Illuminate\Support\Facades\Route;
 
         //INICIO
         Route::get('/inicio', [InicioController::class, 'index'])->name('inicio');
+
+        //AVISOS DE MODERACIÓN
+        Route::get('/avisos', [AvisoController::class, 'index'])->name('avisos');
+        Route::delete('/avisos', [AvisoController::class, 'vaciar'])->middleware('throttle:10,1')->name('avisos_vaciar');
 
         //PERFIL
         Route::get('/perfil', [PerfilController::class, 'index'])->name('perfil_usuario');
@@ -172,6 +183,8 @@ use Illuminate\Support\Facades\Route;
         Route::post('/denuncias/{tipo}/{id}/descartar', [DenunciaResenaController::class, 'descartar'])->whereIn('tipo', ['pelicula', 'serie', 'videojuego'])->whereNumber('id')->name('denuncias_descartar');
         Route::delete('/denuncias/{tipo}/{id}/resena', [DenunciaResenaController::class, 'eliminarResena'])->whereIn('tipo', ['pelicula', 'serie', 'videojuego'])->whereNumber('id')->name('denuncias_eliminar');
         Route::get('/contenido-oculto', [GestorController::class, 'contenidoOculto'])->name('contenido_oculto');
+        Route::get('/panel/catalogo', [CatalogoGestionController::class, 'index'])->name('catalogo_gestion');
+        Route::get('/panel/usuarios/{id}/historial', [HistorialUsuarioController::class, 'mostrar'])->whereNumber('id')->name('usuario_historial');
         Route::post('/contenido/mostrar', [GestorController::class, 'mostrarContenido'])->name('contenido_mostrar');
     });
 

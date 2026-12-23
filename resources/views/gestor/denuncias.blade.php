@@ -9,6 +9,8 @@
 
 @section('content')
     @php $volver = auth()->user()->role === 'admin' ? route('admin_index') : route('gestor_index'); @endphp
+    <div class="adm-layout">
+    @include('layouts.panel-menu')
     <div class="perfil-container gestor-container adm">
         <header class="adm-cabecera">
             <div>
@@ -53,5 +55,6 @@
         @empty
             <p class="adm-vacio"><i class="fas fa-check-circle" aria-hidden="true"></i> No hay denuncias pendientes. Todo en orden.</p>
         @endforelse
+    </div>
     </div>
 @endsection

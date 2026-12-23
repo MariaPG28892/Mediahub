@@ -18,6 +18,8 @@
             ['Bloqueados', null, 'bloqueado', $totales['bloqueados']],
         ];
     @endphp
+    <div class="adm-layout">
+    @include('layouts.panel-menu')
     <div class="perfil-container gestor-container adm">
         {{-- CABECERA --}}
         <header class="adm-cabecera">
@@ -71,13 +73,14 @@
                     <div class="adm-u-estado">
                         <span class="adm-chip {{ $esAdmin ? 'adm-chip-magenta' : '' }}">{{ $roles[$user->role] ?? ucfirst($user->role) }}</span>
                         @if($user->bloqueado)
-                            <span class="adm-chip adm-chip-rojo">Bloqueado</span>
+                            <span class="adm-chip adm-chip-rojo">Bloqueado{{ $user->bloqueado_hasta ? ' hasta ' . $user->bloqueado_hasta->timezone('Europe/Madrid')->format('d/m H:i') : '' }}</span>
                         @else
                             <span class="adm-chip adm-chip-verde">Activo</span>
                         @endif
                     </div>
 
                     <div class="adm-u-acciones">
+                        <a href="{{ route('usuario_historial', $user->id) }}" class="gestor-btn gestor-btn-azul"><i class="fas fa-history" aria-hidden="true"></i> Historial</a>
                         @if($esAdmin)
                             <span class="adm-nota"><i class="fas fa-shield-alt" aria-hidden="true"></i> Cuenta protegida</span>
                         @else
@@ -92,10 +95,7 @@
                             </form>
 
                             @if(!$user->bloqueado)
-                                <form method="POST" action="{{ route('admin_bloquear', $user->id) }}" onsubmit="return confirm('¿Bloquear a {{ e($user->nombre_usuario) }}? No podrá acceder hasta que lo desbloquees.')">
-                                    @csrf
-                                    <button type="submit" class="gestor-btn gestor-btn-rechazar"><i class="fas fa-ban" aria-hidden="true"></i> Bloquear</button>
-                                </form>
+                                @include('layouts.form-bloqueo', ['user' => $user, 'accion' => route('admin_bloquear', $user->id)])
                             @else
                                 <form method="POST" action="{{ route('admin_desbloquear', $user->id) }}">
                                     @csrf
@@ -119,5 +119,6 @@
         <div class="d-flex justify-content-center mt-3">
             {{ $usuarios->links('pagination::bootstrap-4') }}
         </div>
+    </div>
     </div>
 @endsection

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\ContenidoControl;
 use App\Models\RegistroAccion;
+use App\Services\AvisosModeracion;
+use App\Services\BloqueoUsuarios;
 use App\Models\ResenaPelicula;
 use App\Models\ResenaSerie;
 use App\Models\ResenaVideojuego;
@@ -135,13 +137,18 @@ class GestorController extends Controller
         $consulta = $modelo::whereIn('id', $datos['ids']);
 
         if ($datos['accion'] === 'aprobar') {
+            $porAprobar = (clone $consulta)->where('aprobada', false)->with('usuario')->get();
             $total = (clone $consulta)->where('aprobada', false)->update(['aprobada' => 1]);
+            $porAprobar->each(fn ($r) => AvisosModeracion::resenaAprobada($r, $tipo));
             $texto = $total === 1 ? '1 reseña aprobada' : "{$total} reseñas aprobadas";
             if ($total > 0) {
                 RegistroAccion::registrar('aprobar_resena', null, "{$total} de {$tipo} (masivo)");
             }
         } else {
-            $total = $consulta->get()->each->delete()->count();
+            $total = $consulta->with('usuario')->get()->each(function ($r) use ($tipo) {
+                AvisosModeracion::resenaEliminada($r, $tipo);
+                $r->delete();
+            })->count();
             $texto = $total === 1 ? '1 reseña eliminada' : "{$total} reseñas eliminadas";
             if ($total > 0) {
                 RegistroAccion::registrar('eliminar_resena', null, "{$total} de {$tipo} (masivo)");
@@ -159,9 +166,13 @@ class GestorController extends Controller
             return back();
         } 
 
+        $yaAprobada = (bool) $resena->aprobada;
         $resena->update(['aprobada' => 1]);
+        if (! $yaAprobada) {
+            AvisosModeracion::resenaAprobada($resena, $tipo);
+        }
 
-        RegistroAccion::registrar('aprobar_resena', $resena->usuario?->nombre_usuario, "1 reseña de {$tipo}");
+        RegistroAccion::registrar('aprobar_resena', $resena->usuario?->nombre_usuario, "1 reseña de {$tipo}", $resena->user_id);
 
         return back()->with('success', 'Reseña aprobada');
     }
@@ -177,9 +188,10 @@ class GestorController extends Controller
             return back();
         } 
         $autor = $resena->usuario?->nombre_usuario;
+        AvisosModeracion::resenaEliminada($resena, $tipo);
         $resena->delete();
 
-        RegistroAccion::registrar('eliminar_resena', $autor, "1 reseña de {$tipo}");
+        RegistroAccion::registrar('eliminar_resena', $autor, "1 reseña de {$tipo}", $resena->user_id);
 
         return back()->with('success', 'Reseña rechazada');
     }
@@ -202,20 +214,18 @@ class GestorController extends Controller
     /**
      * Función para bloquear un usuario, pueden hacerlo tanto el gestor como el administrador.
      */
-    public function bloquearUsuario($id)
+    public function bloquearUsuario(Request $request, $id)
     {
+        $datos = $request->validate(BloqueoUsuarios::reglas());
         $user = User::findOrFail($id);
 
         //Si es un gestor no puede bloquear a un administrador 
         if ($user->role === 'admin') {
             return back()->with('error', 'No puedes bloquear a un administrador');
         }
-        $user->bloqueado = true;
-        $user->save();
+        app(BloqueoUsuarios::class)->bloquear($user, (int) ($datos['dias'] ?? 0), $datos['motivo'] ?? null);
 
-        RegistroAccion::registrar('bloquear', $user->nombre_usuario);
-
-        return back()->with('success', 'Usuario bloqueado');
+        return back()->with('success', BloqueoUsuarios::textoResultado($user->refresh()));
     }
 
     /**
@@ -250,10 +260,10 @@ class GestorController extends Controller
         if ($user->role === 'admin') {
             return back()->with('error', 'No puedes modificar un administrador');
         }
-        $user->bloqueado = false;
-        $user->save();
+        app(BloqueoUsuarios::class)->desbloquear($user);
 
-        RegistroAccion::registrar('desbloquear', $user->nombre_usuario);
+        RegistroAccion::registrar('desbloquear', $user->nombre_usuario, null, $user->id);
+        AvisosModeracion::cuentaReactivada($user);
 
         return back()->with('success', 'Usuario desbloqueado');
     }

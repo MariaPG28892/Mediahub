@@ -2282,3 +2282,17 @@ body {
 .resena-denuncia label { font-size: 13px; color: #e8e8f0; }
 .resena-denuncia select, .resena-denuncia textarea { background: #11142a; color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 8px; padding: 6px 8px; width: 100%; }
 .resena-denunciada { margin-left: auto; font-size: 13px; color: #ff9bad; }
+
+/* Barra de moderación en las fichas (gestor/admin) */
+.barra-moderacion { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 0 0 16px; padding: 10px 14px 10px 16px; border-radius: 14px; border: 1px solid rgba(0, 255, 136, 0.3); border-left: 4px solid #00ff88; background: linear-gradient(90deg, rgba(0, 255, 136, 0.1), rgba(0, 0, 0, 0.35)); }
+.barra-moderacion.is-oculta { border-color: rgba(255, 107, 138, 0.35); border-left-color: #ff6b8a; background: linear-gradient(90deg, rgba(255, 77, 109, 0.14), rgba(0, 0, 0, 0.35)); }
+.barra-moderacion-estado { display: flex; align-items: center; gap: 10px; margin: 0; color: #d9e2ee; font-size: 14px; }
+.barra-moderacion-estado i { color: #00ff88; font-size: 16px; }
+.barra-moderacion.is-oculta .barra-moderacion-estado i { color: #ff6b8a; }
+.barra-moderacion-estado strong { color: #fff; }
+.barra-moderacion form { margin: 0; }
+.barra-moderacion-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; cursor: pointer; border: 1px solid rgba(255, 107, 138, 0.6); background: rgba(255, 77, 109, 0.1); color: #ffb3c1; transition: 0.25s ease; }
+.barra-moderacion-btn:hover { background: #ff4d6d; color: #fff; border-color: #ff4d6d; box-shadow: 0 0 14px rgba(255, 77, 109, 0.45); }
+.barra-moderacion.is-oculta .barra-moderacion-btn { border-color: rgba(0, 255, 136, 0.6); background: rgba(0, 255, 136, 0.1); color: #8dffc4; }
+.barra-moderacion.is-oculta .barra-moderacion-btn:hover { background: #00ff88; color: #000; border-color: #00ff88; box-shadow: 0 0 14px rgba(0, 255, 136, 0.45); }
+.barra-moderacion-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }

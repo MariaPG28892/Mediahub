@@ -7,18 +7,20 @@
 @endsection
 
 @section('content')
-    <div class="perfil-container">
-        <div class="perfil-card">
-            <div class="perfil-foto">
-                <img alt="Foto de perfil de {{ $usuario->nombre_usuario }}" src="{{ $usuario->foto ? Storage::url($usuario->foto) : Storage::url('default.png') }}">
-            </div>
-            <div class="perfil-info">
-                <h2>{{ $usuario->nombre_usuario }}@if($usuario->role !== 'usuario') <span class="perfil-rol">{{ $usuario->role === 'admin' ? 'Admin' : 'Gestor' }}</span>@endif</h2>
+    <div class="perfil-container perfil-v3">
+        <div class="pv3-grid">
+        <aside class="pv3-lateral" aria-label="Datos del perfil">
+            <section class="pv3-card pv3-id">
+                <div class="pv3-banner" aria-hidden="true"></div>
+                <div class="pv3-foto">
+                    <img alt="Foto de perfil de {{ $usuario->nombre_usuario }}" src="{{ $usuario->foto ? Storage::url($usuario->foto) : Storage::url('default.png') }}">
+                </div>
+                <h2 class="pv3-nombre">{{ $usuario->nombre_usuario }}@if($usuario->role !== 'usuario') <span class="perfil-rol">{{ $usuario->role === 'admin' ? 'Admin' : 'Gestor' }}</span>@endif</h2>
                 @if($esPublico && $usuario->frase)
-                    <p class="perfil-frase">“{{ $usuario->frase }}”</p>
+                    <p class="pv3-frase">“{{ $usuario->frase }}”</p>
                 @endif
-                <p class="perfil-meta">Miembro desde {{ $usuario->created_at->locale('es')->translatedFormat('F \d\e Y') }}</p>
-                <p class="perfil-meta seguimiento-cifras"><strong>{{ $numSeguidores }}</strong> {{ $numSeguidores === 1 ? 'seguidor' : 'seguidores' }} · <strong>{{ $numSiguiendo }}</strong> siguiendo</p>
+                <p class="pv3-meta">Miembro desde {{ $usuario->created_at->locale('es')->translatedFormat('F \d\e Y') }}</p>
+                <p class="pv3-seguimiento seguimiento-cifras"><strong>{{ $numSeguidores }}</strong> {{ $numSeguidores === 1 ? 'seguidor' : 'seguidores' }} · <strong>{{ $numSiguiendo }}</strong> siguiendo</p>
                 @if($loSigo)
                     <form method="POST" action="{{ route('dejar_seguir_usuario', $usuario->id) }}" class="seguimiento-form">
                         @csrf @method('DELETE')
@@ -32,23 +34,26 @@
                 @endif
 
                 @if($esPublico)
-                    <ul class="perfil-stats" aria-label="Resumen de su actividad">
-                        <li><strong>{{ $datos['totales']['peliculas'] }}</strong> películas</li>
-                        <li><strong>{{ $datos['totales']['series'] }}</strong> series</li>
-                        <li><strong>{{ $datos['totales']['videojuegos'] }}</strong> videojuegos</li>
-                        @if($datos['generoFavorito'])
-                            <li>Género favorito: <strong>{{ $datos['generoFavorito'] }}</strong></li>
-                        @endif
-                        <li class="perfil-stat-logros"><span aria-hidden="true">🏆</span> <strong>{{ $datos['logrosConseguidos']->count() }}/{{ $datos['logrosTotal'] }}</strong> logros</li>
+                    <ul class="pv3-numeros" aria-label="Resumen de su actividad">
+                        <li><strong>{{ $datos['totales']['peliculas'] }}</strong><span>películas</span></li>
+                        <li><strong>{{ $datos['totales']['series'] }}</strong><span>series</span></li>
+                        <li><strong>{{ $datos['totales']['videojuegos'] }}</strong><span>videojuegos</span></li>
                     </ul>
+                    @if($datos['generoFavorito'])
+                        <p class="pv3-genero">Género favorito: <strong>{{ $datos['generoFavorito'] }}</strong></p>
+                    @endif
+                    <p class="pv3-logros-chip"><span aria-hidden="true">🏆</span> <strong>{{ $datos['logrosConseguidos']->count() }}/{{ $datos['logrosTotal'] }}</strong> logros</p>
                     @if($usuario->biografia)
-                        <h3>Biografía</h3>
-                        <p>{{ $usuario->biografia }}</p>
+                        <div class="pv3-bio">
+                            <h3>Biografía</h3>
+                            <p>{{ $usuario->biografia }}</p>
+                        </div>
                     @endif
                 @endif
-            </div>
-        </div>
+            </section>
+        </aside>
 
+        <div class="pv3-principal">
         @if(!$esPublico)
             <p class="perfil-privado"><i class="fas fa-lock" aria-hidden="true"></i> Este perfil es privado.@if($datos) <span>(Lo ves porque eres parte del equipo de moderación.)</span>@endif</p>
         @endif
@@ -139,5 +144,7 @@
                 <p class="perfil-privado">Todavía no hay nada que mostrar en este perfil.</p>
             @endif
         @endif
+        </div>
+        </div>
     </div>
 @endsection

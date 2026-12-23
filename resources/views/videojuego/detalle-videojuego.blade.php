@@ -9,28 +9,7 @@
 
 @section('content')
     <div class="detalle-media-container">
-        @if(Auth::user()->role === 'gestor' || Auth::user()->role === 'admin')
-            @if($oculta)
-                {{-- MOSTRAR --}}
-                <form method="POST" action="{{ route('videojuego_mostrar') }}">
-                    @csrf
-                    <input type="hidden" name="videojuego_id" value="{{ $juego['id'] }}">
-                    <button class="gestor-boton">
-                        Mostrar
-                    </button>
-                </form>
-            @else
-                {{-- OCULTAR --}}
-                <form method="POST" action="{{ route('videojuego_ocultar') }}">
-                    @csrf
-                    <input type="hidden" name="videojuego_id" value="{{ $juego['id'] }}">
-
-                    <button class="gestor-boton">
-                        Ocultar
-                    </button>
-                </form>
-            @endif
-        @endif
+        @include('layouts.barra-moderacion', ['oculta' => $oculta, 'tipo' => 'videojuego', 'idMedia' => $juego['id']])
         @include('layouts.cabecera-detalle', [
             'titulo' => $juego['name'] ?? 'Sin nombre',
             'fondo' => $juego['background_image_additional'] ?? $juego['background_image'] ?? null,

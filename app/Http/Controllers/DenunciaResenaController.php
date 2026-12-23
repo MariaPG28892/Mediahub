@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\DenunciaResena;
 use App\Models\RegistroAccion;
+use App\Services\AvisosModeracion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -76,9 +77,13 @@ class DenunciaResenaController extends Controller
     {
         abort_unless(isset(DenunciaResena::MODELOS[$tipo]), 404);
 
-        $total = DenunciaResena::pendientes()->where('tipo', $tipo)->where('resena_id', $id)->update(['estado' => 'descartada']);
+        $consulta = DenunciaResena::pendientes()->where('tipo', $tipo)->where('resena_id', $id);
+        $denunciantes = (clone $consulta)->with('denunciante')->get()->pluck('denunciante')->filter();
+        $total = $consulta->update(['estado' => 'descartada']);
 
         if ($total > 0) {
+            $resena = DenunciaResena::MODELOS[$tipo][0]::find($id);
+            AvisosModeracion::denunciaRevisada($denunciantes, $resena ? AvisosModeracion::titulo($resena, $tipo) : 'MediaHub', false);
             RegistroAccion::registrar('descartar_denuncia', null, "{$total} sobre una reseña de {$tipo}");
         }
 
@@ -95,8 +100,12 @@ class DenunciaResenaController extends Controller
 
         if ($resena) {
             $autor = $resena->usuario?->nombre_usuario;
+            $pendientes = DenunciaResena::pendientes()->where('tipo', $tipo)->where('resena_id', $id)->with('denunciante')->get();
+            $motivo = $pendientes->pluck('motivo')->countBy()->sortDesc()->keys()->first();
+            AvisosModeracion::resenaEliminada($resena, $tipo, $motivo ? mb_strtolower(DenunciaResena::MOTIVOS[$motivo] ?? $motivo) : null);
+            AvisosModeracion::denunciaRevisada($pendientes->pluck('denunciante')->filter(), AvisosModeracion::titulo($resena, $tipo), true);
             $resena->delete();
-            RegistroAccion::registrar('eliminar_resena', $autor, "1 reseña de {$tipo} (denunciada)");
+            RegistroAccion::registrar('eliminar_resena', $autor, "1 reseña de {$tipo} (denunciada)", $resena->user_id);
         }
 
         return back()->with('success', 'Reseña eliminada');

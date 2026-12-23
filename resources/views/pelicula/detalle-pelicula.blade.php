@@ -9,27 +9,7 @@
 
 @section('content')
     <div class="detalle-media-container">
-        @if(Auth::user()->role === 'gestor' || Auth::user()->role === 'admin')
-                @if($oculta)
-                    {{-- MOSTRAR --}}
-                    <form method="POST" action="{{ route('pelicula_mostrar') }}">
-                        @csrf
-                        <input type="hidden" name="pelicula_id" value="{{ $pelicula['id'] }}">
-                        <button class="gestor-boton">
-                            Mostrar
-                        </button>
-                    </form>
-                @else
-                    {{-- OCULTAR --}}
-                    <form method="POST" action="{{ route('pelicula_ocultar') }}">
-                        @csrf
-                        <input type="hidden" name="pelicula_id" value="{{ $pelicula['id'] }}">
-                        <button class="gestor-boton">
-                            Ocultar
-                        </button>
-                    </form>
-                @endif
-            @endif
+        @include('layouts.barra-moderacion', ['oculta' => $oculta, 'tipo' => 'pelicula', 'idMedia' => $pelicula['id']])
         @include('layouts.cabecera-detalle', [
             'trailer' => $trailer ?? null,
             'titulo' => $pelicula['title'],

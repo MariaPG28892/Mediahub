@@ -13,7 +13,7 @@ class Lista extends Model
     //Relación muchos a muchos con tabla pivote, guardo la fechas de creación y modificación
     public function usuario()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     //Relación muchos a muchos con tabla pivote, guardo la fechas de creación y modificación

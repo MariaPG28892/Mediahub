@@ -15,6 +15,8 @@
             ->merge($ultimasVideojuegos->map(fn ($r) => ['icono' => 'fas fa-gamepad', 'tipo' => 'Videojuego', 'titulo' => $r->videojuego->nombre ?? 'Videojuego', 'r' => $r]))
             ->sortByDesc(fn ($x) => $x['r']->created_at);
     @endphp
+    <div class="adm-layout">
+    @include('layouts.panel-menu')
     <div class="perfil-container gestor-container adm">
         <header class="adm-cabecera">
             <div>
@@ -28,38 +30,6 @@
                 </a>
             @endif
         </header>
-
-        {{-- GESTIÓN --}}
-        <nav class="adm-gestion" aria-label="Gestión del panel">
-            <a href="{{ route('gestor_peliculas') }}" class="adm-gestion-item">
-                <i class="fas fa-film" aria-hidden="true"></i>
-                <span class="adm-gestion-texto"><strong>Reseñas de películas</strong><span>Aprobar y moderar</span></span>
-                <span class="adm-gestion-n">{{ $peliculasPendientes }} pendientes</span>
-            </a>
-            <a href="{{ route('gestor_series') }}" class="adm-gestion-item">
-                <i class="fas fa-video" aria-hidden="true"></i>
-                <span class="adm-gestion-texto"><strong>Reseñas de series</strong><span>Aprobar y moderar</span></span>
-                <span class="adm-gestion-n">{{ $seriesPendientes }} pendientes</span>
-            </a>
-            <a href="{{ route('gestor_videojuegos') }}" class="adm-gestion-item">
-                <i class="fas fa-gamepad" aria-hidden="true"></i>
-                <span class="adm-gestion-texto"><strong>Reseñas de videojuegos</strong><span>Aprobar y moderar</span></span>
-                <span class="adm-gestion-n">{{ $videojuegosPendientes }} pendientes</span>
-            </a>
-            <a href="{{ route('denuncias_index') }}" class="adm-gestion-item">
-                <i class="fas fa-flag" aria-hidden="true"></i>
-                <span class="adm-gestion-texto"><strong>Denuncias</strong><span>Reseñas denunciadas por usuarios</span></span>
-                <span class="adm-gestion-n">{{ $denunciasPendientes }} pendientes</span>
-            </a>
-            <a href="{{ route('gestor_usuarios') }}" class="adm-gestion-item">
-                <i class="fas fa-users" aria-hidden="true"></i>
-                <span class="adm-gestion-texto"><strong>Usuarios</strong><span>Bloquear y desbloquear</span></span>
-            </a>
-            <a href="{{ route('contenido_oculto') }}" class="adm-gestion-item">
-                <i class="fas fa-eye-slash" aria-hidden="true"></i>
-                <span class="adm-gestion-texto"><strong>Contenido oculto</strong><span>Títulos retirados del catálogo</span></span>
-            </a>
-        </nav>
 
         {{-- CONTADORES --}}
         <div class="gestor-stats adm-kpis">
@@ -97,5 +67,6 @@
                 <p class="adm-vacio"><i class="fas fa-check-circle" aria-hidden="true"></i> No hay reseñas pendientes. Todo al día.</p>
             @endforelse
         </section>
+    </div>
     </div>
 @endsection

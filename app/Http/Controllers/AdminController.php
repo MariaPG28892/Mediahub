@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\RegistroAccion;
 use App\Models\User;
+use App\Services\AvisosModeracion;
+use App\Services\BloqueoUsuarios;
 use App\Services\PanelAdmin;
 use App\Models\ResenaPelicula;
 use App\Models\ResenaSerie;
@@ -25,6 +27,12 @@ class AdminController extends Controller
             'masGuardados' => $panel->masGuardados(),
             'pendientes' => $panel->pendientesRecientes(),
             'usuariosRecientes' => $panel->usuariosRecientes(),
+            'atencion' => $panel->atencion(),
+            'comunidad' => $panel->comunidad(),
+            'porRol' => $panel->usuariosPorRol(),
+            'porCatalogo' => $panel->resenasPorCatalogo(),
+            'masResenados' => $panel->masResenados(),
+            'ultimasAcciones' => $panel->ultimasAcciones(),
         ]);
     }
 
@@ -186,7 +194,10 @@ class AdminController extends Controller
         $user->role = $request->role;
         $user->save();
 
-        RegistroAccion::registrar('cambiar_rol', $user->nombre_usuario, "{$antes} → {$user->role}");
+        RegistroAccion::registrar('cambiar_rol', $user->nombre_usuario, "{$antes} → {$user->role}", $user->id);
+        if ($antes !== $user->role) {
+            AvisosModeracion::rolCambiado($user, $antes, $user->role);
+        }
 
         return back()->with('success', 'Rol actualizado');
     }
@@ -194,20 +205,18 @@ class AdminController extends Controller
     /**
      * Función para bloquear un usuario.
      */
-    public function bloquear($id)
+    public function bloquear(Request $request, $id)
     {
+        $datos = $request->validate(BloqueoUsuarios::reglas());
         $user = User::findOrFail($id);
 
         if ($user->role === 'admin') {
             return back()->with('error', 'No puedes bloquear un admin');
         }
 
-        $user->bloqueado = true;
-        $user->save();
+        app(BloqueoUsuarios::class)->bloquear($user, (int) ($datos['dias'] ?? 0), $datos['motivo'] ?? null);
 
-        RegistroAccion::registrar('bloquear', $user->nombre_usuario);
-
-        return back()->with('success', 'Usuario bloqueado');
+        return back()->with('success', BloqueoUsuarios::textoResultado($user->refresh()));
     }
 
     /**
@@ -217,10 +226,10 @@ class AdminController extends Controller
     {
         $user = User::findOrFail($id);
 
-        $user->bloqueado = false;
-        $user->save();
+        app(BloqueoUsuarios::class)->desbloquear($user);
 
-        RegistroAccion::registrar('desbloquear', $user->nombre_usuario);
+        RegistroAccion::registrar('desbloquear', $user->nombre_usuario, null, $user->id);
+        AvisosModeracion::cuentaReactivada($user);
 
         return back()->with('success', 'Usuario desbloqueado');
     }

@@ -15,6 +15,8 @@
 
 @section('content')
 
+    <div class="adm-layout">
+    @include('layouts.panel-menu')
     <div class="perfil-container gestor-container adm adm-tabla-pagina">
 
         {{-- CABECERA --}}
@@ -75,6 +77,7 @@
             </table>
         </section>
 
+    </div>
     </div>
 @endsection
 

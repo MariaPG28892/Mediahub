@@ -8,6 +8,8 @@
 @endsection
 
 @section('content')
+    <div class="adm-layout">
+    @include('layouts.panel-menu')
     <div class="perfil-container gestor-container adm">
         {{-- CABECERA --}}
         <header class="adm-cabecera">
@@ -15,54 +17,26 @@
                 <h2 class="gestor-titulo">Panel de administrador</h2>
                 <p class="adm-sub">Resumen de MediaHub · {{ now()->locale('es')->translatedFormat('l j \d\e F') }}</p>
             </div>
-            @if($resumen['pendientes'] > 0)
-                <a href="{{ route('admin_peliculas') }}" class="adm-alerta">
-                    <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
-                    {{ $resumen['pendientes'] }} {{ $resumen['pendientes'] === 1 ? 'reseña pendiente' : 'reseñas pendientes' }}
-                </a>
-            @endif
         </header>
 
-        {{-- GESTIÓN --}}
-        <nav class="adm-gestion" aria-label="Gestión del panel">
-            <a href="{{ route('admin_usuarios') }}" class="adm-gestion-item">
-                <i class="fas fa-users" aria-hidden="true"></i>
-                <span class="adm-gestion-texto"><strong>Usuarios</strong><span>Roles, bloqueos y cuentas</span></span>
-                <span class="adm-gestion-n">{{ $resumen['usuarios'] }} registrados</span>
-            </a>
-            <a href="{{ route('admin_index_data_table') }}" class="adm-gestion-item">
-                <i class="fas fa-table" aria-hidden="true"></i>
-                <span class="adm-gestion-texto"><strong>Tabla de datos</strong><span>Busca y ordena todos los usuarios</span></span>
-            </a>
-            <a href="{{ route('admin_peliculas') }}" class="adm-gestion-item">
-                <i class="fas fa-film" aria-hidden="true"></i>
-                <span class="adm-gestion-texto"><strong>Reseñas de películas</strong><span>Aprobar y moderar</span></span>
-                <span class="adm-gestion-n">{{ $resumen['pendientesPorTipo']['peliculas'] }} pendientes</span>
-            </a>
-            <a href="{{ route('admin_series') }}" class="adm-gestion-item">
-                <i class="fas fa-video" aria-hidden="true"></i>
-                <span class="adm-gestion-texto"><strong>Reseñas de series</strong><span>Aprobar y moderar</span></span>
-                <span class="adm-gestion-n">{{ $resumen['pendientesPorTipo']['series'] }} pendientes</span>
-            </a>
-            <a href="{{ route('admin_videojuegos') }}" class="adm-gestion-item">
-                <i class="fas fa-gamepad" aria-hidden="true"></i>
-                <span class="adm-gestion-texto"><strong>Reseñas de videojuegos</strong><span>Aprobar y moderar</span></span>
-                <span class="adm-gestion-n">{{ $resumen['pendientesPorTipo']['videojuegos'] }} pendientes</span>
-            </a>
-            <a href="{{ route('contenido_oculto') }}" class="adm-gestion-item">
-                <i class="fas fa-eye-slash" aria-hidden="true"></i>
-                <span class="adm-gestion-texto"><strong>Contenido oculto</strong><span>Títulos retirados del catálogo</span></span>
-            </a>
-            <a href="{{ route('denuncias_index') }}" class="adm-gestion-item">
-                <i class="fas fa-flag" aria-hidden="true"></i>
-                <span class="adm-gestion-texto"><strong>Denuncias</strong><span>Reseñas denunciadas por usuarios</span></span>
-                <span class="adm-gestion-n">{{ $resumen['denuncias'] }} pendientes</span>
-            </a>
-            <a href="{{ route('admin_registro') }}" class="adm-gestion-item">
-                <i class="fas fa-history" aria-hidden="true"></i>
-                <span class="adm-gestion-texto"><strong>Registro de acciones</strong><span>Quién hizo qué en el panel</span></span>
-            </a>
-        </nav>
+        {{-- REQUIERE ATENCIÓN --}}
+        <section class="adm-atencion" aria-labelledby="titulo-atencion">
+            <h3 id="titulo-atencion" class="adm-atencion-titulo">Requiere atención</h3>
+            <div class="adm-atencion-fila">
+                @foreach([
+                    ['n' => $atencion['pendientes'], 'texto' => 'reseñas por moderar', 'icono' => 'fas fa-comment-dots', 'ruta' => 'admin_peliculas'],
+                    ['n' => $atencion['denuncias'], 'texto' => 'denuncias sin resolver', 'icono' => 'fas fa-flag', 'ruta' => 'denuncias_index'],
+                    ['n' => $atencion['bloqueados'], 'texto' => 'usuarios bloqueados', 'icono' => 'fas fa-ban', 'ruta' => 'admin_usuarios'],
+                    ['n' => $atencion['ocultos'], 'texto' => 'títulos ocultos', 'icono' => 'fas fa-eye-slash', 'ruta' => 'contenido_oculto'],
+                ] as $q)
+                    <a href="{{ route($q['ruta']) }}" @class(['adm-atencion-item', 'pendiente' => $q['n'] > 0])>
+                        <i class="{{ $q['icono'] }}" aria-hidden="true"></i>
+                        <span class="adm-atencion-n">{{ $q['n'] }}</span>
+                        <span class="adm-atencion-texto">{{ $q['texto'] }}</span>
+                    </a>
+                @endforeach
+            </div>
+        </section>
 
         {{-- CONTADORES --}}
         <div class="gestor-stats adm-kpis">
@@ -74,22 +48,12 @@
             <div class="gestor-stat">
                 <span class="stat-num">{{ $resumen['usuarios'] }}</span>
                 <span class="stat-label">usuarios registrados</span>
-                <span class="stat-sub">{{ $resumen['nuevos'] }} nuevos esta semana</span>
-            </div>
-            <div class="gestor-stat gestor-stat-aviso">
-                <span class="stat-num">{{ $resumen['pendientes'] }}</span>
-                <span class="stat-label">reseñas en total pendientes</span>
-                <span class="stat-sub">Películas {{ $resumen['pendientesPorTipo']['peliculas'] }} · Series {{ $resumen['pendientesPorTipo']['series'] }} · Juegos {{ $resumen['pendientesPorTipo']['videojuegos'] }}</span>
-            </div>
-            <div class="gestor-stat gestor-stat-rojo">
-                <span class="stat-num">{{ $resumen['bloqueados'] }}</span>
-                <span class="stat-label">usuarios bloqueados</span>
-                <span class="stat-sub">Sin acceso</span>
+                <span class="stat-sub">{{ $resumen['nuevos'] }} nuevos esta semana @include('admin._tendencia', ['actual' => $resumen['nuevos'], 'anterior' => $resumen['nuevosAnterior']])</span>
             </div>
             <div class="gestor-stat gestor-stat-violeta">
                 <span class="stat-num">{{ $resumen['resenas'] }}</span>
                 <span class="stat-label">reseñas publicadas</span>
-                <span class="stat-sub">De los tres catálogos</span>
+                <span class="stat-sub">{{ $resumen['resenasSemana'] }} esta semana @include('admin._tendencia', ['actual' => $resumen['resenasSemana'], 'anterior' => $resumen['resenasSemanaAnterior']])</span>
             </div>
             <div class="gestor-stat gestor-stat-violeta">
                 <span class="stat-num">{{ $resumen['guardados'] }}</span>
@@ -165,6 +129,78 @@
             </section>
         </div>
 
+        {{-- REPARTO: roles y catálogos --}}
+        <div class="adm-fila">
+            <section class="perfil-seccion adm-panel" aria-labelledby="titulo-roles">
+                <div class="cabecera-seccion"><h3 id="titulo-roles">Usuarios por rol</h3></div>
+                <ul class="adm-hbarras adm-hbarras-cian">
+                    @foreach($porRol as $f)
+                        <li>
+                            <span class="adm-hbarra-nombre">{{ $f['nombre'] }}</span>
+                            <span class="adm-hbarra-pista" aria-hidden="true"><span style="width: {{ max($f['pct'], $f['n'] > 0 ? 3 : 0) }}%"></span></span>
+                            <span class="adm-hbarra-valor">{{ $f['n'] }} <small>({{ $f['pct'] }}%)</small></span>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+            <section class="perfil-seccion adm-panel" aria-labelledby="titulo-catalogos">
+                <div class="cabecera-seccion"><h3 id="titulo-catalogos">Reseñas por catálogo</h3></div>
+                <ul class="adm-hbarras adm-hbarras-magenta">
+                    @foreach($porCatalogo as $f)
+                        <li>
+                            <span class="adm-hbarra-nombre">{{ $f['nombre'] }}</span>
+                            <span class="adm-hbarra-pista" aria-hidden="true"><span style="width: {{ max($f['pct'], $f['n'] > 0 ? 3 : 0) }}%"></span></span>
+                            <span class="adm-hbarra-valor">{{ $f['n'] }} <small>({{ $f['pendientes'] }} pend.)</small></span>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        </div>
+
+        {{-- MÁS RESEÑADOS + COMUNIDAD --}}
+        <div class="adm-fila">
+            <section class="perfil-seccion adm-panel" aria-labelledby="titulo-resenados">
+                <div class="cabecera-seccion"><h3 id="titulo-resenados">Más reseñados</h3></div>
+                @forelse($masResenados as $i => $t)
+                    <a href="{{ $t['url'] }}" class="adm-top">
+                        <span class="adm-top-pos">{{ $i + 1 }}</span>
+                        <span class="adm-top-texto">
+                            <strong>{{ $t['titulo'] }}</strong>
+                            <span class="adm-nota"><i class="{{ $t['icono'] }}" aria-hidden="true"></i> {{ $t['tipo'] }}</span>
+                        </span>
+                        <span class="adm-top-n">{{ $t['n'] }} <span class="visualmente-oculto">{{ $t['n'] === 1 ? 'reseña' : 'reseñas' }}</span></span>
+                    </a>
+                @empty
+                    <p class="adm-vacio">Aún no hay reseñas publicadas.</p>
+                @endforelse
+            </section>
+            <section class="perfil-seccion adm-panel" aria-labelledby="titulo-comunidad">
+                <div class="cabecera-seccion"><h3 id="titulo-comunidad">Comunidad</h3><span class="adm-nota">Seguimientos y listas</span></div>
+                <dl class="adm-comunidad">
+                    <div><dt>Seguimientos entre usuarios</dt><dd>{{ $comunidad['seguimientos'] }}</dd></div>
+                    <div><dt>Perfiles públicos</dt><dd>{{ $comunidad['perfilesPublicos'] }} <small>de {{ $resumen['usuarios'] }}</small></dd></div>
+                    <div><dt>Listas públicas</dt><dd>{{ $comunidad['listasPublicas'] }} <small>de {{ $comunidad['listas'] }}</small></dd></div>
+                </dl>
+            </section>
+        </div>
+
+        {{-- ÚLTIMAS ACCIONES DEL EQUIPO --}}
+        <section class="perfil-seccion adm-panel adm-acciones" aria-labelledby="titulo-acciones" style="margin-bottom: 20px;">
+            <div class="cabecera-seccion">
+                <h3 id="titulo-acciones">Últimas acciones del equipo</h3>
+                <a href="{{ route('admin_registro') }}" class="coleccion-ver">Registro completo ›</a>
+            </div>
+            @forelse($ultimasAcciones as $r)
+                <div class="adm-accion">
+                    <span class="adm-accion-icono" aria-hidden="true"><i class="{{ \App\Models\RegistroAccion::ACCIONES[$r->accion][1] ?? 'fas fa-circle' }}"></i></span>
+                    <span class="adm-accion-texto"><strong>{{ $r->actor }}</strong> · {{ \App\Models\RegistroAccion::ACCIONES[$r->accion][0] ?? $r->accion }}@if($r->objetivo) <em>{{ $r->objetivo }}</em>@endif @if($r->detalle)<span class="adm-nota">({{ $r->detalle }})</span>@endif</span>
+                    <time class="adm-nota" datetime="{{ $r->created_at->toIso8601String() }}">{{ $r->created_at->locale('es')->diffForHumans() }}</time>
+                </div>
+            @empty
+                <p class="adm-vacio">Todavía no hay acciones registradas.</p>
+            @endforelse
+        </section>
+
         {{-- USUARIOS RECIENTES --}}
         <div class="adm-fila">
             <section class="perfil-seccion adm-panel" aria-labelledby="titulo-recientes">
@@ -188,5 +224,6 @@
             </section>
 
         </div>
+    </div>
     </div>
 @endsection

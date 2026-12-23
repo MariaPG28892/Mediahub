@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Rules\SinPalabrasProhibidas;
 use App\Models\ResenaSerie;
 use App\Models\Serie;
 use Illuminate\Http\Request;
@@ -33,7 +34,7 @@ class ResenaSerieController extends Controller
 
         $request->validate([
             'serie_id' => 'required',
-            'contenido' => 'required|string|min:3|max:1000',
+            'contenido' => ['required', 'string', 'min:3', 'max:1000', new SinPalabrasProhibidas],
         ]);
 
         $serie = Serie::where('tmdb_id', $request->serie_id)->first();
@@ -56,7 +57,7 @@ class ResenaSerieController extends Controller
      */
     public function actualizarResena(Request $request, $id)
     {
-        $request->validate(['contenido' => 'required|string|min:3|max:1000']);
+        $request->validate(['contenido' => ['required', 'string', 'min:3', 'max:1000', new SinPalabrasProhibidas]]);
 
         $resena = ResenaSerie::where('id', $id)->where('user_id', Auth::id())->firstOrFail();
         $resena->update(['contenido' => $request->contenido, 'spoiler' => $request->boolean('spoiler'), 'aprobada' => false]);
