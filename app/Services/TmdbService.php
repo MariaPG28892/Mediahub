@@ -40,6 +40,8 @@ class TmdbService
      */
     private function get(string $ruta, array $params = [], int $ttl = self::TTL_LISTADOS): array
     {
+        // Textos (títulos, sinopsis) en español; forma parte de la clave de caché
+        $params = ['language' => 'es-ES'] + $params;
         ksort($params);
         $clave = 'tmdb_' . md5($ruta . json_encode($params));
 

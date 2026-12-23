@@ -26,7 +26,7 @@ class ResenasTest extends TestCase
     private function fakeTmdbCorrecto(): void
     {
         Http::fake([
-            'tmdb.test/3/movie/550' => Http::response([
+            'tmdb.test/3/movie/550*' => Http::response([
                 'id' => 550,
                 'title' => 'El club de la lucha',
                 'overview' => 'Una sinopsis.',

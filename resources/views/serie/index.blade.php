@@ -98,6 +98,19 @@
             </button>
         </form>
     </div>
+    {{-- DESTACADO: la primera serie con imagen de fondo, solo en la primera página sin búsqueda --}}
+    @if(empty($query) && (int) request('page', 1) === 1 && ($destacado = $series->first(fn ($p) => !empty($p['backdrop_path']))))
+        @include('layouts.destacado-media', [
+            'href' => route('ver_detalle_serie', $destacado['id']),
+            'img' => 'https://image.tmdb.org/t/p/w1280' . $destacado['backdrop_path'],
+            'titulo' => $destacado['name'] ?? 'Sin título',
+            'etiqueta' => 'Serie destacada',
+            'nota' => $destacado['vote_average'] ?? 0,
+            'anio' => substr($destacado['first_air_date'] ?? '', 0, 4),
+            'texto' => $destacado['overview'] ?? '',
+        ])
+    @endif
+
     {{-- TÍTULO --}}
     <div class="seccion-titulo">
         @if(!empty($query))
@@ -111,17 +124,14 @@
     <div class="grid-media">
         @if($series->count() > 0)
             @foreach($series as $serie)
-                <a href="{{ route('ver_detalle_serie', $serie['id']) }}" class="card-media-link">
-                    <div class="card-media">
-                        <img loading="lazy" src="https://image.tmdb.org/t/p/w500{{ $serie['poster_path'] ?? '/no-poster.png' }}" alt="">
-                        @if(($serie['vote_average'] ?? 0) > 0)
-                            <span class="nota-media" title="Valoración media">★ {{ number_format($serie['vote_average'], 1) }}</span>
-                        @endif
-                        <div class="titulo-media">
-                            {{ $serie['name'] ?? 'Sin título' }}
-                        </div>
-                    </div>
-                </a>
+                @include('layouts.tarjeta-media', [
+                    'href' => route('ver_detalle_serie', $serie['id']),
+                    'img' => 'https://image.tmdb.org/t/p/w500' . ($serie['poster_path'] ?? '/no-poster.png'),
+                    'titulo' => $serie['name'] ?? 'Sin título',
+                    'nota' => $serie['vote_average'] ?? 0,
+                    'anio' => substr($serie['first_air_date'] ?? '', 0, 4),
+                    'texto' => $serie['overview'] ?? '',
+                ])
             @endforeach
         @else
             <div class="sin-resultados">

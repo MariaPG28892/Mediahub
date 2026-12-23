@@ -127,6 +127,34 @@ class CatalogoTest extends TestCase
             ->assertOk()->assertSee('Juego Uno');
     }
 
+    public function test_los_catalogos_muestran_un_destacado_y_el_panel_de_informacion_de_cada_tarjeta(): void
+    {
+        $this->fakeApis();
+        $usuario = $this->usuario();
+
+        $this->actingAs($usuario)->get(route('inicio_peliculas'))->assertOk()
+            ->assertSee('Película destacada')
+            ->assertSee('image.tmdb.org/t/p/w1280/b.jpg', false)
+            ->assertSee('<span class="info-anio">1999</span>', false)
+            ->assertSee('Sinopsis de peli');
+        $this->actingAs($usuario)->get(route('inicio_series'))->assertOk()
+            ->assertSee('Serie destacada')
+            ->assertSee('<span class="info-anio">2020</span>', false);
+        $this->actingAs($usuario)->get(route('inicio_videojuegos'))->assertOk()
+            ->assertSee('Videojuego destacado')
+            ->assertSee('<span class="info-anio">2018</span>', false)
+            ->assertSee('Action');
+    }
+
+    public function test_el_destacado_no_aparece_en_las_busquedas_ni_en_las_paginas_siguientes(): void
+    {
+        $this->fakeApis();
+        $usuario = $this->usuario();
+
+        $this->actingAs($usuario)->get(route('buscar_pelicula', ['q' => 'peli']))->assertOk()->assertDontSee('Película destacada');
+        $this->actingAs($usuario)->get(route('inicio_peliculas', ['page' => 2]))->assertDontSee('Película destacada');
+    }
+
     public function test_buscar_sin_texto_vuelve_al_catalogo_de_peliculas_y_series(): void
     {
         $usuario = $this->usuario();

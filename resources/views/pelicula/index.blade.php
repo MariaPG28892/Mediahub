@@ -55,6 +55,19 @@
         </form>
     </div>
 
+    {{-- DESTACADO: la primera película con imagen de fondo, solo en la primera página sin búsqueda --}}
+    @if(empty($query) && (int) request('page', 1) === 1 && ($destacado = $peliculas->first(fn ($p) => !empty($p['backdrop_path']))))
+        @include('layouts.destacado-media', [
+            'href' => route('ver_detalle_pelicula', $destacado['id']),
+            'img' => 'https://image.tmdb.org/t/p/w1280' . $destacado['backdrop_path'],
+            'titulo' => $destacado['title'] ?? 'Sin título',
+            'etiqueta' => 'Película destacada',
+            'nota' => $destacado['vote_average'] ?? 0,
+            'anio' => substr($destacado['release_date'] ?? '', 0, 4),
+            'texto' => $destacado['overview'] ?? '',
+        ])
+    @endif
+
     {{-- TÍTULO --}}
     <div class="seccion-titulo">
 
@@ -70,17 +83,14 @@
     <div class="grid-media">
         @if($peliculas->count() > 0)
             @foreach($peliculas as $pelicula)
-                <a href="{{ route('ver_detalle_pelicula', $pelicula['id']) }}" class="card-media-link">
-                    <div class="card-media">
-                        <img loading="lazy" src="https://image.tmdb.org/t/p/w500{{ $pelicula['poster_path'] ?? '/no-poster.png' }}" alt="">
-                        @if(($pelicula['vote_average'] ?? 0) > 0)
-                            <span class="nota-media" title="Valoración media">★ {{ number_format($pelicula['vote_average'], 1) }}</span>
-                        @endif
-                        <div class="titulo-media">
-                            {{ $pelicula['title'] ?? 'Sin título' }}
-                        </div>
-                    </div>
-                </a>
+                @include('layouts.tarjeta-media', [
+                    'href' => route('ver_detalle_pelicula', $pelicula['id']),
+                    'img' => 'https://image.tmdb.org/t/p/w500' . ($pelicula['poster_path'] ?? '/no-poster.png'),
+                    'titulo' => $pelicula['title'] ?? 'Sin título',
+                    'nota' => $pelicula['vote_average'] ?? 0,
+                    'anio' => substr($pelicula['release_date'] ?? '', 0, 4),
+                    'texto' => $pelicula['overview'] ?? '',
+                ])
             @endforeach
         @else
             <div class="sin-resultados">

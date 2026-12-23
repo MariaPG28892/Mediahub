@@ -41,6 +41,19 @@
         </form>
     </div>
 
+    {{-- DESTACADO: el primer videojuego, solo en la primera página sin búsqueda --}}
+    @if(empty($query) && (int) request('page', 1) === 1 && ($destacado = $juegos->first()))
+        @include('layouts.destacado-media', [
+            'href' => route('ver_detalle_videojuego', $destacado['id']),
+            'img' => $destacado['background_image'],
+            'titulo' => $destacado['name'],
+            'etiqueta' => 'Videojuego destacado',
+            'nota' => $destacado['rating'] ?? 0,
+            'anio' => substr($destacado['released'] ?? '', 0, 4),
+            'texto' => collect($destacado['genres'] ?? [])->pluck('name')->take(4)->implode(' · '),
+        ])
+    @endif
+
     {{--TÍTULO--}}
     <div class="seccion-titulo">
         @if(!empty($query))
@@ -58,18 +71,15 @@
     {{--CATÁLOGO--}}
     <div class="grid-media">
         @forelse($juegos as $juego)
-            <a href="{{ route('ver_detalle_videojuego', $juego['id']) }}" class="card-media-link"> 
-                <div class="card-media">
-                    {{--IMAGEN OPTIMIZADA. Si no carga muy lento--}}
-                    <img class="img-videojuego" src="{{ str_replace('media/', 'media/crop/600/400/', $juego['background_image']) }}" loading="lazy" alt="">
-                    @if(($juego['rating'] ?? 0) > 0)
-                        <span class="nota-media" title="Valoración media">★ {{ number_format($juego['rating'], 1) }}</span>
-                    @endif
-                    <div class="titulo-media">
-                        {{ $juego['name'] }}
-                    </div>
-                </div>
-            </a>
+            @include('layouts.tarjeta-media', [
+                'href' => route('ver_detalle_videojuego', $juego['id']),
+                'img' => str_replace('media/', 'media/crop/600/400/', $juego['background_image']),
+                'titulo' => $juego['name'],
+                'nota' => $juego['rating'] ?? 0,
+                'anio' => substr($juego['released'] ?? '', 0, 4),
+                'texto' => collect($juego['genres'] ?? [])->pluck('name')->take(4)->implode(' · '),
+                'juego' => true,
+            ])
         @empty
             <div class="sin-resultados">
                 No se encontraron videojuegos.
