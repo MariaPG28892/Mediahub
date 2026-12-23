@@ -31,7 +31,15 @@
                 </form>
             @endif
         @endif
-        <h1 class="detalle-media-titulo">{{ $juego['name'] ?? 'Sin nombre' }}</h1>
+        @include('layouts.cabecera-detalle', [
+            'titulo' => $juego['name'] ?? 'Sin nombre',
+            'fondo' => $juego['background_image_additional'] ?? $juego['background_image'] ?? null,
+            'fecha' => $juego['released'] ?? null,
+            'nota' => $juego['rating'] ?? 0,
+            'notaMax' => 5,
+            'generos' => collect($juego['genres'] ?? [])->pluck('name')->all(),
+            'datos' => [],
+        ])
         <div class="detalle-media-layout">
             {{--IZQUIERDA--}}
             <div class="detalle-media-izquierda">
@@ -69,23 +77,16 @@
                     <p class="detalle-media-text">
                         {!! nl2br(e($juego['description_raw'] ?? 'Sin descripción')) !!}
                     </p>
-                    {{-- GÉNEROS --}}
-                    <p class="detalle-media-label">Géneros</p>
-                    <div class="contenedor-generos">
-                        @foreach($juego['genres'] ?? [] as $genero)
-                            <span class="genero-etiqueta">
-                                {{ $genero['name'] ?? '' }}
-                            </span>
-                        @endforeach
-                    </div>
-                    {{-- FECHA --}}
-                    <p class="detalle-media-label">Fecha de lanzamiento</p>
-                    <p class="detalle-media-text">{{ $juego['released'] ?? 'N/A' }}</p>
-                    {{-- PUNTUACION GLOBAL --}}
-                    <p class="detalle-media-label">Puntuación global</p>
-                    <p class="detalle-media-text">
-                        {{ number_format($juego['rating'] ?? 0, 1) }} / 5
-                    </p>
+
+                    @include('layouts.ficha-datos', ['items' => $ficha])
+                    @if(count($etiquetas))
+                        <p class="detalle-media-label">Etiquetas</p>
+                        <div class="contenedor-generos">
+                            @foreach($etiquetas as $etiqueta)
+                                <span class="genero-etiqueta">{{ $etiqueta }}</span>
+                            @endforeach
+                        </div>
+                    @endif
 
                     {{-- PUNTUACION Y LISTA--}}
                     <div class="detalle-media-rating-grid">
@@ -160,55 +161,27 @@
                             @endforeach
                         </div>
                     </div>
+                    {{-- CAPTURAS --}}
+                    @if($capturas->isNotEmpty())
+                        <div class="detalle-media-section">
+                            <p class="detalle-media-label">Capturas</p>
+                            <div class="capturas-grid">
+                                @foreach($capturas as $captura)
+                                    <button type="button" class="captura" data-imagen="{{ $captura }}" data-alt="Captura {{ $loop->iteration }} de {{ $juego['name'] ?? 'el videojuego' }}" aria-label="Ampliar captura {{ $loop->iteration }}">
+                                        <img alt="" loading="lazy" src="{{ $captura }}">
+                                    </button>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
         {{--RESEÑAS--}}
-        <div class="reseñas-seccion">
-            <h2 class="reseñas-title">Reseñas</h2>
-            <div class="reseña-form">
-                <form method="POST" action="{{ route('guardar_resena_videojuego') }}">
-                    @csrf
-                    <input type="hidden" name="videojuego_id" value="{{ $juego['id'] }}">
-                    <textarea name="contenido" class="reseña-input" placeholder="Escribe tu reseña..." rows="4"></textarea>
-                    <button type="submit" class="reseña-btn">
-                        <i class="fas fa-paper-plane"></i>
-                        Publicar
-                    </button>
-                </form>
-            </div>
-        </div>
-
-        {{-- LISTA RESEÑAS --}}
-        <div class="reseñas-seccion">
-            <div class="reseñas-lista">
-                <h3 class="reseñas-title">Lista de reseñas:</h3>
-                @forelse($resenas as $resena)
-                    <div class="reseña-card">
-                        <div class="reseña-header">
-                            <div class="usuario-info">
-                                <img alt="Foto de {{ $resena->usuario->name }}" loading="lazy" src="{{ $resena->usuario->foto ? Storage::url($resena->usuario->foto) : Storage::url('default.png') }}" class="usuario-avatar">
-                                <div class="usuario-texto">
-                                    <strong>
-                                        {{ $resena->usuario->name ?? 'Usuario' }}
-                                    </strong>
-                                </div>
-                            </div>
-                            <div class="usuario-fecha">
-                                {{ $resena->created_at->format('d/m/Y') }}
-                            </div>
-                        </div>
-                        <div class="reseña-texto">
-                            <strong>Reseña:</strong>
-                            <p>{{ $resena->contenido }}</p>
-                        </div>
-                    </div>
-                @empty
-                    <p class="reseña-texto">
-                        Todavía no hay reseñas para este juego.
-                    </p>
-                @endforelse
-            </div>
-        </div>
+        @include('layouts.resenas-detalle', [
+            'guardarRoute' => 'guardar_resena_videojuego', 'campo' => 'videojuego_id', 'itemId' => $juego['id'],
+            'actualizarRoute' => 'actualizar_resena_videojuego', 'eliminarRoute' => 'eliminar_resena_videojuego', 'tipoTexto' => 'juego',
+        ])
     </div>
+    @include('layouts.visor-detalle')
 @endsection

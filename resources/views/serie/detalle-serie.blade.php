@@ -30,7 +30,18 @@
                 </form>
             @endif
         @endif
-        <h1 class="detalle-media-titulo">{{ $serie['name'] }}</h1>
+        @include('layouts.cabecera-detalle', [
+            'trailer' => $trailer ?? null,
+            'titulo' => $serie['name'],
+            'fondo' => !empty($serie['backdrop_path']) ? 'https://image.tmdb.org/t/p/w1280' . $serie['backdrop_path'] : null,
+            'fecha' => $serie['first_air_date'] ?? null,
+            'nota' => $serie['vote_average'] ?? 0,
+            'notaMax' => 10,
+            'generos' => ($serieBD && $generosBD->count())
+                ? collect($generosBD)->all()
+                : collect($serie['genres'] ?? [])->pluck('name')->all(),
+            'datos' => [],
+        ])
         <div class="detalle-media-layout">
             {{--IZQUIERDA--}}
             <div class="detalle-media-izquierda">
@@ -64,26 +75,18 @@
                     {{-- SINOPSIS --}}
                     <p class="detalle-media-label">Sinopsis</p>
                     <p class="detalle-media-text">{{ $serie['overview'] }}</p>
-                    {{-- GÉNEROS TMDB --}}
-                    <p class="detalle-media-label">Géneros</p>
-                        <div class="contenedor-generos">
-                            @if($serieBD && $generosBD->count())
-                                @foreach($generosBD as $genero)
-                                    <span class="genero-etiqueta">
-                                        {{ $genero }}
-                                    </span>
-                                @endforeach
-                            @else
-                                @foreach($serie['genres'] ?? [] as $genero)
-                                    <span class="genero-etiqueta">
-                                        {{ $genero['name'] }}
-                                    </span>
-                                @endforeach
-                            @endif
-                        </div>
+                    @include('layouts.ficha-datos', ['items' => ['Creada por' => $creadores]])
                     {{-- ESTADO EMISIÓN --}}
                     <p class="detalle-media-label">Estado de emisión</p>
-                    <p class="detalle-media-text">{{ $serie['status'] ?? 'Desconocido' }}</p>
+                    <p class="detalle-media-text">{{ match ($serie['status'] ?? null) {
+                        'Returning Series' => 'En emisión',
+                        'Ended' => 'Finalizada',
+                        'Canceled' => 'Cancelada',
+                        'In Production' => 'En producción',
+                        'Planned' => 'Planificada',
+                        null => 'Desconocido',
+                        default => $serie['status'],
+                    } }}</p>
                     {{-- INFORMACION --}}
                     <div class="detalle-media-inline-info">
                         <div class="detalle-media-info-item">
@@ -99,12 +102,6 @@
                             <p class="detalle-media-text">{{ $serie['last_air_date'] ?? 'N/A' }}</p>
                         </div>
                     </div>
-                    {{-- FECHA --}}
-                    <p class="detalle-media-label">Estreno</p>
-                    <p class="detalle-media-text">{{ $serie['first_air_date'] ?? 'N/A' }}</p>
-                    {{-- PUNTUACIÓN GLOBAL --}}
-                    <p class="detalle-media-label">Puntuación global</p>
-                    <p class="detalle-media-text">{{ number_format($serie['vote_average'] ?? 0, 1) }}/10</p>
                     {{--PUNTUACIÓN Y LISTA--}}
                     <div class="detalle-media-rating-grid">
                         {{--PUNTUACION--}}
@@ -147,6 +144,25 @@
                             </form>
                         </div>
                     </div>
+                    {{-- TEMPORADAS --}}
+                    @if($temporadas->isNotEmpty())
+                        <div class="detalle-media-section">
+                            <p class="detalle-media-label">Temporadas</p>
+                            <ul class="temporadas-lista">
+                                @foreach($temporadas as $temporada)
+                                    <li class="temporada-item">
+                                        <img alt="" loading="lazy" src="{{ $temporada['poster'] ? 'https://image.tmdb.org/t/p/w154'.$temporada['poster'] : Storage::url('default.png') }}">
+                                        <div>
+                                            <p class="temporada-nombre">{{ $temporada['nombre'] }}</p>
+                                            <p class="temporada-meta">
+                                                {{ $temporada['episodios'] }} {{ $temporada['episodios'] === 1 ? 'episodio' : 'episodios' }}@if($temporada['anio']) · {{ $temporada['anio'] }}@endif
+                                            </p>
+                                        </div>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
                     {{--ACTORES--}}
                     <div class="detalle-media-section">
                         <p class="detalle-media-label">Reparto</p>
@@ -165,51 +181,10 @@
                 </div>
             </div>
         </div>
-        <div class="reseñas-seccion">
-            <h2 class="reseñas-title">Reseñas</h2>
-            {{-- ENVIAR LA RESEÑA --}}
-            <div class="reseña-form">
-                <form method="POST" action="{{ route('guardar_resena_serie') }}">
-                    @csrf
-                    <input type="hidden" name="serie_id" value="{{ $serie['id'] }}">
-                    <textarea name="contenido" class="reseña-input" placeholder="Escribe tu reseña..." rows="4"></textarea>
-                    <button type="submit" class="reseña-btn">
-                        <i class="fas fa-paper-plane"></i>
-                        Publicar
-                    </button>
-                </form>
-            </div>
-        </div>
-        {{-- LISTA RESEÑAS --}}
-        <div class="reseñas-seccion">
-            <div class="reseñas-lista">
-                <h3 class="reseñas-title">Lista de reseñas:</h3>
-                @forelse($resenas as $resena)
-                    <div class="reseña-card">
-                        <div class="reseña-header">
-                            <div class="usuario-info">
-                                <img alt="Foto de {{ $resena->usuario->name }}" loading="lazy" src="{{ $resena->usuario->foto ? Storage::url($resena->usuario->foto) : Storage::url('default.png') }}"  class="usuario-avatar">
-                                <div class="usuario-texto">
-                                    <strong>
-                                        {{ $resena->usuario->name ?? 'Usuario' }}
-                                    </strong>
-                                </div>
-                            </div>
-                            <div class="usuario-fecha">
-                                {{ $resena->created_at->format('d/m/Y') }}
-                            </div>
-                        </div>
-                        <div class="reseña-texto">
-                            <strong>Reseña:</strong>
-                            <p>{{ $resena->contenido }}</p>
-                        </div>
-                    </div>
-                @empty
-                    <p class="reseña-texto">
-                        Todavía no hay reseñas para esta serie.
-                    </p>
-                @endforelse
-            </div>
-        </div>
+        @include('layouts.resenas-detalle', [
+            'guardarRoute' => 'guardar_resena_serie', 'campo' => 'serie_id', 'itemId' => $serie['id'],
+            'actualizarRoute' => 'actualizar_resena_serie', 'eliminarRoute' => 'eliminar_resena_serie', 'tipoTexto' => 'serie',
+        ])
     </div>
+    @include('layouts.visor-detalle')
 @endsection

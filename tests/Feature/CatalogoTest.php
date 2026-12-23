@@ -46,24 +46,27 @@ class CatalogoTest extends TestCase
             $url = $request->url();
             $pelicula = ['id' => 550, 'title' => 'Peli Uno', 'poster_path' => '/p.jpg', 'backdrop_path' => '/b.jpg',
                 'overview' => 'Sinopsis de peli', 'release_date' => '1999-10-15', 'vote_average' => 8.4,
-                'genres' => [['id' => 1, 'name' => 'Drama']], 'genre_ids' => [1]];
+                'genres' => [['id' => 1, 'name' => 'Drama']], 'genre_ids' => [1],
+                'budget' => 63000000, 'production_companies' => [['name' => 'Fox 2000']],
+                'videos' => ['results' => [['site' => 'YouTube', 'key' => 'abc123', 'type' => 'Trailer', 'iso_639_1' => 'es']]]];
             $serie = ['id' => 77, 'name' => 'Serie Uno', 'poster_path' => '/s.jpg', 'backdrop_path' => '/sb.jpg',
                 'overview' => 'Sinopsis de serie', 'first_air_date' => '2020-01-02', 'vote_average' => 7.5,
-                'status' => 'Ended', 'number_of_seasons' => 2, 'number_of_episodes' => 20,
+                'status' => 'Ended', 'created_by' => [['name' => 'Creador Uno']], 'seasons' => [['season_number' => 0, 'name' => 'Especiales', 'episode_count' => 3], ['season_number' => 1, 'name' => 'Temporada 1', 'episode_count' => 10, 'air_date' => '2020-01-02']], 'number_of_seasons' => 2, 'number_of_episodes' => 20,
                 'genres' => [['id' => 2, 'name' => 'Comedia']], 'genre_ids' => [2]];
             $juego = ['id' => 900, 'name' => 'Juego Uno', 'background_image' => 'https://img.test/j.jpg',
                 'description_raw' => 'Sinopsis de juego', 'released' => '2018-05-05', 'rating' => 4.2,
                 'genres' => [['id' => 4, 'name' => 'Action']], 'platforms' => [['platform' => ['name' => 'PC', 'slug' => 'pc']]],
-                'developers' => [['name' => 'Estudio']], 'publishers' => [['name' => 'Editora']], 'tags' => [['name' => 'Indie']]];
+                'metacritic' => 88, 'developers' => [['name' => 'Estudio']], 'publishers' => [['name' => 'Editora']], 'tags' => [['name' => 'Indie']]];
 
             return match (true) {
                 str_contains($url, 'tmdb.test/3/movie/550/credits'), str_contains($url, 'tmdb.test/3/tv/77/credits')
-                    => Http::response(['cast' => [['name' => 'Actor Uno', 'character' => 'X', 'profile_path' => null]]]),
+                    => Http::response(['cast' => [['name' => 'Actor Uno', 'character' => 'X', 'profile_path' => null]], 'crew' => [['name' => 'Director Uno', 'job' => 'Director']]]),
                 str_contains($url, 'tmdb.test/3/movie/550') => Http::response($pelicula),
                 str_contains($url, 'tmdb.test/3/tv/77') => Http::response($serie),
                 str_contains($url, 'tmdb.test/3/') && str_contains($url, '/tv') => Http::response(['results' => [$serie], 'total_results' => 1]),
                 str_contains($url, 'tmdb.test/3/') => Http::response(['results' => [$pelicula], 'total_results' => 1]),
                 str_contains($url, 'rawg.test/api/genres') => Http::response(['results' => [['id' => 4, 'name' => 'Action']]]),
+                str_contains($url, 'rawg.test/api/games/900/screenshots') => Http::response(['results' => [['image' => 'https://img.test/cap1.jpg']]]),
                 str_contains($url, 'rawg.test/api/games/900') => Http::response($juego),
                 str_contains($url, 'rawg.test/api/games') => Http::response(['results' => [$juego]]),
                 default => Http::response([], 404),
@@ -125,6 +128,39 @@ class CatalogoTest extends TestCase
 
         $this->actingAs($this->usuario())->get(route('inicio_videojuegos'))
             ->assertOk()->assertSee('Juego Uno');
+    }
+
+    public function test_las_fichas_de_detalle_muestran_la_cabecera_con_fondo_nota_fecha_y_generos(): void
+    {
+        $this->fakeApis();
+        $usuario = $this->usuario();
+
+        $this->actingAs($usuario)->get(route('ver_detalle_pelicula', 550))->assertOk()
+            ->assertSee('class="detalle-hero"', false)
+            ->assertSee('image.tmdb.org/t/p/w1280/b.jpg', false)
+            ->assertSeeInOrder(['Peli Uno', '8.4', '15/10/1999', 'Drama']);
+        $this->actingAs($usuario)->get(route('ver_detalle_serie', 77))->assertOk()
+            ->assertSee('image.tmdb.org/t/p/w1280/sb.jpg', false)
+            ->assertSeeInOrder(['Serie Uno', '7.5', '02/01/2020', 'Comedia']);
+        $this->actingAs($usuario)->get(route('ver_detalle_videojuego', 900))->assertOk()
+            ->assertSee('https://img.test/j.jpg', false)
+            ->assertSeeInOrder(['Juego Uno', '4.2', '05/05/2018', 'Action']);
+    }
+
+    public function test_las_fichas_muestran_trailer_equipo_temporadas_y_capturas(): void
+    {
+        $this->fakeApis();
+        $usuario = $this->usuario();
+
+        $this->actingAs($usuario)->get(route('ver_detalle_pelicula', 550))->assertOk()
+            ->assertSee('data-trailer="abc123"', false)
+            ->assertSee('Director Uno')->assertSee('Fox 2000')->assertSee('$63.000.000');
+        $this->actingAs($usuario)->get(route('ver_detalle_serie', 77))->assertOk()
+            ->assertSee('Creador Uno')->assertSee('Temporada 1')->assertSee('10 episodios')
+            ->assertDontSee('Especiales');
+        $this->actingAs($usuario)->get(route('ver_detalle_videojuego', 900))->assertOk()
+            ->assertSee('Estudio')->assertSee('Editora')->assertSee('88/100')->assertSee('Indie')
+            ->assertSee('data-imagen="https://img.test/cap1.jpg"', false);
     }
 
     public function test_los_catalogos_muestran_un_destacado_y_el_panel_de_informacion_de_cada_tarjeta(): void

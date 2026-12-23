@@ -1098,3 +1098,515 @@ body {
         padding: 22px;
     }
 }
+
+/* ===== REDISEÑO: fichas de detalle (película, serie, videojuego) ===== */
+
+.detalle-media-container { margin-top: 28px; }
+
+/* cabecera con fondo */
+.detalle-hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 340px;
+    margin-bottom: 30px;
+    border-radius: 24px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #1a0b2e, #07182b);
+    border: 1px solid rgba(0, 247, 255, 0.25);
+    box-shadow: 0 0 40px rgba(155, 107, 255, 0.2);
+}
+
+.detalle-hero-fondo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 25%;
+}
+
+.detalle-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(0deg, rgba(5, 5, 15, 0.97) 0%, rgba(5, 5, 15, 0.7) 45%, rgba(5, 5, 15, 0.35) 100%),
+        linear-gradient(90deg, rgba(5, 5, 15, 0.6), transparent 70%);
+}
+
+.detalle-hero-contenido {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    padding: 40px 36px 30px;
+}
+
+.detalle-hero .detalle-media-titulo {
+    text-align: left;
+    margin: 0 0 14px;
+    max-width: 900px;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8);
+}
+
+.detalle-hero .detalle-media-titulo::after {
+    margin: 14px 0 0;
+}
+
+.detalle-hero-datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 14px;
+    padding: 0;
+    list-style: none;
+}
+
+.detalle-hero-datos li {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    backdrop-filter: blur(4px);
+}
+
+.detalle-hero-datos .dato-nota {
+    background: linear-gradient(135deg, #00f6ff, #9b6bff);
+    color: #07071a;
+}
+
+.detalle-hero-datos .dato-max { font-weight: 500; opacity: 0.75; }
+
+.detalle-hero .contenedor-generos { margin-bottom: 0; }
+
+.detalle-hero .genero-etiqueta {
+    background: rgba(5, 5, 15, 0.55);
+    color: #8ffcff;
+}
+
+/* cuerpo: póster a la izquierda solapando la cabecera */
+.detalle-media-layout {
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 36px;
+    align-items: start;
+}
+
+.detalle-media-izquierda,
+.detalle-media-right,
+.detalle-media-derecha { min-width: 0; }
+
+.detalle-media-izquierda {
+    margin-top: -190px;
+    position: relative;
+    z-index: 2;
+}
+
+.detalle-media-poster img,
+.detalle-media-poster-serie img,
+.detalle-media-poster-juego img {
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), 0 0 24px rgba(0, 247, 255, 0.28);
+    border-radius: 18px;
+}
+
+.detalle-media-actions form { display: grid; gap: 8px; }
+
+.detalle-media-actions .detalle-media-btn {
+    margin-top: 0;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(0, 247, 255, 0.3);
+    box-shadow: none;
+    border-radius: 12px;
+}
+
+.detalle-media-actions .detalle-media-btn:hover {
+    background: rgba(0, 247, 255, 0.18);
+    color: #fff;
+}
+
+.detalle-media-actions .detalle-media-btn.active {
+    background: linear-gradient(135deg, #00f6ff, #9b6bff);
+    color: #07071a !important;
+    border-color: transparent;
+    border-radius: 12px;
+}
+
+.detalle-media-box {
+    border-radius: 20px;
+    padding: 30px 32px;
+    border: 1px solid rgba(155, 107, 255, 0.35);
+    box-shadow: 0 0 30px rgba(155, 107, 255, 0.14);
+}
+
+.detalle-media-box > .detalle-media-label:first-child { margin-top: 0; }
+
+.detalle-media-box .detalle-media-text { max-width: 75ch; }
+
+.detalle-media-info-item {
+    padding: 12px 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(0, 247, 255, 0.2);
+    box-shadow: none;
+    border-radius: 14px;
+}
+
+.detalle-media-info-item .detalle-media-label { margin-top: 0; }
+
+.detalle-media-info-item .detalle-media-text { font-size: 20px; font-weight: 700; color: #fff; margin: 0; }
+
+.detalle-media-rating-grid {
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.detalle-media-btn-primary {
+    background: linear-gradient(135deg, #00f6ff, #9b6bff);
+    color: #07071a;
+    font-weight: 700;
+    box-shadow: none;
+}
+
+.detalle-media-btn-primary:hover {
+    background: linear-gradient(135deg, #00f6ff, #9b6bff);
+    color: #07071a;
+    box-shadow: 0 6px 18px rgba(0, 247, 255, 0.35);
+}
+
+.detalle-media-list-row .detalle-media-btn-primary { margin-left: 0; }
+
+/* reparto y plataformas */
+.detalle-media-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 18px; }
+
+.detalle-media-card {
+    padding-bottom: 10px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.detalle-media-card:hover { transform: translateY(-4px); border-color: rgba(0, 247, 255, 0.5); }
+
+.detalle-media-card img { height: 190px; border-radius: 0; box-shadow: none; }
+
+.detalle-media-name { font-size: 13px; font-weight: 600; color: #fff; padding: 0 8px; }
+
+.detalle-media-sub { font-size: 12px; color: #b8b8c8; padding: 0 8px; margin: 0; }
+
+.platform-icon { padding: 14px 6px; color: #8ffcff; }
+
+.platform-icon i { margin-top: 0; font-size: 44px; }
+
+/* tablet y móvil */
+@media (max-width: 991px) {
+    .detalle-hero { min-height: 260px; }
+
+    .detalle-media-layout { display: flex; flex-direction: column; gap: 22px; }
+
+    .detalle-media-izquierda {
+        margin-top: 0;
+        width: 100%;
+        max-width: 420px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
+@media (max-width: 576px) {
+    .detalle-hero { border-radius: 18px; min-height: 230px; }
+
+    .detalle-hero-contenido { padding: 26px 18px 20px; }
+
+    .detalle-media-box { padding: 22px 18px; }
+
+    .detalle-media-list-row { flex-wrap: wrap; }
+
+    .detalle-media-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* el texto de la cabecera queda a la derecha del póster, alineado con la caja de información */
+.detalle-hero { margin-top: 24px; min-height: 380px; }
+
+@media (min-width: 992px) {
+    .detalle-hero-contenido { padding-left: 376px; }
+}
+
+.detalle-media-box .detalle-media-text { max-width: 90ch; }
+
+/* reparto: rellena el ancho de la caja y la columna del póster acompaña al hacer scroll */
+.detalle-media-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+
+@media (min-width: 992px) {
+    .detalle-media-izquierda { position: sticky; top: 90px; align-self: start; }
+}
+
+/* ===== Fichas de detalle: tráiler, ficha de datos, temporadas, capturas ===== */
+
+.detalle-trailer-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 16px;
+    padding: 11px 22px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #00f6ff, #9b6bff);
+    color: #07071a;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.detalle-trailer-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0, 247, 255, 0.4); }
+
+.detalle-trailer-btn:focus-visible,
+.captura:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* ficha de datos */
+.ficha-datos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin: 22px 0 0;
+}
+
+.ficha-dato {
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(0, 247, 255, 0.18);
+}
+
+.ficha-dato dt {
+    color: #00f7ff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.ficha-dato dd { margin: 4px 0 0; color: #fff; font-size: 15px; line-height: 1.4; }
+
+/* temporadas */
+.temporadas-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.temporada-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.temporada-item img { width: 56px; height: 84px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+
+.temporada-nombre { margin: 0; color: #fff; font-weight: 600; }
+
+.temporada-meta { margin: 2px 0 0; color: #b8b8c8; font-size: 13px; }
+
+/* capturas */
+.capturas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+}
+
+.captura {
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
+    cursor: zoom-in;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.captura:hover { transform: translateY(-3px); border-color: rgba(0, 247, 255, 0.6); }
+
+.captura img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+
+/* visor (tráiler y captura ampliada) */
+.visor-detalle {
+    width: min(1000px, 94vw);
+    padding: 0;
+    border: 1px solid rgba(0, 247, 255, 0.4);
+    border-radius: 16px;
+    background: #05050f;
+    overflow: visible;
+}
+
+.visor-detalle::backdrop { background: rgba(0, 0, 0, 0.85); }
+
+.visor-contenido iframe,
+.visor-contenido img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 16px;
+    object-fit: contain;
+    background: #000;
+}
+
+.visor-cerrar {
+    position: absolute;
+    top: -16px;
+    right: -16px;
+    z-index: 2;
+    width: 38px;
+    height: 38px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #07071a;
+    color: #fff;
+    cursor: pointer;
+}
+
+.visor-cerrar:hover { background: #00f7ff; color: #07071a; }
+
+.visor-cerrar:focus-visible { outline: 3px solid #00f7ff; outline-offset: 3px; }
+
+@media (max-width: 576px) {
+    .visor-cerrar { top: 8px; right: 8px; }
+    .temporadas-lista { grid-template-columns: 1fr; }
+}
+
+/* ===== Reseñas de las fichas (rediseño) ===== */
+
+.resenas-detalle { max-width: none; margin-top: 40px; padding: 28px 32px; border-radius: 20px; box-shadow: 0 0 30px rgba(155, 107, 255, 0.14); border: 1px solid rgba(155, 107, 255, 0.35); background: rgba(0, 0, 0, 0.35); }
+
+.resenas-encabezado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; }
+
+.resenas-encabezado .reseñas-title { margin: 0; color: #fff; font-size: 1.6rem; font-weight: 800; }
+
+.resenas-resumen { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+
+.resenas-resumen li { padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 14px; }
+
+.resenas-resumen i { color: #00f7ff; margin-right: 4px; }
+
+.resumen-votos { color: #b8b8c8; }
+
+.resena-errores { margin-bottom: 16px; padding: 12px 16px; border-radius: 12px; background: rgba(255, 70, 90, 0.14); border: 1px solid rgba(255, 110, 120, 0.6); color: #ffd2d6; }
+
+.resena-errores ul { margin: 0; padding-left: 18px; }
+
+/* formulario */
+.resena-formulario { margin-bottom: 24px; }
+
+.resena-etiqueta { display: block; margin-bottom: 8px; color: #fff; font-weight: 600; }
+
+.resena-formulario .reseña-input,
+.resena-editar textarea {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(0, 247, 255, 0.3);
+    background: rgba(0, 0, 0, 0.5);
+    color: #fff;
+    resize: vertical;
+    min-height: 110px;
+}
+
+.resena-pie-form { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+
+.resena-contador { color: #b8b8c8; font-size: 13px; }
+
+.resena-aviso { margin: 10px 0 0; color: #b8b8c8; font-size: 13px; }
+
+.resena-pie-form .reseña-btn { margin: 0; }
+
+/* tarjetas */
+.resenas-lista-nueva { display: grid; gap: 14px; }
+
+.resena-tarjeta {
+    padding: 18px 20px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.resenas-lista-nueva .resena-tarjeta { margin: 0; }
+
+.resena-propia { margin-bottom: 20px; border-color: rgba(0, 247, 255, 0.5); background: rgba(0, 247, 255, 0.06); }
+
+.resena-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+
+.resena-avatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid #00f7ff; box-shadow: 0 0 10px rgba(0, 247, 255, 0.35); }
+
+.resena-autor { display: flex; flex-direction: column; margin-right: auto; color: #fff; }
+
+.resena-autor time { color: #b8b8c8; font-size: 13px; }
+
+.resena-estrellas { color: #4a4a5a; font-size: 15px; white-space: nowrap; }
+
+.resena-estrellas .activa { color: #ffcf33; }
+
+.resena-estado { padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+
+.estado-pendiente { background: rgba(255, 207, 51, 0.16); color: #ffe38a; border: 1px solid rgba(255, 207, 51, 0.5); }
+
+.estado-publicada { background: rgba(60, 220, 140, 0.16); color: #8ff0bf; border: 1px solid rgba(60, 220, 140, 0.5); }
+
+.resena-texto-nuevo { margin: 14px 0 0; color: #e6e6f0; font-size: 16px; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
+
+.resenas-vacio { margin: 0; padding: 26px; text-align: center; color: #b8b8c8; border: 1px dashed rgba(255, 255, 255, 0.2); border-radius: 16px; }
+
+/* acciones de la propia reseña */
+.resena-acciones { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin-top: 14px; }
+
+.resena-editar { flex: 0 1 auto; order: 1; }
+
+.resena-editar[open] { flex-basis: 100%; }
+
+.resena-editar summary,
+.resena-borrar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.resena-editar summary::-webkit-details-marker { display: none; }
+
+.resena-editar[open] summary { margin-bottom: 12px; }
+
+.resena-acciones > form { order: 2; }
+
+.resena-editar summary:hover,
+.resena-borrar:hover { background: rgba(255, 255, 255, 0.18); }
+
+.resena-borrar:hover { border-color: #ff7a85; color: #ffd2d6; }
+
+.resena-editar summary:focus-visible,
+.resena-borrar:focus-visible { outline: 3px solid #00f7ff; outline-offset: 3px; }
+
+@media (max-width: 576px) {
+    .resenas-detalle { padding: 20px 16px; }
+
+    .resena-pie-form { flex-direction: column; align-items: stretch; }
+}

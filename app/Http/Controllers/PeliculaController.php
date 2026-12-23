@@ -83,7 +83,23 @@ class PeliculaController extends Controller
         //petición de los actores de la pelicula
         $creditos = app(TmdbService::class)->getCreditosPelicula($id);
         //Solo muestro 5
-        $actores = array_slice($creditos['cast'] ?? [], 0, 5);
+        $actores = array_slice($creditos['cast'] ?? [], 0, 12);
+
+        $tmdb = app(TmdbService::class);
+        $trailer = $tmdb->claveTrailer($pelicula);
+        $crew = collect($creditos['crew'] ?? []);
+        $equipo = [
+            'Dirección' => $crew->where('job', 'Director')->pluck('name')->unique()->take(3)->all(),
+            'Guion' => $crew->whereIn('job', ['Screenplay', 'Writer', 'Story'])->pluck('name')->unique()->take(3)->all(),
+            'Productoras' => collect($pelicula['production_companies'] ?? [])->pluck('name')->take(3)->all(),
+        ];
+        $datos = [
+            'Título original' => ($pelicula['original_title'] ?? null) !== ($pelicula['title'] ?? null) ? ($pelicula['original_title'] ?? null) : null,
+            'Presupuesto' => !empty($pelicula['budget']) ? '$' . number_format($pelicula['budget'], 0, ',', '.') : null,
+            'Recaudación' => !empty($pelicula['revenue']) ? '$' . number_format($pelicula['revenue'], 0, ',', '.') : null,
+            'Idioma original' => !empty($pelicula['original_language']) ? mb_strtoupper($pelicula['original_language']) : null,
+            'Países' => collect($pelicula['production_countries'] ?? [])->pluck('name')->implode(', ') ?: null,
+        ];
 
         //Busca en la base de datos si existe para poder devolver la puntuación y el estado si lo hay
         $peliculaBD = Pelicula::where('tmdb_id', $id)->first();
@@ -105,20 +121,14 @@ class PeliculaController extends Controller
             $generosBD = $peliculaBD->generos()->pluck('nombre');
         }
 
-        //Sacamos las reseñas que esten aprobadas por el gestor.
-        $resenas = collect();
-        if ($peliculaBD) {
-            $resenas = ResenaPelicula::where('pelicula_id', $peliculaBD->id)
-            ->where('aprobada', true)
-                ->with('usuario')
-                ->latest()
-                ->get();
-        }
+        // Reseñas aprobadas (y la propia del usuario aunque esté pendiente), con el resumen
+        ['resenas' => $resenas, 'miResena' => $miResena, 'resumen' => $resumenResenas] = app(\App\Services\ResenasFicha::class)
+            ->datos(ResenaPelicula::class, 'pelicula_id', $peliculaBD?->id, $peliculaBD?->usuarios(), $usuario);
 
         //Para que el gestor pueda ocultar el contenido si lo ve necesario (403 para el resto)
         $oculta = $this->estaOculto('pelicula', $id, $usuario);
 
-        return view('pelicula.detalle-pelicula', compact('pelicula', 'actores', 'estado', 'puntuacion', 'peliculaBD', 'generosBD', 'resenas', 'listas', 'oculta'));
+        return view('pelicula.detalle-pelicula', compact('trailer', 'equipo', 'datos', 'pelicula', 'actores', 'estado', 'puntuacion', 'peliculaBD', 'generosBD', 'resenas', 'miResena', 'resumenResenas', 'listas', 'oculta'));
     }
 
     /**

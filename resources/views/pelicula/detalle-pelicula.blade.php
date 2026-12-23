@@ -30,7 +30,18 @@
                     </form>
                 @endif
             @endif
-        <h1 class="detalle-media-titulo">{{ $pelicula['title'] }}</h1>
+        @include('layouts.cabecera-detalle', [
+            'trailer' => $trailer ?? null,
+            'titulo' => $pelicula['title'],
+            'fondo' => !empty($pelicula['backdrop_path']) ? 'https://image.tmdb.org/t/p/w1280' . $pelicula['backdrop_path'] : null,
+            'fecha' => $pelicula['release_date'] ?? null,
+            'nota' => $pelicula['vote_average'] ?? 0,
+            'notaMax' => 10,
+            'generos' => ($peliculaBD && $peliculaBD->generos->count())
+                ? $peliculaBD->generos->pluck('nombre')->all()
+                : collect($pelicula['genres'] ?? [])->pluck('name')->all(),
+            'datos' => [!empty($pelicula['runtime']) ? $pelicula['runtime'] . ' min' : null],
+        ])
         <div class="detalle-media-layout">
             {{--IZQUIERDA--}}
             <div class="detalle-media-izquierda">
@@ -64,29 +75,7 @@
                     {{-- SINOPSIS --}}
                     <p class="detalle-media-label">Sinopsis</p>
                     <p class="detalle-media-text">{{ $pelicula['overview'] }}</p>
-                    {{-- GÉNEROS --}}
-                    <p class="detalle-media-label">Géneros</p>
-                    <div class="contenedor-generos">
-                        @if($peliculaBD && $peliculaBD->generos->count())
-                            @foreach($peliculaBD->generos as $genero)
-                                <span class="genero-etiqueta">
-                                    {{ $genero->nombre }}
-                                </span>
-                            @endforeach
-                        @else
-                            @foreach($pelicula['genres'] ?? [] as $genero)
-                                <span class="genero-etiqueta">
-                                    {{ $genero['name'] }}
-                                </span>
-                            @endforeach
-                        @endif
-                    </div>
-                    {{-- FECHA --}}
-                    <p class="detalle-media-label">Fecha estreno</p>
-                    <p class="detalle-media-text">{{ $pelicula['release_date'] ?? 'N/A' }}</p>
-                    {{-- RATING GLOBAL --}}
-                    <p class="detalle-media-label">Puntuación global</p>
-                    <p class="detalle-media-text">{{ number_format($pelicula['vote_average'] ?? 0, 1) }}/10</p>
+                    @include('layouts.ficha-datos', ['items' => $equipo + $datos])
                     {{--PUNTUACIÓN Y AÑADIR A LISTA--}}
                     <div class="detalle-media-rating-grid">
                         {{--PUNTUACIÓN--}}
@@ -150,63 +139,10 @@
             </div>
         </div>
 
-        {{--RESEÑAS--}}
-        <div class="reseñas-seccion">
-            <h2 class="reseñas-title">Reseñas</h2>
-            @if ($errors->any())
-                <div class="alert alert-danger" style="color: red">
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-            <div class="reseña-form">
-                <form method="POST" action="{{ route('guardar_resena') }}">
-                    @csrf
-                    <input type="hidden" name="pelicula_id" value="{{ $pelicula['id'] }}">
-                    <textarea name="contenido" class="reseña-input" placeholder="Escribe tu reseña..." rows="4"></textarea>
-
-                    <button type="submit" class="reseña-btn">
-                        <i class="fas fa-paper-plane"></i>
-                        Publicar
-                    </button>
-                </form>
-            </div>
-        </div>
-        {{-- LISTA RESEÑAS --}}
-        <div class="reseñas-seccion">
-            <div class="reseñas-lista">
-                <h3 class="reseñas-title">Lista de reseñas:</h3>
-                @forelse($resenas as $resena)
-                    <div class="reseña-card">
-                        <div class="reseña-header">
-                            <div class="usuario-info">
-                                <img alt="Foto de {{ $resena->usuario->name }}" loading="lazy" src="{{ $resena->usuario->foto ? Storage::url($resena->usuario->foto) : Storage::url('default.png') }}" class="usuario-avatar">
-                                <div class="usuario-texto">
-                                    <strong>
-                                        {{ $resena->usuario->name ?? 'Usuario' }}
-                                    </strong>
-                                </div>
-
-                            </div>
-                            <div class="usuario-fecha">
-                                {{ $resena->created_at->format('d/m/Y') }}
-                            </div>
-
-                        </div>
-                        <div class="reseña-texto">
-                            <strong>Reseña:</strong>
-                            <p>{{ $resena->contenido }}</p>
-                        </div>
-                    </div>
-                @empty
-                    <p class="reseña-texto">
-                        Todavía no hay reseñas para esta película.
-                    </p>
-                @endforelse
-            </div>
-        </div>
+        @include('layouts.resenas-detalle', [
+            'guardarRoute' => 'guardar_resena', 'campo' => 'pelicula_id', 'itemId' => $pelicula['id'],
+            'actualizarRoute' => 'actualizar_resena', 'eliminarRoute' => 'eliminar_resena', 'tipoTexto' => 'película',
+        ])
     </div>
+    @include('layouts.visor-detalle')
 @endsection

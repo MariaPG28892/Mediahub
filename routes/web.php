@@ -99,16 +99,19 @@ use Illuminate\Support\Facades\Route;
         Route::post('/pelicula/resena-pelicula', [ResenaPeliculaController::class, 'guardarResena'])->name('guardar_resena');
         Route::get('/mis-resenas/peliculas', [ResenaPeliculaController::class, 'index'])->name('index_resena');
         Route::delete('/resenas/{id}', [ResenaPeliculaController::class, 'eliminarResena'])->name('eliminar_resena');
+        Route::put('/resenas/{id}', [ResenaPeliculaController::class, 'actualizarResena'])->name('actualizar_resena');
 
         //RESEÑA-SERIES
         Route::post('/resena-serie', [ResenaSerieController::class, 'guardarResenaSerie'])->name('guardar_resena_serie');
         Route::get('/mis-resenas/series', [ResenaSerieController::class, 'index'])->name('index_resena_serie');
         Route::delete('/resena-serie/{id}', [ResenaSerieController::class, 'eliminarResena'])->name('eliminar_resena_serie');
+        Route::put('/resena-serie/{id}', [ResenaSerieController::class, 'actualizarResena'])->name('actualizar_resena_serie');
 
         //RESEÑA-VIDEOJUEGOS
         Route::post('/videojuegos/resena', [ResenaVideojuegoController::class, 'guardarResenaVideojuego'])->name('guardar_resena_videojuego');
         Route::get('/mis-resenas/videojuegos', [ResenaVideojuegoController::class, 'index'])->name('index_videojuegos_resena');
         Route::delete('/resena-videojuego/{id}', [ResenaVideojuegoController::class, 'eliminarResenaVideojuego'])->name('eliminar_resena_videojuego');
+        Route::put('/resena-videojuego/{id}', [ResenaVideojuegoController::class, 'actualizarResena'])->name('actualizar_resena_videojuego');
 
         //LISTAS
         Route::get('/mis-listas/peliculas', [ListaController::class, 'index'])->name('lista_index');

@@ -229,11 +229,18 @@ class VideojuegoController extends Controller
                 ];
             });
 
+        $capturas = collect($rawgService->getCapturas($id))->pluck('image')->filter()->take(8)->values();
+        $ficha = [
+            'Desarrolladora' => collect($juego['developers'] ?? [])->pluck('name')->take(3)->implode(', ') ?: null,
+            'Editora' => collect($juego['publishers'] ?? [])->pluck('name')->take(3)->implode(', ') ?: null,
+            'Metacritic' => !empty($juego['metacritic']) ? $juego['metacritic'] . '/100' : null,
+            'Tiempo de juego' => !empty($juego['playtime']) ? $juego['playtime'] . ' h de media' : null,
+        ];
+        $etiquetas = collect($juego['tags'] ?? [])->pluck('name')->take(10)->all();
+
         //Estado del videojuego
         $estado = null;
         $puntuacion = null;
-        $resenas = collect();
-
         if ($usuario && $juegoBD) {
             $relacion = $usuario->videojuegos()->where('videojuego_id', $juegoBD->id)->first();
             if ($relacion) {
@@ -242,21 +249,16 @@ class VideojuegoController extends Controller
             }
         }
 
-        // Las reseñas aprobadas las ve todo el mundo, como en películas y series
-        if ($juegoBD) {
-            $resenas = ResenaVideojuego::where('videojuego_id', $juegoBD->id)
-                ->where('aprobada', true)
-                ->with('usuario')
-                ->latest()
-                ->get();
-        }
+        // Reseñas aprobadas (y la propia del usuario aunque esté pendiente), con el resumen
+        ['resenas' => $resenas, 'miResena' => $miResena, 'resumen' => $resumenResenas] = app(\App\Services\ResenasFicha::class)
+            ->datos(ResenaVideojuego::class, 'videojuego_id', $juegoBD?->id, $juegoBD?->users(), $usuario);
 
         $oculta = $this->estaOculto('videojuego', $id, $usuario);
 
         //Listas
         $listas = $this->listasDelUsuario('videojuego', 'videojuegos');
 
-        return view('videojuego.detalle-videojuego', compact('juego','plataformas','estado','puntuacion','juegoBD','resenas','listas', 'oculta'));
+        return view('videojuego.detalle-videojuego', compact('capturas', 'ficha', 'etiquetas', 'juego','plataformas','estado','puntuacion','juegoBD','resenas','miResena','resumenResenas','listas', 'oculta'));
     }
 
     /**

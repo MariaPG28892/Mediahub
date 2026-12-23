@@ -42,25 +42,41 @@ class ResenaPeliculaController extends Controller
         // Guardar o actualizar película en mi base de datos para luego usarla en el perfil desde ahí
         $pelicula = app(CatalogoSync::class)->pelicula($request->pelicula_id);
 
-        // Guardar reseña
-        ResenaPelicula::create([
-            'user_id' => $usuario->id,
-            'pelicula_id' => $pelicula->id,
-            'contenido' => $request->contenido,
-            'aprobada' => false
-        ]);
+        // Una reseña por usuario y película: si ya existe se actualiza y vuelve a moderación
+        $resena = ResenaPelicula::firstOrNew(['user_id' => $usuario->id, 'pelicula_id' => $pelicula->id]);
+        $resena->contenido = $request->contenido;
+        $resena->aprobada = false;
+        $resena->save();
 
         return redirect()->route('ver_detalle_pelicula', $request->pelicula_id)->with('mensaje', 'Reseña enviada correctamente y pendiente de aprobación');
     }
 
     /**
+     * Editar la propia reseña desde la ficha. Al cambiar el texto vuelve a quedar pendiente de aprobación.
+     */
+    public function actualizarResena(Request $request, $id)
+    {
+        $request->validate(['contenido' => 'required|string|min:3|max:1000']);
+
+        $resena = ResenaPelicula::where('id', $id)->where('user_id', Auth::id())->firstOrFail();
+        $resena->update(['contenido' => $request->contenido, 'aprobada' => false]);
+
+        return redirect()->back()->with('mensaje', 'Reseña actualizada y pendiente de aprobación');
+    }
+
+    /**
      * Función para borrar la reseña que ha hecho el usuario
      */
-    public function eliminarResena($id)
+    public function eliminarResena(Request $request, $id)
     {
         $user = Auth::user();
         $resena = ResenaPelicula::where('id', $id)->where('user_id', $user->id)->firstOrFail();
         $resena->delete();
+
+        // Si se borra desde la propia ficha se vuelve a ella
+        if ($request->input('origen') === 'ficha') {
+            return redirect()->back()->with('success', 'Reseña eliminada correctamente');
+        }
 
         return redirect()->route('index_resena')->with('success', 'Reseña eliminada correctamente');
     }

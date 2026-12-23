@@ -207,4 +207,77 @@ class ResenasTest extends TestCase
             ->post('/gestor/resenas/otracosa/1/aprobar')
             ->assertNotFound();
     }
+
+    public function test_el_autor_ve_su_resena_pendiente_en_la_ficha_y_los_demas_no(): void
+    {
+        $this->fakeTmdbCorrecto();
+        $autor = User::factory()->create();
+        $this->resenaPendiente($autor);
+
+        $this->actingAs($autor)->get(route('ver_detalle_pelicula', 550))->assertOk()
+            ->assertSee('Tu reseña')->assertSee('Pendiente de aprobación')->assertSee('Muy buena película')
+            ->assertSee('Editar')->assertDontSee('Publicar');
+
+        $this->actingAs(User::factory()->create())->get(route('ver_detalle_pelicula', 550))->assertOk()
+            ->assertDontSee('Muy buena película')->assertSee('Publicar');
+    }
+
+    public function test_publicar_dos_veces_actualiza_la_misma_resena(): void
+    {
+        $this->fakeTmdbCorrecto();
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post(route('guardar_resena'), ['pelicula_id' => 550, 'contenido' => 'Primera versión']);
+        $this->actingAs($user)->post(route('guardar_resena'), ['pelicula_id' => 550, 'contenido' => 'Segunda versión']);
+
+        $this->assertSame(1, ResenaPelicula::count());
+        $this->assertDatabaseHas('resenas_peliculas', ['contenido' => 'Segunda versión', 'aprobada' => false]);
+    }
+
+    public function test_editar_la_resena_la_devuelve_a_moderacion_y_solo_su_autor_puede(): void
+    {
+        $autor = User::factory()->create();
+        $resena = $this->resenaPendiente($autor);
+        $resena->update(['aprobada' => true]);
+
+        $this->actingAs(User::factory()->create())
+            ->put(route('actualizar_resena', $resena->id), ['contenido' => 'Intento ajeno'])->assertNotFound();
+
+        $this->actingAs($autor)->from(route('ver_detalle_pelicula', 550))
+            ->put(route('actualizar_resena', $resena->id), ['contenido' => 'Texto corregido'])
+            ->assertRedirect(route('ver_detalle_pelicula', 550))->assertSessionHas('mensaje');
+
+        $this->assertDatabaseHas('resenas_peliculas', ['id' => $resena->id, 'contenido' => 'Texto corregido', 'aprobada' => false]);
+
+        $this->actingAs($autor)->put(route('actualizar_resena', $resena->id), ['contenido' => 'a'])->assertSessionHasErrors('contenido');
+    }
+
+    public function test_borrar_desde_la_ficha_vuelve_a_la_ficha(): void
+    {
+        $autor = User::factory()->create();
+        $resena = $this->resenaPendiente($autor);
+
+        $this->actingAs($autor)->from(route('ver_detalle_pelicula', 550))
+            ->delete(route('eliminar_resena', $resena->id), ['origen' => 'ficha'])
+            ->assertRedirect(route('ver_detalle_pelicula', 550));
+
+        $this->assertDatabaseMissing('resenas_peliculas', ['id' => $resena->id]);
+    }
+
+    public function test_la_ficha_muestra_el_resumen_y_las_estrellas_de_cada_autor(): void
+    {
+        $this->fakeTmdbCorrecto();
+        $autor = User::factory()->create();
+        $otro = User::factory()->create();
+        $resena = $this->resenaPendiente($autor);
+        $resena->update(['aprobada' => true]);
+        $pelicula = Pelicula::first();
+        $pelicula->usuarios()->attach($autor->id, ['estado' => 'vista', 'puntuacion' => 5]);
+        $pelicula->usuarios()->attach($otro->id, ['estado' => 'vista', 'puntuacion' => 4]);
+
+        $this->actingAs($otro)->get(route('ver_detalle_pelicula', 550))->assertOk()
+            ->assertSee('1 reseña')
+            ->assertSee('4.5/5')->assertSee('2 votos')
+            ->assertSee('Puntuación: 5 de 5')->assertSee('Muy buena película');
+    }
 }

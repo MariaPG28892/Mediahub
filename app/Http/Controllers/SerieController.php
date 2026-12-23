@@ -79,7 +79,18 @@ class SerieController extends Controller
         $serie['vote_average'] = number_format($serie['vote_average'] ?? 0, 1);
         //actores
         $creditos = app(TmdbService::class)->getCreditosSerie($id);
-        $actores = array_slice($creditos['cast'] ?? [], 0, 5);
+        $actores = array_slice($creditos['cast'] ?? [], 0, 12);
+        $trailer = app(TmdbService::class)->claveTrailer($serie);
+        $temporadas = collect($serie['seasons'] ?? [])
+            ->where('season_number', '>', 0)
+            ->map(fn ($t) => [
+                'nombre' => $t['name'] ?? 'Temporada',
+                'episodios' => $t['episode_count'] ?? 0,
+                'anio' => !empty($t['air_date']) ? substr($t['air_date'], 0, 4) : null,
+                'poster' => $t['poster_path'] ?? null,
+            ])
+            ->values();
+        $creadores = collect($serie['created_by'] ?? [])->pluck('name')->take(3)->all();
         //estado de la serie
         $serieBD = Serie::where('tmdb_id', $id)->first();
         $estado = null;
@@ -102,19 +113,12 @@ class SerieController extends Controller
             $generosBD = $serieBD->generos()
                 ->pluck('nombre');
         }
-        $resenas = collect();
-        //reseñas
-        if ($serieBD) {
-            $resenas = ResenaSerie::where('serie_id', $serieBD->id)
-                ->where('aprobada', true)
-                ->with('usuario')
-                ->latest()
-                ->get();
-        }
+        ['resenas' => $resenas, 'miResena' => $miResena, 'resumen' => $resumenResenas] = app(\App\Services\ResenasFicha::class)
+            ->datos(ResenaSerie::class, 'serie_id', $serieBD?->id, $serieBD?->usuarios(), $usuario);
 
         $oculta = $this->estaOculto('serie', $id, $usuario);
 
-        return view('serie.detalle-serie', compact('serie','actores','estado','puntuacion','serieBD','generosBD','resenas','listas', 'oculta'));
+        return view('serie.detalle-serie', compact('trailer', 'temporadas', 'creadores', 'serie','actores','estado','puntuacion','serieBD','generosBD','resenas','miResena','resumenResenas','listas', 'oculta'));
     }
 
      /**

@@ -47,14 +47,26 @@ class ResenaVideojuegoController extends Controller
         }
 
         //Guardar reseña
-        ResenaVideojuego::create([
-            'user_id' => $usuario->id,
-            'videojuego_id' => $videojuego->id,
-            'contenido' => $request->contenido,
-            'aprobada' => false // moderación
-        ]);
+        // Una reseña por usuario y juego: si ya existe se actualiza y vuelve a moderación
+        $resena = ResenaVideojuego::firstOrNew(['user_id' => $usuario->id, 'videojuego_id' => $videojuego->id]);
+        $resena->contenido = $request->contenido;
+        $resena->aprobada = false;
+        $resena->save();
 
         return redirect()->route('ver_detalle_videojuego', $request->videojuego_id)->with('success', 'Reseña enviada correctamente');
+    }
+
+    /**
+     * Editar la propia reseña desde la ficha. Al cambiar el texto vuelve a quedar pendiente de aprobación.
+     */
+    public function actualizarResena(Request $request, $id)
+    {
+        $request->validate(['contenido' => 'required|string|min:3|max:1000']);
+
+        $resena = ResenaVideojuego::where('id', $id)->where('user_id', Auth::id())->firstOrFail();
+        $resena->update(['contenido' => $request->contenido, 'aprobada' => false]);
+
+        return redirect()->back()->with('mensaje', 'Reseña actualizada y pendiente de aprobación');
     }
 
     /**

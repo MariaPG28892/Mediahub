@@ -42,9 +42,26 @@ class ResenaSerieController extends Controller
             $serie = app(CatalogoSync::class)->serie($request->serie_id);
         }
         //creamos la reseña en la base de datos
-        ResenaSerie::create([ 'user_id' => $usuario->id, 'serie_id' => $serie->id, 'contenido' => $request->contenido, 'aprobada' => false]);
+        // Una reseña por usuario y serie: si ya existe se actualiza y vuelve a moderación
+        $resena = ResenaSerie::firstOrNew(['user_id' => $usuario->id, 'serie_id' => $serie->id]);
+        $resena->contenido = $request->contenido;
+        $resena->aprobada = false;
+        $resena->save();
 
         return redirect()->route('ver_detalle_serie', $request->serie_id)->with('success', 'Reseña enviada correctamente');
+    }
+
+    /**
+     * Editar la propia reseña desde la ficha. Al cambiar el texto vuelve a quedar pendiente de aprobación.
+     */
+    public function actualizarResena(Request $request, $id)
+    {
+        $request->validate(['contenido' => 'required|string|min:3|max:1000']);
+
+        $resena = ResenaSerie::where('id', $id)->where('user_id', Auth::id())->firstOrFail();
+        $resena->update(['contenido' => $request->contenido, 'aprobada' => false]);
+
+        return redirect()->back()->with('mensaje', 'Reseña actualizada y pendiente de aprobación');
     }
 
     /**

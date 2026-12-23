@@ -19,6 +19,8 @@ class TmdbService
     private const TTL_LISTADOS = 1800;   // 30 min: populares, géneros
     private const TTL_BUSQUEDAS = 600;   // 10 min
     private const TTL_DETALLES = 86400;  // 24 h: detalles y créditos
+    // Detalle con los vídeos incluidos (tráiler) en la misma petición, en español, inglés o sin idioma
+    private const CON_VIDEOS = ['append_to_response' => 'videos', 'include_video_language' => 'es,en,null'];
 
     //Realizo un constructor que me guarde la URL y el token del archivo .env para poder usarlo más facilmente.
     public function __construct()
@@ -173,10 +175,21 @@ class TmdbService
         ], $this->parametrosOrden($orden, 'first_air_date')));
     }
 
+    // Clave de YouTube del mejor tráiler que venga en el detalle (en español si hay, si no en inglés)
+    public function claveTrailer(array $detalle): ?string
+    {
+        $videos = collect($detalle['videos']['results'] ?? [])
+            ->filter(fn ($v) => ($v['site'] ?? '') === 'YouTube' && !empty($v['key']))
+            // tráiler antes que otros vídeos, y en español antes que en otros idiomas
+            ->sortByDesc(fn ($v) => (($v['type'] ?? '') === 'Trailer' ? 2 : 0) + (($v['iso_639_1'] ?? '') === 'es' ? 1 : 0));
+
+        return $videos->first()['key'] ?? null;
+    }
+
     // Detalles de una película
     public function getPelicula($id): array
     {
-        return $this->get("/movie/{$id}", [], self::TTL_DETALLES);
+        return $this->get("/movie/{$id}", self::CON_VIDEOS, self::TTL_DETALLES);
     }
 
     // Reparto de una película
@@ -188,7 +201,7 @@ class TmdbService
     // Detalles de una serie
     public function getSerie($id): array
     {
-        return $this->get("/tv/{$id}", [], self::TTL_DETALLES);
+        return $this->get("/tv/{$id}", self::CON_VIDEOS, self::TTL_DETALLES);
     }
 
     // Reparto de una serie

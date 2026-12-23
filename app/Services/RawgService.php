@@ -130,6 +130,12 @@ class RawgService
         return $this->get("/games/{$id}", [], self::TTL_FIJOS);
     }
 
+    //Capturas de pantalla del juego
+    public function getCapturas($id): array
+    {
+        return $this->get("/games/{$id}/screenshots", [], self::TTL_FIJOS)['results'] ?? [];
+    }
+
     //Sacar las plataformas
     public function getPlataformas()
     {
