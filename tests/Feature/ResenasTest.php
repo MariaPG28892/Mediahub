@@ -418,4 +418,26 @@ class ResenasTest extends TestCase
         $this->actingAs($gestor)->get(route('gestor_peliculas'))->assertOk()
             ->assertSee('Marcada como spoiler')->assertSee('Muy buena película');
     }
+
+    public function test_al_borrar_una_resena_se_borran_sus_votos_pero_no_los_de_otras(): void
+    {
+        [$borrada, $otra] = $this->peliculaConResenas(2);
+        $votante = User::factory()->create();
+        foreach ([$borrada, $otra] as $r) {
+            \App\Models\VotoResena::create(['user_id' => $votante->id, 'tipo' => 'pelicula', 'resena_id' => $r->id]);
+        }
+        // un voto de otro tipo con el mismo id no debe tocarse
+        \App\Models\VotoResena::create(['user_id' => $votante->id, 'tipo' => 'serie', 'resena_id' => $borrada->id]);
+
+        $this->actingAs($borrada->usuario)->delete(route('eliminar_resena', $borrada->id))->assertRedirect();
+
+        $this->assertDatabaseMissing('votos_resenas', ['tipo' => 'pelicula', 'resena_id' => $borrada->id]);
+        $this->assertDatabaseHas('votos_resenas', ['tipo' => 'pelicula', 'resena_id' => $otra->id]);
+        $this->assertDatabaseHas('votos_resenas', ['tipo' => 'serie', 'resena_id' => $borrada->id]);
+
+        // lo mismo si la rechaza el gestor
+        $gestor = User::factory()->create(['role' => 'gestor']);
+        $this->actingAs($gestor)->delete(route('eliminar_resenas_gestor', ['peliculas', $otra->id]))->assertRedirect();
+        $this->assertDatabaseMissing('votos_resenas', ['tipo' => 'pelicula', 'resena_id' => $otra->id]);
+    }
 }

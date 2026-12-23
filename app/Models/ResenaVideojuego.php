@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class ResenaVideojuego extends Model
 {
+    use \App\Models\Concerns\TieneVotosUtil;
+
+    public const TIPO_VOTO = 'videojuego';
+
     protected $table = 'resena_videojuegos'; 
 
     protected $fillable = [

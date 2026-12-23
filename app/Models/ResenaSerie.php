@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class ResenaSerie extends Model
 {
+    use \App\Models\Concerns\TieneVotosUtil;
+
+    public const TIPO_VOTO = 'serie';
+
     protected $table = 'resenas_series';
 
     protected $fillable = [
