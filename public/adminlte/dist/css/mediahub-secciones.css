@@ -728,7 +728,9 @@ body {
 /* Responsive */
 @media (max-width: 768px) {
     .grid-media {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        padding: 0 12px;
     }
 
     .arcade-selector {
@@ -746,11 +748,17 @@ body {
 
     .form-busqueda {
         width: 100%;
+        flex-wrap: wrap;
     }
 
-    .input-busqueda,
-    .select-genero {
+    .input-busqueda {
         width: 100%;
+        border-radius: 10px;
+    }
+
+    .select-genero {
+        flex: 1 1 130px;
+        min-width: 0;
         border-radius: 10px;
     }
 

@@ -6,7 +6,7 @@
         {{-- MARCA --}}
         <div class="seccion-marca">
             <h3><i class="fa-solid fa-film"></i> MediaHub</h3>
-            <p>Explora películas, libros y videojuegos como nunca antes.</p>
+            <p>Explora películas, series y videojuegos como nunca antes.</p>
         </div>
 
         {{-- REDES --}}
