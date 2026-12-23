@@ -79,10 +79,11 @@ class GestorAdminTest extends TestCase
 
         $this->get(route('admin_index'))
             ->assertOk()
-            ->assertSee('4 usuarios registrados')
-            ->assertSee('1 usuarios activos recientemente')
-            ->assertSee('2 en total')
-            ->assertSee('1 usuarios bloqueados');
+            ->assertSeeInOrder(['<span class="stat-num">1</span>', 'usuarios activos recientemente'], false)
+            ->assertSeeInOrder(['<span class="stat-num">4</span>', 'usuarios registrados'], false)
+            ->assertSeeInOrder(['<span class="stat-num">2</span>', 'reseñas en total pendientes'], false)
+            ->assertSeeInOrder(['<span class="stat-num">1</span>', 'usuarios bloqueados'], false);
+
     }
 
     // ---------------------------------------------------------------- admin: usuarios

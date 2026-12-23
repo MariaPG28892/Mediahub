@@ -8,8 +8,8 @@
 
 @section('content')
     <div class="perfil-editar-container">
-        <a href="{{ route('perfil_usuario') }}" class="btn-editar" style="margin-bottom:15px;">
-            Volver al perfil
+        <a href="{{ route('perfil_usuario') }}" class="btn-editar editar-volver">
+            ← Volver al perfil
         </a>
         <h2>Editar perfil</h2>
         {{--FOTO--}}
@@ -22,25 +22,37 @@
             @csrf
             @method('PUT')
 
-            <label for="foto">Cambiar foto</label>
-            <input type="file" id="foto" name="foto">
+            <div class="campo campo-ancho">
+                <label for="foto">Cambiar foto</label>
+                <input type="file" id="foto" name="foto" accept="image/*">
+            </div>
 
-            <label for="name">Nombre</label>
-            <input type="text" id="name" name="name" value="{{ old('name', $usuario->name) }}">
+            <div class="campo">
+                <label for="name">Nombre</label>
+                <input type="text" id="name" name="name" value="{{ old('name', $usuario->name) }}">
+            </div>
 
-            <label for="fecha_nacimiento">Fecha de nacimiento</label>
-            <input type="date" id="fecha_nacimiento" name="fecha_nacimiento" value="{{ old('fecha_nacimiento', $usuario->fecha_nacimiento) }}">
+            <div class="campo">
+                <label for="fecha_nacimiento">Fecha de nacimiento</label>
+                <input type="date" id="fecha_nacimiento" name="fecha_nacimiento" value="{{ old('fecha_nacimiento', $usuario->fecha_nacimiento) }}">
+            </div>
 
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email" value="{{ old('email', $usuario->email) }}">
+            <div class="campo">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" value="{{ old('email', $usuario->email) }}">
+            </div>
 
-            <label for="telefono">Teléfono</label>
-            <input type="text" id="telefono" name="telefono" value="{{ old('telefono', $usuario->telefono) }}">
+            <div class="campo">
+                <label for="telefono">Teléfono</label>
+                <input type="text" id="telefono" name="telefono" value="{{ old('telefono', $usuario->telefono) }}">
+            </div>
 
-            <label for="biografia">Biografía</label>
-            <textarea id="biografia" name="biografia">{{ old('biografia', $usuario->biografia) }}</textarea>
+            <div class="campo campo-ancho">
+                <label for="biografia">Biografía</label>
+                <textarea id="biografia" name="biografia">{{ old('biografia', $usuario->biografia) }}</textarea>
+            </div>
 
-            <button type="submit">
+            <button type="submit" class="editar-guardar">
                 Guardar cambios
             </button>
         </form>

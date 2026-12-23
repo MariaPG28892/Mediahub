@@ -8,14 +8,14 @@
     {{-- VIDEOJUEGOS --}}
     <div class="perfil-container">
         <div class="cabecera-seccion">
-            <h2 style="color:#00f7ff;">Mis listas de videojuegos</h2>
+            <h2 class="lista-titulo">Mis listas de videojuegos</h2>
             <a href="{{ route('perfil_usuario') }}" class="btn-editar">
                 Volver al perfil
             </a>
         </div>
 
         {{--Crear lista --}}
-        <form action="{{ route('crear_lista') }}" method="POST" style="margin-top:20px;">
+        <form action="{{ route('crear_lista') }}" method="POST" class="lista-crear">
             @csrf
             <input type="hidden" name="tipo" value="videojuego">
             <input type="hidden" name="modulo" value="videojuegos">
@@ -27,7 +27,7 @@
         </form>
 
         {{--Filtro--}}
-        <form method="GET" style="margin-top:25px;">
+        <form method="GET" class="lista-filtro">
             <select name="tipo" aria-label="Filtrar mis elementos" onchange="this.form.submit()" class="select-neon">
                 <option value="pendientes" {{ $tipo == 'pendientes' ? 'selected' : '' }}>Pendientes</option>
                 <option value="jugados" {{ $tipo == 'jugados' ? 'selected' : '' }}>Jugados</option>
@@ -44,7 +44,7 @@
         </form>
         {{-- Header --}}
         <div class="cabecera-seccion">
-            <h3 style="color:#00f7ff; margin:0;">
+            <h3 class="lista-subtitulo">
                 @if($tipo === 'pendientes')
                     Videojuegos Pendientes
                 @elseif($tipo === 'jugados')
@@ -76,7 +76,7 @@
                 <div class="pelicula-item">
                     <div class="card">
                         <a href="{{ route('ver_detalle_videojuego', $videojuego->rawg_id) }}">
-                            <img alt="Imagen de {{ $videojuego->nombre }}" loading="lazy" src="{{ $videojuego->poster ?? asset('images/no-poster.png') }}">
+                            <img alt="" loading="lazy" src="{{ $videojuego->poster ?? asset('images/no-poster.png') }}">
                             <span>{{ $videojuego->nombre }}</span>
                         </a>
                         {{--Quitar videojuego de la lista--}}
@@ -103,7 +103,7 @@
                     @endif
                 </div>
             @empty
-                <p style="color:white;">No hay videojuegos en esta sección</p>
+                <p class="lista-vacia">No hay videojuegos en esta sección</p>
             @endforelse
         </div>
     </div>

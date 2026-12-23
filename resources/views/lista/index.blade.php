@@ -9,14 +9,14 @@
     {{-- PELICULAS --}}
     <div class="perfil-container">
         <div class="cabecera-seccion">
-            <h2 style="color:#00f7ff;">Mis listas de películas</h2>
+            <h2 class="lista-titulo">Mis listas de películas</h2>
             <a href="{{ route('perfil_usuario') }}" class="btn-editar">
                 Volver al perfil
             </a>
         </div>
 
         {{--Crear lista--}}
-        <form action="{{ route('crear_lista') }}" method="POST" style="margin-top:20px;">
+        <form action="{{ route('crear_lista') }}" method="POST" class="lista-crear">
             @csrf
             <input type="hidden" name="tipo" value="pelicula">
             <input type="hidden" name="modulo" value="peliculas">
@@ -27,7 +27,7 @@
         </form>
 
         {{-- Filtro --}}
-        <form method="GET" style="margin-top:25px;">
+        <form method="GET" class="lista-filtro">
             <select name="tipo" aria-label="Filtrar mis elementos" onchange="this.form.submit()" class="select-neon">
                 <option value="pendientes" {{ $tipo == 'pendientes' ? 'selected' : '' }}>Pendientes</option>
                 <option value="vistas" {{ $tipo == 'vistas' ? 'selected' : '' }}>Vistas</option>
@@ -46,7 +46,7 @@
 
         {{--Header--}}
         <div class="cabecera-seccion">
-            <h3 style="color:#00f7ff; margin:0;">
+            <h3 class="lista-subtitulo">
                 @if($tipo === 'pendientes')
                     Películas Pendientes
                 @elseif($tipo === 'vistas')
@@ -79,7 +79,7 @@
                 <div class="pelicula-item">
                     <div class="card">
                         <a href="{{ route('ver_detalle_pelicula', $pelicula->tmdb_id) }}">
-                            <img loading="lazy" src="{{ $pelicula->poster_url }}" alt="{{ $pelicula->titulo }}">
+                            <img loading="lazy" src="{{ $pelicula->poster_url }}" alt="">
                             <span>{{ $pelicula->titulo }}</span>
                         </a>
                         @if(is_numeric($tipo))
@@ -105,7 +105,7 @@
                     @endif
                 </div>
             @empty
-                <p style="color:white;">No hay películas en esta sección</p>
+                <p class="lista-vacia">No hay películas en esta sección</p>
             @endforelse
         </div>
     </div>

@@ -73,6 +73,9 @@
                 <a href="{{ route('ver_detalle_pelicula', $pelicula['id']) }}" class="card-media-link">
                     <div class="card-media">
                         <img loading="lazy" src="https://image.tmdb.org/t/p/w500{{ $pelicula['poster_path'] ?? '/no-poster.png' }}" alt="">
+                        @if(($pelicula['vote_average'] ?? 0) > 0)
+                            <span class="nota-media" title="Valoración media">★ {{ number_format($pelicula['vote_average'], 1) }}</span>
+                        @endif
                         <div class="titulo-media">
                             {{ $pelicula['title'] ?? 'Sin título' }}
                         </div>

@@ -10,7 +10,7 @@
     <div class="perfil-container">
         {{--Header --}}
         <div class="cabecera-seccion">
-            <h2 style="color:#00f7ff; margin:0;">
+            <h2 class="lista-titulo">
                 Recomendaciones
             </h2>
             <a href="{{ route('perfil_usuario') }}" class="btn-editar">
@@ -20,7 +20,7 @@
 
         {{-- PELÍCULAS --}}
         <div class="cabecera-seccion">
-            <h3 style="color:#00f7ff; margin-top:20px;">
+            <h3 class="reco-titulo reco-cian">
                 Películas recomendadas para ti
             </h3>
         </div>
@@ -31,13 +31,13 @@
                     <div class="card">
                         <img alt="Póster de {{ $p->titulo }}" loading="lazy" src="{{ $p->poster_url ?? '' }}">
                         <span>{{ $p->titulo }}</span>
-                        <div style="color:#00f7ff;" class="card-recomendados">
+                        <div class="card-recomendados reco-cian">
                             <i class="fas fa-star"></i> {{ $p->rating }}
                         </div>
                     </div>
                 </a>
                 @empty
-                <p style="color:white; margin-top:20px;">
+                <p class="lista-vacia">
                     No hay recomendaciones de películas.
                 </p>
             @endforelse
@@ -45,7 +45,7 @@
 
         {{-- SERIES --}}
         <div class="cabecera-seccion">
-            <h3 style="color:#ff00ff; margin-top:40px;">
+            <h3 class="reco-titulo reco-magenta">
                 Series recomendadas para ti
             </h3>
         </div>
@@ -56,13 +56,13 @@
                     <div class="card">
                         <img alt="Póster de {{ $s->titulo }}" loading="lazy" src="https://image.tmdb.org/t/p/w500{{ $s->poster }}">
                         <span>{{ $s->titulo }}</span>
-                        <div style="color:#ff00ff;" class="card-recomendados">
+                        <div class="card-recomendados reco-magenta">
                             <i class="fas fa-star"></i> {{ $s->rating }}
                         </div>
                     </div>
                 </a>
                 @empty
-                <p style="color:white; margin-top:20px;">
+                <p class="lista-vacia">
                     No hay recomendaciones de series disponibles.
                 </p>
             @endforelse
@@ -70,7 +70,7 @@
 
         {{-- VIDEOJUEGOS--}}
         <div class="cabecera-seccion">
-            <h3 style="color:#00ff88; margin-top:40px;">
+            <h3 class="reco-titulo reco-verde">
                 Videojuegos recomendados para ti
             </h3>
         </div>
@@ -82,13 +82,13 @@
                     <div class="card">
                         <img alt="Imagen de {{ $v->nombre }}" loading="lazy" src="{{ $v->poster ?? asset('images/no-poster.png') }}">
                         <span>{{ $v->nombre }}</span>
-                        <div style="color:#00ff88;" class="card-recomendados">
+                        <div class="card-recomendados reco-verde">
                             <i class="fas fa-star"></i> {{ $v->rating }}
                         </div>
                     </div>
                 </a>
                 @empty
-                <p style="color:white; margin-top:20px;">
+                <p class="lista-vacia">
                     No hay recomendaciones de videojuegos.
                 </p>
             @endforelse

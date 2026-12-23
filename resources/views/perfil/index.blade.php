@@ -21,9 +21,14 @@
             <div class="perfil-info">
                 <h2>{{ $usuario->nombre_usuario }}</h2>
                 <p>{{ $usuario->email }}</p>
+                <ul class="perfil-stats" aria-label="Resumen de tu actividad">
+                    <li><strong>{{ $peliculasPendientes->count() + $peliculasVistas->count() + $peliculasFavoritas->count() }}</strong> películas</li>
+                    <li><strong>{{ $seriesPendientes->count() + $seriesVistas->count() + $seriesFavoritas->count() }}</strong> series</li>
+                    <li><strong>{{ $videojuegosPendientes->count() + $videojuegosJugados->count() + $videojuegosFavoritos->count() }}</strong> videojuegos</li>
+                </ul>
 
                 @if($usuario->biografia)
-                    <h4>Biografía</h4>
+                    <h3>Biografía</h3>
                     <p>{{ $usuario->biografia }}</p>
                 @endif
                 <a href="{{ route('editar_perfil') }}" class="btn-editar">Editar perfil</a>

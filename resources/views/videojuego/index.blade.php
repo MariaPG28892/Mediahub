@@ -62,6 +62,9 @@
                 <div class="card-media">
                     {{--IMAGEN OPTIMIZADA. Si no carga muy lento--}}
                     <img class="img-videojuego" src="{{ str_replace('media/', 'media/crop/600/400/', $juego['background_image']) }}" loading="lazy" alt="">
+                    @if(($juego['rating'] ?? 0) > 0)
+                        <span class="nota-media" title="Valoración media">★ {{ number_format($juego['rating'], 1) }}</span>
+                    @endif
                     <div class="titulo-media">
                         {{ $juego['name'] }}
                     </div>

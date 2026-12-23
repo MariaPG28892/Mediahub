@@ -65,7 +65,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" style="color:#ff4d6d;">
+                            <td colspan="7" class="estado-bloqueado">
                                 No se encontraron usuarios
                             </td>
                         </tr>

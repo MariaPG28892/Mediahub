@@ -11,75 +11,59 @@
     <div class="perfil-container gestor-container">
         {{-- HEADER --}}
         <div class="cabecera-seccion">
-            <h2 style="color:#00ff88; margin:0;">
+            <h2 class="gestor-titulo">
                 Panel de gestor
             </h2>
         </div>
         {{-- ESTADÍSTICAS --}}
-        <div class="grid-resenas gestor-grid">
-            <div class="resena-card gestor-card">
-                <div class="resena-header">
-                    <strong style="color:#00ff88;">Usuarios activos (7 días)</strong>
-                </div>
-                <div class="resena-texto-principal">
-                    {{ $usuariosActivos }} usuarios activos recientemente
-                </div>
+        <div class="gestor-stats">
+            <div class="gestor-stat">
+                <span class="stat-num">{{ $usuariosActivos }}</span>
+                <span class="stat-label">usuarios activos recientemente</span>
+                <span class="stat-sub">Últimos 7 días</span>
             </div>
-            <div class="resena-card gestor-card">
-                <div class="resena-header">
-                    <strong style="color:#00ff88;">Total usuarios</strong>
-                </div>
-                <div class="resena-texto-principal">
-                    {{ $totalUsuarios }} usuarios registrados
-                </div>
+            <div class="gestor-stat">
+                <span class="stat-num">{{ $totalUsuarios }}</span>
+                <span class="stat-label">usuarios registrados</span>
+                <span class="stat-sub">Total</span>
             </div>
-            <div class="resena-card gestor-card">
-                <div class="resena-header">
-                    <strong style="color:#00ff88;">Reseñas pendientes</strong>
-                </div>
-                <div class="resena-texto-principal">
-                    {{ $totalPendientes }} en total por moderar
-                    <br>
-                    <small>
-                        Películas: {{ $peliculasPendientes }} |
-                        Series: {{ $seriesPendientes }} |
-                        Juegos: {{ $videojuegosPendientes }}
-                    </small>
-                </div>
+            <div class="gestor-stat gestor-stat-aviso">
+                <span class="stat-num">{{ $totalPendientes }}</span>
+                <span class="stat-label">reseñas en total por moderar</span>
+                <span class="stat-sub">
+                    Películas: {{ $peliculasPendientes }} |
+                    Series: {{ $seriesPendientes }} |
+                    Juegos: {{ $videojuegosPendientes }}
+                </span>
             </div>
-
         </div>
         {{--gestion --}}
         <div class="perfil-seccion">
             <div class="cabecera-seccion">
-                <h3 style="color:#00ff88;">Gestión:</h3>
+                <h3>Gestión</h3>
             </div>
-            <div class="pestanas gestor-pestanas">
-                <a href="{{ route('gestor_peliculas') }}" class="pestana gestor-boton">
-                    Gestionar reseña películas
+            <div class="gestor-accesos">
+                <a href="{{ route('gestor_peliculas') }}" class="gestor-acceso">
+                    <i class="fas fa-film" aria-hidden="true"></i> Gestionar reseñas de películas
                 </a>
-
-                <a href="{{ route('gestor_series') }}" class="pestana gestor-boton">
-                    Gestionar reseña series
+                <a href="{{ route('gestor_series') }}" class="gestor-acceso">
+                    <i class="fas fa-video" aria-hidden="true"></i> Gestionar reseñas de series
                 </a>
-
-                <a href="{{ route('gestor_videojuegos') }}" class="pestana gestor-boton">
-                    Gestionar reseña videojuegos
+                <a href="{{ route('gestor_videojuegos') }}" class="gestor-acceso">
+                    <i class="fas fa-gamepad" aria-hidden="true"></i> Gestionar reseñas de videojuegos
                 </a>
-
-                <a href="{{ route('gestor_usuarios') }}" class="pestana gestor-boton">
-                    Gestionar usuarios
+                <a href="{{ route('gestor_usuarios') }}" class="gestor-acceso">
+                    <i class="fas fa-users" aria-hidden="true"></i> Gestionar usuarios
                 </a>
-
-                <a href="{{ route('contenido_oculto') }}" class="pestana gestor-boton">
-                    Gestionar contenido
+                <a href="{{ route('contenido_oculto') }}" class="gestor-acceso">
+                    <i class="fas fa-eye-slash" aria-hidden="true"></i> Gestionar contenido
                 </a>
             </div>
         </div>
         {{-- RESEÑAS RECIENTES --}}
         <div class="perfil-seccion gestor-seccion">
             <div class="cabecera-seccion">
-                <h3 style="color:#00ff88;">Reseñas recientes</h3>
+                <h3>Reseñas recientes</h3>
             </div>
             <div class="resenas">
                 {{-- PELÍCULAS --}}

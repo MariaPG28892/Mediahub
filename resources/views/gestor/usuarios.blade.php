@@ -11,7 +11,7 @@
     <div class="perfil-container gestor-container">
         {{-- HEADER --}}
         <div class="cabecera-seccion gestor-header">
-            <h2 style="color:#00ff88;">Gestión de usuarios</h2>
+            <h2 class="gestor-titulo">Gestión de usuarios</h2>
             <a href="{{ route('gestor_index') }}" class="gestor-atras">
                 Volver al panel
             </a>
@@ -38,9 +38,9 @@
                                 <small class="gestor-subtext">
                                     Estado: 
                                     @if($user->bloqueado)
-                                        <span style="color:#ff4d6d;">Bloqueado</span>
+                                        <span class="estado-bloqueado">Bloqueado</span>
                                     @else
-                                        <span style="color:#00ff88;">Activo</span>
+                                        <span class="estado-activo">Activo</span>
                                     @endif
                                 </small>
                             </div>
@@ -85,7 +85,7 @@
                     </div>
                 @endif
             @empty
-                <p style="color:white;">No hay usuarios.</p>
+                <p class="lista-vacia">No hay usuarios.</p>
             @endforelse
         </div>
 

@@ -360,3 +360,149 @@
         -webkit-overflow-scrolling: touch;
     }
 }
+/* ===== REDISEÑO: paneles de admin y gestor ===== */
+.gestor-titulo {
+    margin: 0;
+    color: #fff;
+    font-size: 30px;
+    text-shadow: 0 0 14px rgba(0, 255, 136, 0.5);
+}
+
+.gestor-resalte {
+    color: #00ff88;
+}
+
+/* tarjetas de estadísticas */
+.gestor-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    margin-bottom: 34px;
+}
+
+.gestor-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 20px 22px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(0, 255, 136, 0.09), rgba(10, 10, 25, 0.9));
+    border: 1px solid rgba(0, 255, 136, 0.3);
+    box-shadow: 0 0 18px rgba(0, 255, 136, 0.08);
+}
+
+.gestor-stat-aviso {
+    background: linear-gradient(145deg, rgba(0, 247, 255, 0.1), rgba(10, 10, 25, 0.9));
+    border-color: rgba(0, 247, 255, 0.35);
+    box-shadow: 0 0 18px rgba(0, 247, 255, 0.1);
+}
+
+.gestor-stat-rojo {
+    background: linear-gradient(145deg, rgba(255, 77, 109, 0.1), rgba(10, 10, 25, 0.9));
+    border-color: rgba(255, 77, 109, 0.35);
+    box-shadow: 0 0 18px rgba(255, 77, 109, 0.1);
+}
+
+.gestor-stat .stat-num {
+    font-size: 44px;
+    font-weight: 800;
+    line-height: 1;
+    color: #00ff88;
+    text-shadow: 0 0 14px rgba(0, 255, 136, 0.45);
+}
+
+.gestor-stat-aviso .stat-num {
+    color: #00f7ff;
+    text-shadow: 0 0 14px rgba(0, 247, 255, 0.45);
+}
+
+.gestor-stat-rojo .stat-num {
+    color: #ff6b87;
+    text-shadow: 0 0 14px rgba(255, 77, 109, 0.45);
+}
+
+.gestor-stat .stat-label {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.gestor-stat .stat-sub {
+    color: #b8c0d0;
+    font-size: 12px;
+}
+
+/* accesos rápidos */
+.gestor-accesos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 14px;
+}
+
+.gestor-acceso {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(0, 255, 136, 0.3);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.gestor-acceso i {
+    color: #00ff88;
+    font-size: 18px;
+    width: 22px;
+    text-align: center;
+}
+
+.gestor-acceso:hover,
+.gestor-acceso:focus-visible {
+    transform: translateY(-3px);
+    color: #fff;
+    border-color: #ff00ff;
+    box-shadow: 0 0 18px rgba(255, 0, 255, 0.3);
+}
+
+/* listas de usuarios y reseñas */
+.gestor-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+    gap: 18px;
+}
+
+.gestor-lista .gestor-card {
+    border-radius: 16px;
+    margin: 0;
+}
+
+.gestor-acciones {
+    flex-wrap: wrap;
+}
+
+.gestor-avatar {
+    width: 56px !important;
+    height: 56px !important;
+}
+
+.gestor-user-text strong {
+    font-size: 16px;
+}
+
+.gestor-subtext {
+    opacity: 1;
+    color: #8feeff;
+}
+
+.gestor-container .lista-vacia {
+    grid-column: 1 / -1;
+}
+
+.gestor-container > .cabecera-seccion,
+.gestor-container > .gestor-header {
+    margin-bottom: 24px;
+}

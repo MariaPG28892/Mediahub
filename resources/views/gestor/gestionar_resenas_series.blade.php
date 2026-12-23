@@ -13,7 +13,7 @@
     <div class="perfil-container gestor-container">
         {{-- HEADER --}}
         <div class="cabecera-seccion gestor-header">
-            <h2 style="color:#00ff88; margin:0;">
+            <h2 class="gestor-titulo">
                 Moderar reseñas de series
             </h2>
             {{--Según el rol te lleva a uno o a otro--}}
@@ -66,7 +66,7 @@
                     </div>
                 </div>
             @empty
-                <p style="color:white;">No hay reseñas pendientes.</p>
+                <p class="lista-vacia">No hay reseñas pendientes.</p>
             @endforelse
         </div>
 

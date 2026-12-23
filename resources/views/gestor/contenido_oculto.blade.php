@@ -11,7 +11,7 @@
     <div class="perfil-container gestor-container">
         {{-- HEADER --}}
         <div class="cabecera-seccion gestor-header">
-            <h2 style="color:#00ff88; margin:0;">
+            <h2 class="gestor-titulo">
                 Contenido oculto
             </h2>
             {{--Según el rol te lleva a uno o a otro--}}
@@ -33,7 +33,7 @@
                         <div class="resena-info gestor-user">
                             <img alt="{{ $item->titulo ?? $item->nombre ?? 'Contenido oculto' }}" loading="lazy" src="{{ $item->imagen ?? asset('img/default.png') }}" class="gestor-avatar">
                             <div class="gestor-user-text">
-                                <strong style="color:#00ff88;">
+                                <strong class="gestor-resalte">
                                     {{ ucfirst($item->tipo) }}
                                 </strong>
 
@@ -66,7 +66,7 @@
                     </div>
                 </div>
             @empty
-                <p style="color:white;">
+                <p class="lista-vacia">
                     No hay contenido oculto.
                 </p>
             @endforelse
