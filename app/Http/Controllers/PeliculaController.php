@@ -22,7 +22,7 @@ class PeliculaController extends Controller
     public function index(TmdbService $tmdb, Request $request)
     {
         $listas = $this->listasDelUsuario('pelicula', 'peliculas');
-        $peliculas = $this->paginarCatalogoTmdb($request, 'pelicula', fn ($i) => $tmdb->getPeliculasPopulares($i));
+        $peliculas = $this->paginarCatalogoTmdb($request, 'pelicula', fn ($i) => $tmdb->getPeliculasPopulares($i, $this->ordenSolicitado($request)));
 
         return view('pelicula.index', compact('peliculas', 'listas'));
     }
@@ -54,7 +54,7 @@ class PeliculaController extends Controller
         $listas = $this->listasDelUsuario('pelicula', 'peliculas');
         $peliculas = $this->paginarCatalogoTmdb(
             $request, 'pelicula',
-            fn ($i) => $tmdb->getPeliculasPorGenero($genero, $i),
+            fn ($i) => $tmdb->getPeliculasPorGenero($genero, $i, $this->ordenSolicitado($request)),
             route('peliculas_genero', $genero)
         );
 

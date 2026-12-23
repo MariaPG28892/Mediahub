@@ -69,7 +69,7 @@ class VideojuegoController extends Controller
         $listas = $this->listasDelUsuario('videojuego', 'videojuegos');
         $query = $request->query('q');
         $page = $request->query('page', 1);
-        $data = $rawg->getJuegosBonitos($page);
+        $data = $rawg->getJuegosBonitos($page, $this->ordenSolicitado($request));
 
         $ocultas = $this->idsOcultos('videojuego');
 
@@ -169,7 +169,7 @@ class VideojuegoController extends Controller
         $ocultos = $this->idsOcultos('videojuego');
 
         //Función de RAWG service
-        $data = $rawg->getJuegosPorGenero($generoId, $page);
+        $data = $rawg->getJuegosPorGenero($generoId, $page, $this->ordenSolicitado($request));
 
         $results = collect($data['results'] ?? [])
             //Quitamos los que no tienen imagen

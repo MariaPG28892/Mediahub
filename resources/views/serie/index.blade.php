@@ -90,6 +90,9 @@
                     Western
                 </option>
             </select>
+            @if(empty($query))
+                @include('layouts.selector-orden')
+            @endif
             <button type="submit" class="boton-busqueda">
                 Filtrar
             </button>

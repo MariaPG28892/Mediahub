@@ -128,4 +128,42 @@ class TmdbServiceTest extends TestCase
 
         $this->assertSame(['results' => []], $this->servicio()->getPeliculasPopulares());
     }
+
+    public function test_el_orden_se_traduce_a_los_parametros_de_tmdb(): void
+    {
+        Http::fake(['tmdb.test/*' => Http::response(['results' => []])]);
+        $tmdb = new TmdbService();
+
+        $tmdb->getPeliculasPopulares(1);
+        $tmdb->getPeliculasPopulares(1, 'nota');
+        $tmdb->getPeliculasPopulares(1, 'fecha');
+        $tmdb->getSeriesPopulares(1);
+        $tmdb->getSeriesPopulares(1, 'nota');
+        $tmdb->getSeriesPorGenero(18, 1, 'fecha');
+
+        $peticion = fn (string $trozo) => fn (Request $r) => str_contains(urldecode($r->url()), $trozo);
+
+        Http::assertSent($peticion('discover/movie?') );
+        Http::assertSent($peticion('sort_by=popularity.desc'));
+        Http::assertSent($peticion('sort_by=vote_average.desc'));
+        Http::assertSent($peticion('sort_by=primary_release_date.desc'));
+        Http::assertSent($peticion('primary_release_date.lte=' . now()->toDateString()));
+        Http::assertSent($peticion('/tv/popular'));
+        Http::assertSent($peticion('discover/tv'));
+        Http::assertSent($peticion('sort_by=first_air_date.desc'));
+        // Por nota se exige un mínimo de votos
+        Http::assertSent($peticion('vote_average.desc&vote_count.gte=300'));
+    }
+
+    public function test_dos_ordenes_distintos_no_comparten_cache(): void
+    {
+        Http::fake(['tmdb.test/*' => Http::response(['results' => []])]);
+        $tmdb = new TmdbService();
+
+        $tmdb->getPeliculasPopulares(1, 'nota');
+        $tmdb->getPeliculasPopulares(1, 'fecha');
+        $tmdb->getPeliculasPopulares(1, 'nota');
+
+        Http::assertSentCount(2);
+    }
 }

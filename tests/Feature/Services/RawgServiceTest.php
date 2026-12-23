@@ -91,4 +91,21 @@ class RawgServiceTest extends TestCase
 
         Http::assertSentCount(2);
     }
+
+    public function test_el_orden_se_traduce_a_los_parametros_de_rawg(): void
+    {
+        Http::fake(['rawg.test/*' => Http::response(['results' => []])]);
+
+        $this->servicio()->getJuegosBonitos(1);
+        $this->servicio()->getJuegosBonitos(1, 'nota');
+        $this->servicio()->getJuegosPorGenero(4, 1, 'fecha');
+
+        $peticion = fn (string $trozo) => fn (Request $r) => str_contains(urldecode($r->url()), $trozo);
+
+        Http::assertSent($peticion('ordering=-added'));
+        Http::assertSent($peticion('ordering=-rating'));
+        Http::assertSent($peticion('ordering=-released'));
+        // Por fecha no se muestran juegos que aún no han salido
+        Http::assertSent($peticion('dates=1990-01-01,' . now()->toDateString()));
+    }
 }

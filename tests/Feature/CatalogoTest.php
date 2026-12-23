@@ -476,4 +476,43 @@ class CatalogoTest extends TestCase
                 ->assertSee('aria-label="Filtrar por género"', false);
         }
     }
+
+    // ------------------------------------------------------------------- orden
+
+    public function test_los_catalogos_ordenan_segun_el_parametro_y_conservan_el_orden_en_la_paginacion(): void
+    {
+        $this->fakeApis();
+        $usuario = $this->usuario();
+
+        $this->actingAs($usuario)->get(route('inicio_peliculas', ['orden' => 'nota']))
+            ->assertOk()->assertSee('<option value="nota" selected>', false);
+        Http::assertSent(fn (Request $r) => str_contains($r->url(), 'tmdb.test') && str_contains($r->url(), 'vote_average.desc'));
+
+        $this->actingAs($usuario)->get(route('inicio_series', ['orden' => 'fecha']))->assertOk();
+        Http::assertSent(fn (Request $r) => str_contains($r->url(), 'first_air_date.desc'));
+
+        $this->actingAs($usuario)->get(route('inicio_videojuegos', ['orden' => 'nota']))->assertOk();
+        Http::assertSent(fn (Request $r) => str_contains($r->url(), 'rawg.test') && str_contains($r->url(), 'ordering=-rating'));
+
+        $this->actingAs($usuario)->get(route('peliculas_genero', [18, 'orden' => 'fecha']))->assertOk();
+        Http::assertSent(fn (Request $r) => str_contains($r->url(), 'with_genres=18') && str_contains($r->url(), 'primary_release_date.desc'));
+    }
+
+    public function test_un_orden_desconocido_se_trata_como_popularidad(): void
+    {
+        $this->fakeApis();
+
+        $this->actingAs($this->usuario())->get(route('inicio_peliculas', ['orden' => 'cualquier-cosa']))
+            ->assertOk()->assertSee('<option value="popularidad" selected>', false);
+        Http::assertSent(fn (Request $r) => str_contains($r->url(), 'popularity.desc'));
+        Http::assertNotSent(fn (Request $r) => str_contains($r->url(), 'cualquier-cosa'));
+    }
+
+    public function test_las_busquedas_no_muestran_el_selector_de_orden(): void
+    {
+        $this->fakeApis();
+
+        $this->actingAs($this->usuario())->get(route('buscar_pelicula', ['q' => 'peli']))
+            ->assertOk()->assertDontSee('id="selectOrden"', false);
+    }
 }

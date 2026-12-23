@@ -1,12 +1,11 @@
-//Función para seleccionar el género desde js, para poder hacerlo más fácil cambiando la ruta
+// Función para seleccionar el género de películas desde js, para poder hacerlo más fácil cambiando la ruta.
+// Conserva el orden elegido (?orden=) al cambiar de género.
 function enviarGenero() {
-    let genero = document.getElementById('selectGenero').value;
+    const genero = document.getElementById('selectGenero').value;
+    const selectorOrden = document.getElementById('selectOrden');
+    const orden = selectorOrden ? selectorOrden.value : 'popularidad';
 
-    if (!genero) {
-        window.location.href = "{{ route('inicio_peliculas') }}";
-        return false;
-    }
-
-    window.location.href = "/peliculas/genero/" + genero;
+    const ruta = genero ? "/peliculas/genero/" + genero : "/inicio-peliculas";
+    window.location.href = ruta + (orden !== 'popularidad' ? "?orden=" + orden : "");
     return false;
 }

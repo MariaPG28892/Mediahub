@@ -1,12 +1,11 @@
-// Función para seleccionar el género de series
+// Función para seleccionar el género de series desde js, para poder hacerlo más fácil cambiando la ruta.
+// Conserva el orden elegido (?orden=) al cambiar de género.
 function enviarGenero() {
-    let genero = document.getElementById('selectGenero').value;
+    const genero = document.getElementById('selectGenero').value;
+    const selectorOrden = document.getElementById('selectOrden');
+    const orden = selectorOrden ? selectorOrden.value : 'popularidad';
 
-    if (!genero) {
-        window.location.href = "/series";
-        return false;
-    }
-
-    window.location.href = "/series/genero/" + genero;
+    const ruta = genero ? "/series/genero/" + genero : "/series";
+    window.location.href = ruta + (orden !== 'popularidad' ? "?orden=" + orden : "");
     return false;
 }

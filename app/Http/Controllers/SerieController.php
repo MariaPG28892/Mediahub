@@ -22,7 +22,7 @@ class SerieController extends Controller
     public function index(TmdbService $tmdb, Request $request)
     {
         $listas = $this->listasDelUsuario('serie', 'series');
-        $series = $this->paginarCatalogoTmdb($request, 'serie', fn ($i) => $tmdb->getSeriesPopulares($i));
+        $series = $this->paginarCatalogoTmdb($request, 'serie', fn ($i) => $tmdb->getSeriesPopulares($i, $this->ordenSolicitado($request)));
 
         return view('serie.index', compact('series', 'listas'));
     }
@@ -53,7 +53,7 @@ class SerieController extends Controller
         $listas = $this->listasDelUsuario('serie', 'series');
         $series = $this->paginarCatalogoTmdb(
             $request, 'serie',
-            fn ($i) => $tmdb->getSeriesPorGenero($genero, $i),
+            fn ($i) => $tmdb->getSeriesPorGenero($genero, $i, $this->ordenSolicitado($request)),
             route('series_genero', $genero)
         );
 

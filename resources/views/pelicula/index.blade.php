@@ -46,6 +46,9 @@
                 <option value="10752" {{ request()->segment(3) == 10752 ? 'selected' : '' }}>Bélica</option>
                 <option value="37" {{ request()->segment(3) == 37 ? 'selected' : '' }}>Western</option>
             </select>
+            @if(empty($query))
+                @include('layouts.selector-orden')
+            @endif
             <button type="submit" class="boton-busqueda">
                 Filtrar
             </button>

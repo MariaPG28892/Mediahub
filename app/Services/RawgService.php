@@ -68,14 +68,26 @@ class RawgService
         return $data;
     }
 
-    //Sacar juegos con buena portada
-    public function getJuegosBonitos($page = 1)
+    /**
+     * Parámetros de ordenación para /games. $orden: popularidad (por defecto), nota o fecha.
+     * En fecha se excluyen los juegos que aún no han salido.
+     */
+    private function parametrosOrden(string $orden): array
     {
-        return $this->get('/games', [
+        return match ($orden) {
+            'nota' => ['ordering' => '-rating'],
+            'fecha' => ['ordering' => '-released', 'dates' => '1990-01-01,' . now()->toDateString()],
+            default => ['ordering' => '-added'],
+        };
+    }
+
+    //Sacar juegos con buena portada
+    public function getJuegosBonitos($page = 1, string $orden = 'popularidad')
+    {
+        return $this->get('/games', array_merge([
             'page' => $page,
-            'ordering' => '-added',
             'page_size' => 20,
-        ], self::TTL_LISTADOS);
+        ], $this->parametrosOrden($orden)), self::TTL_LISTADOS);
     }
 
     //buscar
@@ -90,14 +102,13 @@ class RawgService
     }
 
     //Buscar por genero
-    public function getJuegosPorGenero($generoId, $page = 1)
+    public function getJuegosPorGenero($generoId, $page = 1, string $orden = 'popularidad')
     {
-        return $this->get('/games', [
+        return $this->get('/games', array_merge([
             'genres' => $generoId,
             'page' => $page,
             'page_size' => 20,
-            'ordering' => '-rating',
-        ], self::TTL_LISTADOS);
+        ], $this->parametrosOrden($orden)), self::TTL_LISTADOS);
     }
 
     //Sacar los generos

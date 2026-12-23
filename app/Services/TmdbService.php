@@ -92,15 +92,32 @@ class TmdbService
         return $response;
     }
 
-    //Función para traer las películas más populares
-    public function getPeliculasPopulares($page = 1)
+    /**
+     * Parámetros de ordenación para /discover. $orden: popularidad (por defecto), nota o fecha.
+     * Para nota y fecha se exige un mínimo de votos, para que no ganen títulos con un solo voto,
+     * y en fecha se excluyen los estrenos futuros. $campoFecha: primary_release_date o first_air_date.
+     */
+    private function parametrosOrden(string $orden, string $campoFecha): array
     {
-        return $this->filtrarPeliculas($this->get('/discover/movie', [
-            'sort_by' => 'popularity.desc',
+        return match ($orden) {
+            'nota' => ['sort_by' => 'vote_average.desc', 'vote_count.gte' => 300],
+            'fecha' => [
+                'sort_by' => "{$campoFecha}.desc",
+                "{$campoFecha}.lte" => now()->toDateString(),
+                'vote_count.gte' => 20,
+            ],
+            default => ['sort_by' => 'popularity.desc'],
+        };
+    }
+
+    //Función para traer las películas más populares (o por nota / fecha)
+    public function getPeliculasPopulares($page = 1, string $orden = 'popularidad')
+    {
+        return $this->filtrarPeliculas($this->get('/discover/movie', array_merge([
             'include_adult' => false,
             'vote_count.gte' => 100,
             'page' => $page,
-        ]));
+        ], $this->parametrosOrden($orden, 'primary_release_date'))));
     }
 
     //Función para buscar las películas desde la API
@@ -114,20 +131,26 @@ class TmdbService
     }
 
     //Filtrar según el género
-    public function getPeliculasPorGenero($generoId, $page = 1)
+    public function getPeliculasPorGenero($generoId, $page = 1, string $orden = 'popularidad')
     {
-        return $this->filtrarPeliculas($this->get('/discover/movie', [
+        return $this->filtrarPeliculas($this->get('/discover/movie', array_merge([
             'with_genres' => $generoId,
             'page' => $page,
-            'sort_by' => 'popularity.desc',
             'include_adult' => false,
-        ]));
+        ], $this->parametrosOrden($orden, 'primary_release_date'))));
     }
 
     // Series populares
-    public function getSeriesPopulares($page = 1)
+    public function getSeriesPopulares($page = 1, string $orden = 'popularidad')
     {
-        return $this->get('/tv/popular', ['page' => $page]);
+        if ($orden === 'popularidad') {
+            return $this->get('/tv/popular', ['page' => $page]);
+        }
+
+        return $this->get('/discover/tv', array_merge(
+            ['page' => $page],
+            $this->parametrosOrden($orden, 'first_air_date')
+        ));
     }
 
     // Buscar series
@@ -140,13 +163,12 @@ class TmdbService
     }
 
     // Series por género
-    public function getSeriesPorGenero($generoId, $page = 1)
+    public function getSeriesPorGenero($generoId, $page = 1, string $orden = 'popularidad')
     {
-        return $this->get('/discover/tv', [
+        return $this->get('/discover/tv', array_merge([
             'with_genres' => $generoId,
             'page' => $page,
-            'sort_by' => 'popularity.desc',
-        ]);
+        ], $this->parametrosOrden($orden, 'first_air_date')));
     }
 
     // Detalles de una película

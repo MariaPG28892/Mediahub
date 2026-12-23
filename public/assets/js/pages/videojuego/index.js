@@ -1,11 +1,11 @@
+// Función para seleccionar el género de videojuegos desde js, para poder hacerlo más fácil cambiando la ruta.
+// Conserva el orden elegido (?orden=) al cambiar de género.
 function enviarGenero() {
-    let genero = document.getElementById('selectGenero').value;
+    const genero = document.getElementById('selectGenero').value;
+    const selectorOrden = document.getElementById('selectOrden');
+    const orden = selectorOrden ? selectorOrden.value : 'popularidad';
 
-    if (!genero) {
-        window.location.href = "/videojuegos";
-        return false;
-    }
-
-    window.location.href = "/videojuegos/genero/" + genero;
+    const ruta = genero ? "/videojuegos/genero/" + genero : "/videojuegos";
+    window.location.href = ruta + (orden !== 'popularidad' ? "?orden=" + orden : "");
     return false;
 }
