@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\File;
+use Illuminate\Validation\Rule;
 use Carbon\Carbon;
 
 class PerfilController extends Controller
@@ -72,13 +73,14 @@ class PerfilController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($usuario->id)],
+            'fecha_nacimiento' => 'nullable|date|before:today',
             'telefono' => 'nullable|string|max:20',
             'biografia' => 'nullable|string',
             'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
-        $data = $request->only(['name','email','telefono','biografia']);
+        $data = $request->only(['name','email','fecha_nacimiento','telefono','biografia']);
 
         if ($request->hasFile('foto')) {
             $foto = $request->file('foto');
@@ -160,21 +162,24 @@ class PerfilController extends Controller
             ->sortDesc()
             ->keys();
         // Recomendación
-        $videojuegosRecomendados = Videojuego::where(function ($q) use ($generosVideojuegos) {
-                foreach ($generosVideojuegos as $genero) {
-                    $q->orWhereJsonContains('generos', $genero);
-                }
-            })
-            ->whereNotIn('id', $videojuegosUsuario->pluck('id'))
-            ->inRandomOrder()
-            ->take(16)
-            ->get();
+        // Sin historial no hay géneros que comparar (sin este control saldrían juegos al azar)
+        $videojuegosRecomendados = $generosVideojuegos->isEmpty()
+            ? collect()
+            : Videojuego::where(function ($q) use ($generosVideojuegos) {
+                    foreach ($generosVideojuegos as $genero) {
+                        $q->orWhereJsonContains('generos', $genero);
+                    }
+                })
+                ->whereNotIn('id', $videojuegosUsuario->pluck('id'))
+                ->inRandomOrder()
+                ->take(16)
+                ->get();
 
         return view('recomendaciones.index', compact('recomendadas', 'seriesRecomendadas','videojuegosRecomendados'));
     }
 
     /** Función para eliminar la cuenta del usuario si el quiere*/
-    public function eliminarCuenta()
+    public function eliminarCuenta(Request $request)
     {
         $usuario = Auth::user();
 
@@ -183,11 +188,13 @@ class PerfilController extends Controller
             Storage::disk('public')->delete($usuario->foto);
         }
 
-        // borrar usuario 
-        $usuario->delete();
-
-        // cerrar sesión
+        // Primero se cierra la sesión y después se borra: Auth::logout() vuelve a guardar al usuario
+        // (renueva el remember_token) y, si ya estuviera borrado, lo volvería a crear.
         Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        $usuario->delete();
 
         return redirect()->route('login')
             ->with('success', 'Cuenta eliminada correctamente');

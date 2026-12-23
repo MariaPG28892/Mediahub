@@ -21,8 +21,13 @@ class ListaController extends Controller
             return $query->wherePivot('estado', 'pendiente');
         }
 
-        if ($tipo === 'vistas' || $tipo === 'jugados') {
+        if ($tipo === 'vistas') {
             return $query->wherePivot('estado', 'vista');
+        }
+
+        // Los videojuegos usan el estado 'jugado' en lugar de 'vista'
+        if ($tipo === 'jugados') {
+            return $query->wherePivot('estado', 'jugado');
         }
 
         if ($tipo === 'favoritos') {
