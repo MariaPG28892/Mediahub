@@ -2,6 +2,7 @@
 
 namespace App\Models\Concerns;
 
+use App\Models\DenunciaResena;
 use App\Models\VotoResena;
 
 /**
@@ -14,6 +15,7 @@ trait TieneVotosUtil
     {
         static::deleted(function ($resena) {
             VotoResena::where('tipo', static::TIPO_VOTO)->where('resena_id', $resena->id)->delete();
+            DenunciaResena::where('tipo', static::TIPO_VOTO)->where('resena_id', $resena->id)->delete();
         });
     }
 }

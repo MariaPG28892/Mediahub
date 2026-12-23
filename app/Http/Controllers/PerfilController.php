@@ -6,6 +6,7 @@ use App\Models\Pelicula;
 use App\Services\ActividadUsuario;
 use App\Services\EstadisticasUsuario;
 use App\Services\LogrosUsuario;
+use App\Services\RecomendacionesUsuario;
 use App\Models\Serie;
 use App\Models\Videojuego;
 use Illuminate\Http\Request;
@@ -22,7 +23,7 @@ class PerfilController extends Controller
     /**
      * Función para el listado del perfil tanto películas, series o videojuegos, como las reseñas y las listas.
      */
-    public function index(ActividadUsuario $actividad, LogrosUsuario $logros, EstadisticasUsuario $estadisticas)
+    public function index(ActividadUsuario $actividad, LogrosUsuario $logros, EstadisticasUsuario $estadisticas, RecomendacionesUsuario $recomendaciones)
     {
         $usuario = Auth::user();
 
@@ -45,7 +46,7 @@ class PerfilController extends Controller
             'videojuegos' => ['total' => $usuario->resenasVideojuegos()->count(), 'pendientes' => $usuario->resenasVideojuegos()->count() - $usuario->resenasVideojuegos()->where('aprobada', true)->count()],
         ];
 
-        return view('perfil.index', ['usuario' => $usuario, 'colecciones' => $colecciones, 'resumenResenas' => $resumenResenas, 'seguirViendo' => $actividad->seguirViendo($usuario), 'actividadReciente' => $actividad->reciente($usuario), 'meta' => $logros->meta($usuario), 'logros' => $logros->logros($usuario), 'generoFavorito' => $estadisticas->generoFavorito($usuario)]);
+        return view('perfil.index', ['usuario' => $usuario, 'colecciones' => $colecciones, 'resumenResenas' => $resumenResenas, 'seguirViendo' => $actividad->seguirViendo($usuario), 'actividadReciente' => $actividad->reciente($usuario), 'meta' => $logros->meta($usuario), 'logros' => $logros->logros($usuario), 'generoFavorito' => $estadisticas->generoFavorito($usuario), 'paraTi' => $recomendaciones->paraTi($usuario)]);
     }
 
     /**
@@ -191,10 +192,15 @@ class PerfilController extends Controller
             'telefono' => 'nullable|string|max:20',
             'biografia' => 'nullable|string',
             'frase' => 'nullable|string|max:100',
+            'perfil_publico' => 'nullable|boolean',
             'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
         $data = $request->only(['name','email','fecha_nacimiento','telefono','biografia','frase']);
+
+        if ($request->has('perfil_publico')) {
+            $data['perfil_publico'] = $request->boolean('perfil_publico');
+        }
 
         if ($request->hasFile('foto')) {
             $foto = $request->file('foto');
@@ -224,70 +230,13 @@ class PerfilController extends Controller
     /**
      * Función de recomendaciones, recomienda al usuario películas, series o videojuegos basado en generos y puntuacion
      */
-    public function recomendaciones()
+    public function recomendaciones(RecomendacionesUsuario $servicio)
     {
         $user = Auth::user();
 
-        //Peliculas
-        $peliculasUsuario = $user->peliculas()->whereIn('pelicula_user.estado', ['vista', 'favorito'])->get();
-        $generosPeliculas = $peliculasUsuario
-            ->load('generos')
-            ->pluck('generos')
-            ->flatten()
-            ->pluck('id')
-            ->countBy()
-            ->sortDesc()
-            ->keys();
-
-        $recomendadas = Pelicula::whereHas('generos', function ($q) use ($generosPeliculas) {
-                $q->whereIn('generos.id', $generosPeliculas);
-            })
-            ->whereNotIn('id', $peliculasUsuario->pluck('id'))
-            ->inRandomOrder()
-            ->take(16)
-            ->get();
-
-        //Series
-        $seriesUsuario = $user->series()->whereIn('serie_user.estado', ['vista', 'favorito'])->get();
-        $generosSeries = $seriesUsuario
-            ->load('generos')
-            ->pluck('generos')
-            ->flatten()
-            ->pluck('id')
-            ->countBy()
-            ->sortDesc()
-            ->keys();
-
-        $seriesRecomendadas = Serie::whereHas('generos', function ($q) use ($generosSeries) {
-                $q->whereIn('generos.id', $generosSeries);
-            })
-            ->whereNotIn('id', $seriesUsuario->pluck('id'))
-            ->inRandomOrder()
-            ->take(16)
-            ->get();
-
-        //Videojuegos
-        $videojuegosUsuario = $user->videojuegos()->whereIn('videojuego_user.estado', ['jugado', 'favorito'])->get();
-        //Sacar géneros desde JSON
-        $generosVideojuegos = $videojuegosUsuario
-            ->pluck('generos')
-            ->flatten()
-            ->countBy()
-            ->sortDesc()
-            ->keys();
-        // Recomendación
-        // Sin historial no hay géneros que comparar (sin este control saldrían juegos al azar)
-        $videojuegosRecomendados = $generosVideojuegos->isEmpty()
-            ? collect()
-            : Videojuego::where(function ($q) use ($generosVideojuegos) {
-                    foreach ($generosVideojuegos as $genero) {
-                        $q->orWhereJsonContains('generos', $genero);
-                    }
-                })
-                ->whereNotIn('id', $videojuegosUsuario->pluck('id'))
-                ->inRandomOrder()
-                ->take(16)
-                ->get();
+        $recomendadas = $servicio->peliculas($user);
+        $seriesRecomendadas = $servicio->series($user);
+        $videojuegosRecomendados = $servicio->videojuegos($user);
 
         return view('recomendaciones.index', compact('recomendadas', 'seriesRecomendadas','videojuegosRecomendados'));
     }

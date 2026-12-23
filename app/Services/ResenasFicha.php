@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Models\DenunciaResena;
 use App\Models\VotoResena;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Collection;
@@ -67,10 +68,15 @@ class ResenasFicha
         $totales = $votos->groupBy('resena_id')->map->count();
         $mios = $usuario ? $votos->where('user_id', $usuario->id)->pluck('resena_id')->flip() : collect();
 
-        $preparar = function ($r) use ($puntuaciones, $totales, $mios) {
+        $denunciadas = ($usuario && $idsResenas->isNotEmpty())
+            ? DenunciaResena::where('user_id', $usuario->id)->where('tipo', $tipo)->whereIn('resena_id', $idsResenas)->pluck('resena_id')->flip()
+            : collect();
+
+        $preparar = function ($r) use ($puntuaciones, $totales, $mios, $denunciadas) {
             return $r->setAttribute('puntuacion', $puntuaciones->get($r->user_id))
                 ->setAttribute('votos_utiles', (int) $totales->get($r->id, 0))
-                ->setAttribute('voto_mio', $mios->has($r->id));
+                ->setAttribute('voto_mio', $mios->has($r->id))
+                ->setAttribute('denunciada_mia', $denunciadas->has($r->id));
         };
 
         if ($miResena) {

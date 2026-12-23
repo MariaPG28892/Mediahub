@@ -364,6 +364,23 @@ class ResenasTest extends TestCase
         $this->actingAs($lector)->post('/resenas/otracosa/1/util')->assertNotFound();
     }
 
+    public function test_la_ficha_ofrece_denunciar_y_marca_las_ya_denunciadas(): void
+    {
+        $this->fakeTmdbCorrecto();
+        [$resena] = $this->peliculaConResenas(1);
+        $lector = User::factory()->create();
+
+        $this->actingAs($lector)->get(route('ver_detalle_pelicula', 550))->assertOk()
+            ->assertSee('Denunciar')->assertSee(route('denunciar_resena', ['pelicula', $resena->id]), false)
+            ->assertSee(route('perfil_publico', $resena->user_id), false);
+
+        \App\Models\DenunciaResena::create(['user_id' => $lector->id, 'tipo' => 'pelicula', 'resena_id' => $resena->id, 'motivo' => 'spam']);
+
+        $this->actingAs($lector)->get(route('ver_detalle_pelicula', 550))->assertOk()
+            ->assertSee('Denunciada')->assertDontSee(route('denunciar_resena', ['pelicula', $resena->id]), false);
+
+    }
+
     public function test_el_voto_util_se_muestra_en_la_ficha(): void
     {
         $this->fakeTmdbCorrecto();

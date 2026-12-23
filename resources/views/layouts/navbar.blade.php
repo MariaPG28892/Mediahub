@@ -8,14 +8,21 @@
         </div>
         
         <div class="navbar-centro">
-            <a href="{{route('inicio_peliculas')}}" class="nav-link">Películas</a>
-            <a href="{{route('inicio_series')}}" class="nav-link">Series</a>
-            <a href="{{route('inicio_videojuegos')}}" class="nav-link">Videojuegos</a>
-            <a href="{{route('estrenos')}}" class="nav-link">Estrenos</a>
+            <a href="{{route('inicio_peliculas')}}" class="nav-link {{ request()->routeIs('inicio_peliculas', 'ver_detalle_pelicula') ? 'active' : '' }}" @if(request()->routeIs('inicio_peliculas', 'ver_detalle_pelicula')) aria-current="page" @endif>Películas</a>
+            <a href="{{route('inicio_series')}}" class="nav-link {{ request()->routeIs('inicio_series', 'ver_detalle_serie') ? 'active' : '' }}" @if(request()->routeIs('inicio_series', 'ver_detalle_serie')) aria-current="page" @endif>Series</a>
+            <a href="{{route('inicio_videojuegos')}}" class="nav-link {{ request()->routeIs('inicio_videojuegos', 'ver_detalle_videojuego') ? 'active' : '' }}" @if(request()->routeIs('inicio_videojuegos', 'ver_detalle_videojuego')) aria-current="page" @endif>Videojuegos</a>
+            <a href="{{route('estrenos')}}" class="nav-link {{ request()->routeIs('estrenos') ? 'active' : '' }}" @if(request()->routeIs('estrenos')) aria-current="page" @endif>Estrenos</a>
         </div>
 
         <div class="navbar-derecha">
-            <a href="{{route('perfil_usuario')}}" class="nav-link">Perfil</a>
+            @auth
+                @if(auth()->user()->role === 'admin')
+                    <a href="{{ route('admin_index') }}" class="nav-link nav-panel {{ request()->is('admin*') ? 'active' : '' }}"><i class="fas fa-shield-alt" aria-hidden="true"></i> Panel admin</a>
+                @elseif(auth()->user()->role === 'gestor')
+                    <a href="{{ route('gestor_index') }}" class="nav-link nav-panel {{ request()->is('gestor*') ? 'active' : '' }}"><i class="fas fa-shield-alt" aria-hidden="true"></i> Panel gestor</a>
+                @endif
+            @endauth
+            <a href="{{route('perfil_usuario')}}" class="nav-link {{ request()->is('perfil*', 'mis-listas*') ? 'active' : '' }}" @if(request()->is('perfil*')) aria-current="page" @endif>Perfil</a>
 
             <form method="POST" action="{{route('cerrar_sesion')}}">
                 @csrf

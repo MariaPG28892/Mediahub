@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\RegistroAccion;
 use App\Models\User;
+use App\Services\PanelAdmin;
 use App\Models\ResenaPelicula;
 use App\Models\ResenaSerie;
 use App\Models\ResenaVideojuego;
@@ -14,44 +16,157 @@ class AdminController extends Controller
     /**
      * Mostrar en el index todos los datos como estadísticas de usuarios, reseña y contenido
      */
-    public function index()
+    public function index(PanelAdmin $panel)
     {
-        $usuariosActivos = User::where('ultimo_login', '>=', Carbon::now()->subDays(7))->count();
-        $totalUsuarios = User::count();
-
-        $totalResenasPendientes =
-            ResenaPelicula::where('aprobada', false)->count() +
-            ResenaSerie::where('aprobada', false)->count() +
-            ResenaVideojuego::where('aprobada', false)->count();
-
-        $bloqueados = User::where('bloqueado', true)->count();
-
-        return view('admin.index', compact('usuariosActivos', 'totalUsuarios', 'totalResenasPendientes', 'bloqueados'));
+        return view('admin.index', [
+            'resumen' => $panel->resumen(),
+            'registros' => $panel->registrosPorSemana(),
+            'resenasSemana' => $panel->resenasPorSemana(),
+            'masGuardados' => $panel->masGuardados(),
+            'pendientes' => $panel->pendientesRecientes(),
+            'usuariosRecientes' => $panel->usuariosRecientes(),
+        ]);
     }
 
     /**
-     * Función para listar los usuarios.
+     * Función para listar los usuarios, con búsqueda y filtros por rol y estado.
      */
-    public function usuarios()
+    public function usuarios(Request $request)
     {
-        $usuarios = User::latest()->paginate(15);
-
-        return view('admin.usuarios', compact('usuarios'));
+        return $this->listado($request);
     }
 
     /**
-     * Función para buscar usuarios por el nombre de usuario.
+     * Función para buscar usuarios (se mantiene la ruta de búsqueda; usa el mismo listado filtrado).
      */
     public function buscarUsuarios(Request $request)
     {
-        $usuario = User::query();
+        return $this->listado($request);
+    }
 
-        if ($request->filled('buscar')) {
-            $usuario->where('nombre_usuario', 'like', '%' . $request->buscar . '%');
-        }
-        $usuarios = $usuario->orderBy('id', 'desc')->paginate(15)->withQueryString();
+    /**
+     * Consulta de usuarios con los filtros de búsqueda, rol y estado (la comparten el listado y la exportación).
+     */
+    private function consultaUsuarios(Request $request): array
+    {
+        $buscar = trim((string) $request->query('buscar', ''));
+        $rol = in_array($request->query('rol'), ['usuario', 'gestor', 'admin'], true) ? $request->query('rol') : null;
+        $estado = in_array($request->query('estado'), ['activo', 'bloqueado'], true) ? $request->query('estado') : null;
 
-        return view('admin.usuarios', compact('usuarios'));
+        $consulta = User::query()
+            ->when($buscar !== '', function ($q) use ($buscar) {
+                $q->where(function ($q) use ($buscar) {
+                    $q->where('nombre_usuario', 'like', "%{$buscar}%")
+                        ->orWhere('name', 'like', "%{$buscar}%")
+                        ->orWhere('email', 'like', "%{$buscar}%");
+                });
+            })
+            ->when($rol, fn ($q) => $q->where('role', $rol))
+            ->when($estado, fn ($q) => $q->where('bloqueado', $estado === 'bloqueado'))
+            ->orderByDesc('id');
+
+        return [$consulta, $buscar, $rol, $estado];
+    }
+
+    private function listado(Request $request)
+    {
+        [$consulta, $buscar, $rol, $estado] = $this->consultaUsuarios($request);
+
+        $usuarios = $consulta->paginate(15)->withQueryString();
+
+        $totales = [
+            'todos' => User::count(),
+            'usuario' => User::where('role', 'usuario')->count(),
+            'gestor' => User::where('role', 'gestor')->count(),
+            'admin' => User::where('role', 'admin')->count(),
+            'bloqueados' => User::where('bloqueado', true)->count(),
+        ];
+
+        return view('admin.usuarios', compact('usuarios', 'buscar', 'rol', 'estado', 'totales'));
+    }
+
+    /**
+     * Exporta a CSV (abre en Excel) los usuarios, respetando la búsqueda y los filtros del listado.
+     */
+    public function exportarUsuarios(Request $request)
+    {
+        [$consulta] = $this->consultaUsuarios($request);
+
+        return $this->descargarCsv('usuarios', ['ID', 'Usuario', 'Nombre', 'Email', 'Rol', 'Estado', 'Registro', 'Último acceso'], function () use ($consulta) {
+            foreach ($consulta->lazyById() as $u) {
+                yield [$u->id, $u->nombre_usuario, $u->name, $u->email, $u->role, $u->bloqueado ? 'Bloqueado' : 'Activo',
+                    $u->created_at?->format('Y-m-d H:i'), $u->ultimo_login ? Carbon::parse($u->ultimo_login)->format('Y-m-d H:i') : ''];
+            }
+        });
+    }
+
+    /**
+     * Exporta a CSV las reseñas de los tres catálogos (pendientes, aprobadas o todas).
+     */
+    public function exportarResenas(Request $request)
+    {
+        $estado = in_array($request->query('estado'), ['pendientes', 'aprobadas'], true) ? $request->query('estado') : 'todas';
+
+        return $this->descargarCsv('resenas-' . $estado, ['Tipo', 'Título', 'Usuario', 'Reseña', 'Spoiler', 'Aprobada', 'Fecha'], function () use ($estado) {
+            foreach ([['Película', ResenaPelicula::class, 'pelicula', 'titulo'], ['Serie', ResenaSerie::class, 'serie', 'titulo'], ['Videojuego', ResenaVideojuego::class, 'videojuego', 'nombre']] as [$tipo, $modelo, $relacion, $campo]) {
+                $consulta = $modelo::with(['usuario', $relacion])
+                    ->when($estado === 'pendientes', fn ($q) => $q->where('aprobada', false))
+                    ->when($estado === 'aprobadas', fn ($q) => $q->where('aprobada', true))
+                    ->latest();
+
+                foreach ($consulta->get() as $r) {
+                    yield [$tipo, $r->$relacion?->$campo, $r->usuario?->nombre_usuario, $r->contenido, $r->spoiler ? 'Sí' : 'No',
+                        $r->aprobada ? 'Sí' : 'No', $r->created_at?->format('Y-m-d H:i')];
+                }
+            }
+        });
+    }
+
+    /**
+     * Exporta a CSV el registro de acciones.
+     */
+    public function exportarRegistro()
+    {
+        return $this->descargarCsv('registro-acciones', ['Fecha', 'Quién', 'Acción', 'Sobre', 'Detalle'], function () {
+            foreach (RegistroAccion::latest('id')->lazyById() as $r) {
+                yield [$r->created_at?->format('Y-m-d H:i'), $r->actor, RegistroAccion::ACCIONES[$r->accion][0] ?? $r->accion, $r->objetivo, $r->detalle];
+            }
+        });
+    }
+
+    /**
+     * Descarga un CSV con BOM y separador ";" para que Excel lo abra bien en español. Las celdas que empiezan
+     * por =, +, - o @ se neutralizan para evitar inyección de fórmulas.
+     */
+    private function descargarCsv(string $nombre, array $cabecera, \Closure $filas)
+    {
+        $limpiar = fn ($v) => is_string($v) && $v !== '' && str_contains('=+-@', $v[0]) ? "'" . $v : $v;
+
+        return response()->streamDownload(function () use ($cabecera, $filas, $limpiar) {
+            $salida = fopen('php://output', 'w');
+            fwrite($salida, "\xEF\xBB\xBF");
+            fputcsv($salida, $cabecera, ';');
+            foreach ($filas() as $fila) {
+                fputcsv($salida, array_map($limpiar, $fila), ';');
+            }
+            fclose($salida);
+        }, $nombre . '-' . now()->format('Y-m-d') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * Registro de acciones de moderación y administración.
+     */
+    public function registro(Request $request)
+    {
+        $accion = array_key_exists($request->query('accion'), RegistroAccion::ACCIONES) ? $request->query('accion') : null;
+
+        $registros = RegistroAccion::query()
+            ->when($accion, fn ($q) => $q->where('accion', $accion))
+            ->latest('id')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('admin.registro', compact('registros', 'accion'));
     }
 
     /**
@@ -67,8 +182,11 @@ class AdminController extends Controller
             return back()->with('error', 'No puedes modificar otro admin');
         }
 
+        $antes = $user->role;
         $user->role = $request->role;
         $user->save();
+
+        RegistroAccion::registrar('cambiar_rol', $user->nombre_usuario, "{$antes} → {$user->role}");
 
         return back()->with('success', 'Rol actualizado');
     }
@@ -87,6 +205,8 @@ class AdminController extends Controller
         $user->bloqueado = true;
         $user->save();
 
+        RegistroAccion::registrar('bloquear', $user->nombre_usuario);
+
         return back()->with('success', 'Usuario bloqueado');
     }
 
@@ -99,6 +219,8 @@ class AdminController extends Controller
 
         $user->bloqueado = false;
         $user->save();
+
+        RegistroAccion::registrar('desbloquear', $user->nombre_usuario);
 
         return back()->with('success', 'Usuario desbloqueado');
     }
@@ -114,7 +236,10 @@ class AdminController extends Controller
             return back()->with('error', 'No puedes eliminar un admin');
         }
 
+        $nombre = $user->nombre_usuario;
         $user->delete();
+
+        RegistroAccion::registrar('eliminar_usuario', $nombre);
 
         return back()->with('success', 'Usuario eliminado');
     }

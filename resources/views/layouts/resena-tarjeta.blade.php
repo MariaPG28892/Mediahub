@@ -11,7 +11,11 @@
     <header class="resena-cabecera">
         <img class="resena-avatar" alt="" loading="lazy" src="{{ ($resena->usuario->foto ?? null) ? Storage::url($resena->usuario->foto) : Storage::url('default.png') }}">
         <div class="resena-autor">
-            <strong>{{ $propia ? 'Tu reseña' : $nombre }}</strong>
+            @if($propia || !($resena->usuario->id ?? null))
+                <strong>{{ $propia ? 'Tu reseña' : $nombre }}</strong>
+            @else
+                <strong><a href="{{ route('perfil_publico', $resena->usuario->id) }}" class="resena-autor-enlace">{{ $nombre }}</a></strong>
+            @endif
             <time datetime="{{ $resena->created_at->toDateString() }}" title="{{ $resena->created_at->format('d/m/Y H:i') }}">
                 {{ $resena->created_at->locale('es')->diffForHumans() }}
             </time>
@@ -56,6 +60,28 @@
             @if($resena->votos_utiles > 0)
                 <span class="resena-util-total">{{ $resena->votos_utiles }} {{ $resena->votos_utiles === 1 ? 'persona la ha encontrado útil' : 'personas la han encontrado útil' }}</span>
             @endif
+            @auth
+                @if($resena->denunciada_mia ?? false)
+                    <span class="resena-denunciada"><i class="fas fa-flag" aria-hidden="true"></i> Denunciada</span>
+                @else
+                    <details class="resena-denuncia">
+                        <summary><i class="far fa-flag" aria-hidden="true"></i> Denunciar</summary>
+                        <form method="POST" action="{{ route('denunciar_resena', [$tipoVoto, $resena->id]) }}">
+                            @csrf
+                            <label for="motivo-{{ $tipoVoto }}-{{ $resena->id }}">Motivo</label>
+                            <select id="motivo-{{ $tipoVoto }}-{{ $resena->id }}" name="motivo" required>
+                                <option value="" disabled selected>Elige un motivo…</option>
+                                @foreach(\App\Models\DenunciaResena::MOTIVOS as $clave => $texto)
+                                    <option value="{{ $clave }}">{{ $texto }}</option>
+                                @endforeach
+                            </select>
+                            <label for="comentario-{{ $tipoVoto }}-{{ $resena->id }}">Comentario (opcional)</label>
+                            <textarea id="comentario-{{ $tipoVoto }}-{{ $resena->id }}" name="comentario" rows="2" maxlength="300"></textarea>
+                            <button type="submit" class="resena-util-boton">Enviar denuncia</button>
+                        </form>
+                    </details>
+                @endif
+            @endauth
         </div>
     @endif
 

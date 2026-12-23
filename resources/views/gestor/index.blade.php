@@ -8,15 +8,61 @@
 @endsection
 
 @section('content')
-    <div class="perfil-container gestor-container">
-        {{-- HEADER --}}
-        <div class="cabecera-seccion">
-            <h2 class="gestor-titulo">
-                Panel de gestor
-            </h2>
-        </div>
-        {{-- ESTADÍSTICAS --}}
-        <div class="gestor-stats">
+    @php
+        $recientes = collect()
+            ->merge($ultimasPeliculas->map(fn ($r) => ['icono' => 'fas fa-film', 'tipo' => 'Película', 'titulo' => $r->pelicula->titulo ?? 'Película', 'r' => $r]))
+            ->merge($ultimasSeries->map(fn ($r) => ['icono' => 'fas fa-video', 'tipo' => 'Serie', 'titulo' => $r->serie->titulo ?? 'Serie', 'r' => $r]))
+            ->merge($ultimasVideojuegos->map(fn ($r) => ['icono' => 'fas fa-gamepad', 'tipo' => 'Videojuego', 'titulo' => $r->videojuego->nombre ?? 'Videojuego', 'r' => $r]))
+            ->sortByDesc(fn ($x) => $x['r']->created_at);
+    @endphp
+    <div class="perfil-container gestor-container adm">
+        <header class="adm-cabecera">
+            <div>
+                <h2 class="gestor-titulo">Panel de gestor</h2>
+                <p class="adm-sub">Moderación de MediaHub · {{ now()->locale('es')->translatedFormat('l j \d\e F') }}</p>
+            </div>
+            @if($totalPendientes > 0)
+                <a href="{{ route('gestor_peliculas') }}" class="adm-alerta">
+                    <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+                    {{ $totalPendientes }} {{ $totalPendientes === 1 ? 'reseña pendiente' : 'reseñas pendientes' }}
+                </a>
+            @endif
+        </header>
+
+        {{-- GESTIÓN --}}
+        <nav class="adm-gestion" aria-label="Gestión del panel">
+            <a href="{{ route('gestor_peliculas') }}" class="adm-gestion-item">
+                <i class="fas fa-film" aria-hidden="true"></i>
+                <span class="adm-gestion-texto"><strong>Reseñas de películas</strong><span>Aprobar y moderar</span></span>
+                <span class="adm-gestion-n">{{ $peliculasPendientes }} pendientes</span>
+            </a>
+            <a href="{{ route('gestor_series') }}" class="adm-gestion-item">
+                <i class="fas fa-video" aria-hidden="true"></i>
+                <span class="adm-gestion-texto"><strong>Reseñas de series</strong><span>Aprobar y moderar</span></span>
+                <span class="adm-gestion-n">{{ $seriesPendientes }} pendientes</span>
+            </a>
+            <a href="{{ route('gestor_videojuegos') }}" class="adm-gestion-item">
+                <i class="fas fa-gamepad" aria-hidden="true"></i>
+                <span class="adm-gestion-texto"><strong>Reseñas de videojuegos</strong><span>Aprobar y moderar</span></span>
+                <span class="adm-gestion-n">{{ $videojuegosPendientes }} pendientes</span>
+            </a>
+            <a href="{{ route('denuncias_index') }}" class="adm-gestion-item">
+                <i class="fas fa-flag" aria-hidden="true"></i>
+                <span class="adm-gestion-texto"><strong>Denuncias</strong><span>Reseñas denunciadas por usuarios</span></span>
+                <span class="adm-gestion-n">{{ $denunciasPendientes }} pendientes</span>
+            </a>
+            <a href="{{ route('gestor_usuarios') }}" class="adm-gestion-item">
+                <i class="fas fa-users" aria-hidden="true"></i>
+                <span class="adm-gestion-texto"><strong>Usuarios</strong><span>Bloquear y desbloquear</span></span>
+            </a>
+            <a href="{{ route('contenido_oculto') }}" class="adm-gestion-item">
+                <i class="fas fa-eye-slash" aria-hidden="true"></i>
+                <span class="adm-gestion-texto"><strong>Contenido oculto</strong><span>Títulos retirados del catálogo</span></span>
+            </a>
+        </nav>
+
+        {{-- CONTADORES --}}
+        <div class="gestor-stats adm-kpis">
             <div class="gestor-stat">
                 <span class="stat-num">{{ $usuariosActivos }}</span>
                 <span class="stat-label">usuarios activos recientemente</span>
@@ -30,94 +76,26 @@
             <div class="gestor-stat gestor-stat-aviso">
                 <span class="stat-num">{{ $totalPendientes }}</span>
                 <span class="stat-label">reseñas en total por moderar</span>
-                <span class="stat-sub">
-                    Películas: {{ $peliculasPendientes }} |
-                    Series: {{ $seriesPendientes }} |
-                    Juegos: {{ $videojuegosPendientes }}
-                </span>
+                <span class="stat-sub">Películas {{ $peliculasPendientes }} · Series {{ $seriesPendientes }} · Juegos {{ $videojuegosPendientes }}</span>
             </div>
         </div>
-        {{--gestion --}}
-        <div class="perfil-seccion">
-            <div class="cabecera-seccion">
-                <h3>Gestión</h3>
-            </div>
-            <div class="gestor-accesos">
-                <a href="{{ route('gestor_peliculas') }}" class="gestor-acceso">
-                    <i class="fas fa-film" aria-hidden="true"></i> Gestionar reseñas de películas
-                </a>
-                <a href="{{ route('gestor_series') }}" class="gestor-acceso">
-                    <i class="fas fa-video" aria-hidden="true"></i> Gestionar reseñas de series
-                </a>
-                <a href="{{ route('gestor_videojuegos') }}" class="gestor-acceso">
-                    <i class="fas fa-gamepad" aria-hidden="true"></i> Gestionar reseñas de videojuegos
-                </a>
-                <a href="{{ route('gestor_usuarios') }}" class="gestor-acceso">
-                    <i class="fas fa-users" aria-hidden="true"></i> Gestionar usuarios
-                </a>
-                <a href="{{ route('contenido_oculto') }}" class="gestor-acceso">
-                    <i class="fas fa-eye-slash" aria-hidden="true"></i> Gestionar contenido
-                </a>
-            </div>
-        </div>
+
         {{-- RESEÑAS RECIENTES --}}
-        <div class="perfil-seccion gestor-seccion">
-            <div class="cabecera-seccion">
-                <h3>Reseñas recientes</h3>
-            </div>
-            <div class="resenas">
-                {{-- PELÍCULAS --}}
-                @foreach($ultimasPeliculas as $resena)
-                    <div class="resena-card gestor-card">
-                        <div class="resena-info gestor-user">
-                            <img alt="Foto de {{ $resena->usuario->name }}" loading="lazy" src="{{ $resena->usuario->foto ? Storage::url($resena->usuario->foto) : Storage::url('default.png') }}" class="gestor-avatar">
-                            <div class="gestor-user-text">
-                                <strong>{{ $resena->usuario->name }}</strong>
-                                <strong class="gestor-subtext">
-                                    <i class="fas fa-film"></i> {{ $resena->pelicula->titulo ?? 'Película' }}
-                                </strong>
-                            </div>
-                        </div>
-                        <div class="resena-texto">
-                            {{ $resena->contenido }}
-                        </div>
+        <section class="perfil-seccion adm-panel" aria-labelledby="titulo-recientes">
+            <div class="cabecera-seccion"><h3 id="titulo-recientes">Reseñas pendientes recientes</h3></div>
+            @forelse($recientes as $x)
+                @php $r = $x['r']; @endphp
+                <article class="adm-pendiente">
+                    <div class="adm-pendiente-cab">
+                        <span class="adm-tipo"><i class="{{ $x['icono'] }}" aria-hidden="true"></i> {{ $x['tipo'] }}</span>
+                        <strong>{{ $x['titulo'] }}</strong>
+                        <span class="adm-nota">{{ $r->usuario->nombre_usuario ?? $r->usuario->name }} · {{ $r->created_at->locale('es')->diffForHumans() }}</span>
                     </div>
-                @endforeach
-                {{-- SERIES --}}
-                @foreach($ultimasSeries as $resena)
-                    <div class="resena-card gestor-card">
-                        <div class="resena-info gestor-user">
-                            <img alt="Foto de {{ $resena->usuario->name }}" loading="lazy" src="{{ $resena->usuario->foto ? Storage::url($resena->usuario->foto)  : Storage::url('default.png') }}" class="gestor-avatar">
-                            <div class="gestor-user-text">
-                                <strong>{{ $resena->usuario->name }}</strong>
-                                <strong class="gestor-subtext">
-                                    <i class="fas fa-video"></i> {{ $resena->serie->titulo ?? 'Serie' }}
-                                </strong>
-                            </div>
-                        </div>
-                        <div class="resena-texto">
-                            {{ $resena->contenido }}
-                        </div>
-                    </div>
-                @endforeach
-                {{-- VIDEOJUEGOS --}}
-                @foreach($ultimasVideojuegos as $resena)
-                    <div class="resena-card gestor-card">
-                        <div class="resena-info gestor-user">
-                            <img alt="Foto de {{ $resena->usuario->name }}" loading="lazy" src="{{ $resena->usuario->foto ? Storage::url($resena->usuario->foto) : Storage::url('default.png') }}" class="gestor-avatar">
-                            <div class="gestor-user-text">
-                                <strong>{{ $resena->usuario->name }}</strong>
-                                <strong class="gestor-subtext">
-                                    <i class="fas fa-gamepad"></i> {{ $resena->videojuego->nombre ?? 'Videojuego' }}
-                                </strong>
-                            </div>
-                        </div>
-                        <div class="resena-texto">
-                            {{ $resena->contenido }}
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        </div>
+                    <p class="adm-pendiente-texto">{{ \Illuminate\Support\Str::limit($r->contenido, 180) }}</p>
+                </article>
+            @empty
+                <p class="adm-vacio"><i class="fas fa-check-circle" aria-hidden="true"></i> No hay reseñas pendientes. Todo al día.</p>
+            @endforelse
+        </section>
     </div>
 @endsection

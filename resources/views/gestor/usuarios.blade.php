@@ -8,84 +8,69 @@
 @endsection
 
 @section('content')
-    <div class="perfil-container gestor-container">
-        {{-- HEADER --}}
-        <div class="cabecera-seccion gestor-header">
-            <h2 class="gestor-titulo">Gestión de usuarios</h2>
-            <a href="{{ route('gestor_index') }}" class="gestor-atras">
-                Volver al panel
-            </a>
-        </div>
-        {{-- LISTA USUARIOS --}}
-        <div class="resenas gestor-lista">
+    @php
+        $roles = ['usuario' => 'Usuario', 'gestor' => 'Gestor'];
+        $filtros = [['Todos', null], ['Activos', 'activo'], ['Bloqueados', 'bloqueado']];
+    @endphp
+    <div class="perfil-container gestor-container adm">
+        <header class="adm-cabecera">
+            <div>
+                <h2 class="gestor-titulo">Gestión de usuarios</h2>
+                <p class="adm-sub">{{ $usuarios->total() }} {{ $usuarios->total() === 1 ? 'usuario encontrado' : 'usuarios encontrados' }}</p>
+            </div>
+            <a href="{{ route('gestor_index') }}" class="gestor-atras">Volver al panel</a>
+        </header>
+
+        <form method="GET" action="{{ route('gestor_usuarios') }}" class="adm-buscador" role="search">
+            <label for="buscar" class="visualmente-oculto">Buscar usuarios</label>
+            <input type="search" id="buscar" name="buscar" value="{{ $buscar }}" placeholder="Buscar por usuario, nombre o email…" autocomplete="off">
+            @if($estado)<input type="hidden" name="estado" value="{{ $estado }}">@endif
+            <button type="submit" class="gestor-btn gestor-btn-azul"><i class="fas fa-search" aria-hidden="true"></i> Buscar</button>
+            @if($buscar !== '')
+                <a href="{{ route('gestor_usuarios', array_filter(['estado' => $estado])) }}" class="adm-limpiar">Limpiar</a>
+            @endif
+        </form>
+
+        <nav class="adm-filtros" aria-label="Filtrar usuarios">
+            @foreach($filtros as [$nombre, $e])
+                <a href="{{ route('gestor_usuarios', array_filter(['buscar' => $buscar, 'estado' => $e])) }}" class="adm-filtro {{ $estado === $e ? 'activo' : '' }}" @if($estado === $e) aria-current="true" @endif>{{ $nombre }}</a>
+            @endforeach
+        </nav>
+
+        <div class="adm-usuarios-lista">
             @forelse($usuarios as $user)
-                @if($user->role !== 'admin')
-                    <div class="resena-card gestor-card">
-                        {{-- INFORMACIÓN USUARIO --}}
-                        <div class="resena-info gestor-user">
-                            <img alt="Foto de {{ $user->name }}" loading="lazy" src="{{ $user->foto ? Storage::url($user->foto) : Storage::url('default.png') }}" class="gestor-avatar">
-                            <div class="gestor-user-text">
-                                <strong>{{ $user->nombre_usuario }}</strong>
-                                <small class="gestor-subtext">
-                                    Nombre Completo: {{ $user->name }}
-                                </small>
-                                <small class="gestor-subtext">
-                                    Email: {{ $user->email }}
-                                </small>
-                                <small class="gestor-subtext">
-                                    Rol: {{ $user->role }}
-                                </small>
-                                <small class="gestor-subtext">
-                                    Estado: 
-                                    @if($user->bloqueado)
-                                        <span class="estado-bloqueado">Bloqueado</span>
-                                    @else
-                                        <span class="estado-activo">Activo</span>
-                                    @endif
-                                </small>
-                            </div>
-                        </div>
-                        {{--ESTADOS--}}
-                        <div class="gestor-acciones">
-                            {{-- BLOQUEAR Y DESBLOQUEAR --}}
-                            @if(!$user->bloqueado)
-                                <form method="POST" action="{{ route('gestor_bloquear_usuario', $user->id) }}">
-                                    @csrf
-                                    <button class="gestor-btn gestor-btn-rechazar">
-                                        Bloquear
-                                    </button>
-                                </form>
-                            @else
-                                <form method="POST" action="{{ route('gestor_desbloquear_usuario', $user->id) }}">
-                                    @csrf
-                                    <button class="gestor-btn gestor-btn-aprobar">
-                                        Desbloquear
-                                    </button>
-                                </form>
-                            @endif
-                            {{-- SOLO ADMIN --}}
-                            @if(auth()->user()->role === 'admin')
-                                {{-- HACER GESTOR --}}
-                                <form method="POST" action="#">
-                                    @csrf
-                                    <button class="gestor-btn">
-                                        Hacer gestor
-                                    </button>
-                                </form>
-                                {{-- ELIMINAR --}}
-                                <form method="POST" action="#">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button class="gestor-btn gestor-btn-rechazar">
-                                        Eliminar
-                                    </button>
-                                </form>
-                            @endif
+                <article class="adm-u adm-u-gestor {{ $user->bloqueado ? 'adm-u-bloqueado' : '' }}">
+                    <div class="adm-u-info">
+                        <img alt="" loading="lazy" src="{{ $user->foto ? Storage::url($user->foto) : Storage::url('default.png') }}" class="gestor-avatar">
+                        <div class="adm-u-texto">
+                            <strong>{{ $user->nombre_usuario }}</strong>
+                            <span class="adm-nota">{{ $user->name }} · {{ $user->email }}</span>
                         </div>
                     </div>
-                @endif
+                    <div class="adm-u-estado">
+                        <span class="adm-chip">{{ $roles[$user->role] ?? ucfirst($user->role) }}</span>
+                        @if($user->bloqueado)
+                            <span class="adm-chip adm-chip-rojo">Bloqueado</span>
+                        @else
+                            <span class="adm-chip adm-chip-verde">Activo</span>
+                        @endif
+                    </div>
+                    <div class="adm-u-acciones">
+                        @if(!$user->bloqueado)
+                            <form method="POST" action="{{ route('gestor_bloquear_usuario', $user->id) }}" onsubmit="return confirm('¿Bloquear a {{ e($user->nombre_usuario) }}?')">
+                                @csrf
+                                <button type="submit" class="gestor-btn gestor-btn-rechazar"><i class="fas fa-ban" aria-hidden="true"></i> Bloquear</button>
+                            </form>
+                        @else
+                            <form method="POST" action="{{ route('gestor_desbloquear_usuario', $user->id) }}">
+                                @csrf
+                                <button type="submit" class="gestor-btn gestor-btn-aprobar"><i class="fas fa-unlock" aria-hidden="true"></i> Desbloquear</button>
+                            </form>
+                        @endif
+                    </div>
+                </article>
             @empty
-                <p class="lista-vacia">No hay usuarios.</p>
+                <p class="adm-vacio">No hay usuarios que coincidan con la búsqueda.</p>
             @endforelse
         </div>
 

@@ -72,7 +72,7 @@ section.content {
 
 .navbar-centro {
     display: flex;
-    gap: 60px;
+    gap: clamp(6px, 2.2vw, 40px);
     flex: 1;
     justify-content: center;
     align-items: center;
@@ -80,7 +80,7 @@ section.content {
 
 .navbar-derecha {
     display: flex;
-    gap: 20px;
+    gap: 10px;
     align-items: center;
 }
 
@@ -93,6 +93,7 @@ section.content {
     border-radius: 10px;
     transition: 0.3s ease;
     letter-spacing: 1px;
+    white-space: nowrap;
 }
 
 .nav-link::after {
@@ -451,4 +452,57 @@ button, input, select, textarea {
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
     outline: 2px solid #00f7ff;
     outline-offset: 2px;
+}
+
+/* Barra: botón del panel (admin/gestor), cerrar sesión y ajuste en pantallas medianas */
+.nav-link.nav-panel {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ff9bff;
+    border: 1px solid rgba(255, 0, 255, 0.55);
+    background: linear-gradient(135deg, rgba(255, 0, 255, 0.18), rgba(0, 247, 255, 0.08));
+}
+
+.nav-link.nav-panel:hover,
+.nav-link.nav-panel.active {
+    color: #fff;
+    background: rgba(255, 0, 255, 0.3);
+    text-shadow: 0 0 10px #ff00ff;
+    box-shadow: 0 0 14px rgba(255, 0, 255, 0.4);
+}
+
+.nav-link.nav-panel::after { display: none; }
+
+.logout-btn {
+    font-size: 15px;
+    cursor: pointer;
+    color: #c9d4e0;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.logout-btn:hover {
+    color: #ff6b8a;
+    border-color: #ff6b8a;
+    text-shadow: none;
+    background: rgba(255, 77, 109, 0.1);
+}
+
+.logout-btn::after { display: none; }
+
+.nav-link:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+@media (min-width: 769px) and (max-width: 1150px) {
+    .navbar-arcade { padding: 12px 18px; }
+    .nav-link { font-size: 16px; padding: 8px 10px; letter-spacing: 0.5px; }
+    .nav-link.nav-panel, .logout-btn { font-size: 14px; }
+    .nav-logo { font-size: 17px; letter-spacing: 2px; }
+}
+
+@media (max-width: 768px) {
+    .nav-link.nav-panel { display: flex; justify-content: center; margin: 6px 0; width: calc(100% - 40px); margin-left: 20px; }
+    .logout-btn { width: calc(100% - 40px); margin: 6px 20px 0; }
 }

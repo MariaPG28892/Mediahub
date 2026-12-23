@@ -2272,3 +2272,13 @@ body {
     .mi-resena-cabecera { flex-direction: column; gap: 6px; }
     .mi-resena-poster { width: 72px; height: 108px; }
 }
+
+/* denunciar reseña */
+.resena-denuncia { position: relative; margin-left: auto; }
+.resena-denuncia summary { list-style: none; cursor: pointer; font-size: 13px; color: #b8b8c8; padding: 6px 10px; border-radius: 999px; }
+.resena-denuncia summary::-webkit-details-marker { display: none; }
+.resena-denuncia summary:hover, .resena-denuncia summary:focus-visible { color: #ff9bad; outline: none; background: rgba(255, 77, 109, 0.12); }
+.resena-denuncia form { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; padding: 12px; min-width: 260px; border-radius: 12px; background: rgba(20, 20, 35, 0.97); border: 1px solid rgba(255, 77, 109, 0.4); }
+.resena-denuncia label { font-size: 13px; color: #e8e8f0; }
+.resena-denuncia select, .resena-denuncia textarea { background: #11142a; color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 8px; padding: 6px 8px; width: 100%; }
+.resena-denunciada { margin-left: auto; font-size: 13px; color: #ff9bad; }

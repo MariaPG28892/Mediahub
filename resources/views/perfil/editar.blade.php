@@ -68,6 +68,15 @@
                 <textarea id="biografia" name="biografia">{{ old('biografia', $usuario->biografia) }}</textarea>
             </div>
 
+            <div class="campo campo-ancho campo-privacidad">
+                <input type="hidden" name="perfil_publico" value="0">
+                <label class="privacidad-check" for="perfil_publico">
+                    <input type="checkbox" id="perfil_publico" name="perfil_publico" value="1" @checked(old('perfil_publico', $usuario->perfil_publico))>
+                    <span>Perfil público</span>
+                </label>
+                <p class="campo-ayuda">Si está activado, los demás usuarios pueden ver tus favoritos, reseñas publicadas y logros. Tu email y tus datos personales nunca se muestran.</p>
+            </div>
+
             <button type="submit" class="editar-guardar">Guardar cambios</button>
         </form>
 

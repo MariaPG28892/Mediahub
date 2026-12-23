@@ -8,68 +8,41 @@
 @endsection
 
 @section('content')
-    <div class="perfil-container gestor-container">
-        {{-- HEADER --}}
-        <div class="cabecera-seccion gestor-header">
-            <h2 class="gestor-titulo">
-                Contenido oculto
-            </h2>
-            {{--Según el rol te lleva a uno o a otro--}}
-            @php
-                $user = auth()->user();
-                $ruta = $user->role === 'admin' ? route('admin_index') : route('gestor_index');
-            @endphp
+    @php
+        $volver = auth()->user()->role === 'admin' ? route('admin_index') : route('gestor_index');
+        $tipos = ['pelicula' => ['Película', 'fas fa-film'], 'serie' => ['Serie', 'fas fa-video'], 'videojuego' => ['Videojuego', 'fas fa-gamepad']];
+    @endphp
+    <div class="perfil-container gestor-container adm">
+        <header class="adm-cabecera">
+            <div>
+                <h2 class="gestor-titulo">Contenido oculto</h2>
+                <p class="adm-sub">{{ $ocultos->count() }} {{ $ocultos->count() === 1 ? 'título oculto' : 'títulos ocultos' }} del catálogo</p>
+            </div>
+            <a href="{{ $volver }}" class="gestor-atras">Volver al panel</a>
+        </header>
 
-            <a href="{{ $ruta }}" class="gestor-atras">
-                Volver al panel
-            </a>
-        </div>
-        {{-- LISTA --}}
-        <div class="resenas gestor-lista">
-            @forelse($ocultos as $item)
-                <div class="resena-card gestor-card">
-                    {{-- HEADER --}}
-                    <div class="resena-header">
-                        <div class="resena-info gestor-user">
-                            <img alt="{{ $item->titulo ?? $item->nombre ?? 'Contenido oculto' }}" loading="lazy" src="{{ $item->imagen ?? asset('img/default.png') }}" class="gestor-avatar">
-                            <div class="gestor-user-text">
-                                <strong class="gestor-resalte">
-                                    {{ ucfirst($item->tipo) }}
-                                </strong>
-
-                                <strong class="gestor-subtext">
-                                    {{ $item->titulo ?? 'Contenido no disponible' }}
-                                </strong>
-
-                                <small class="gestor-subtext">
-                                    ID API: {{ $item->api_id }}
-                                </small>
-                            </div>
+        @if($ocultos->count())
+            <div class="adm-ocultos">
+                @foreach($ocultos as $item)
+                    @php [$nombreTipo, $icono] = $tipos[$item->tipo] ?? [ucfirst($item->tipo), 'fas fa-circle']; @endphp
+                    <article class="adm-oculto">
+                        <img alt="" loading="lazy" src="{{ $item->imagen ?? Storage::url('default.png') }}" class="adm-oculto-img">
+                        <div class="adm-oculto-texto">
+                            <span class="adm-tipo"><i class="{{ $icono }}" aria-hidden="true"></i> {{ $nombreTipo }}</span>
+                            <strong>{{ $item->titulo ?? 'Contenido no disponible' }}</strong>
+                            <span class="adm-nota">ID API: {{ $item->api_id }}</span>
                         </div>
-                    </div>
-
-                    {{--Estados--}}
-                    <div class="gestor-acciones">
-                        {{-- Reedirigir segun el rol--}}
-                        @php
-                            $routeMostrar = $user->role === 'admin' ? route('contenido_mostrar') : route('contenido_mostrar');
-                        @endphp
-
-                        <form method="POST" action="{{ $routeMostrar }}">
+                        <form method="POST" action="{{ route('contenido_mostrar') }}">
                             @csrf
                             <input type="hidden" name="id" value="{{ $item->api_id }}">
                             <input type="hidden" name="tipo" value="{{ $item->tipo }}">
-                            <button class="gestor-btn gestor-btn-aprobar">
-                                Mostrar
-                            </button>
+                            <button type="submit" class="gestor-btn gestor-btn-aprobar"><i class="fas fa-eye" aria-hidden="true"></i> Mostrar</button>
                         </form>
-                    </div>
-                </div>
-            @empty
-                <p class="lista-vacia">
-                    No hay contenido oculto.
-                </p>
-            @endforelse
-        </div>
+                    </article>
+                @endforeach
+            </div>
+        @else
+            <p class="adm-vacio"><i class="fas fa-check-circle" aria-hidden="true"></i> No hay contenido oculto.</p>
+        @endif
     </div>
 @endsection

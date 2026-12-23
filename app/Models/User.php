@@ -21,6 +21,7 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'perfil_publico',
         'password',
         'nombre_usuario',
         'fecha_nacimiento',
@@ -54,6 +55,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'fecha_nacimiento' => 'date',
             'ultimo_login' => 'datetime',
+            'perfil_publico' => 'boolean',
             'password' => 'hashed',
         ];
     }

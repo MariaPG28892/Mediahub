@@ -15,25 +15,24 @@
 
 @section('content')
 
-    <div class="contenedor-gestor">
+    <div class="perfil-container gestor-container adm adm-tabla-pagina">
 
         {{-- CABECERA --}}
-        <div class="cabecera-gestor">
-            <h2 class="titulo-gestor">
-                Gestión avanzada de usuarios
-            </h2>
-            <a href="{{ route('admin_index') }}" class="boton-volver-gestor">
-                Volver al panel
-            </a>
-        </div>
+        <header class="adm-cabecera">
+            <div>
+                <h2 class="gestor-titulo">Tabla de datos de usuarios</h2>
+                <p class="adm-sub">{{ $usuarios->count() }} {{ $usuarios->count() === 1 ? 'usuario' : 'usuarios' }} · ordena por cualquier columna y descarga en Excel o PDF</p>
+            </div>
+            <a href="{{ route('admin_index') }}" class="gestor-atras">Volver al panel</a>
+        </header>
 
         {{-- BUSCADOR (filtra la tabla al escribir, sin salir de la página) --}}
-        <div class="buscador-gestor" role="search">
+        <div class="adm-buscador buscador-gestor" role="search">
             <input type="search" id="buscadorTabla" placeholder="Buscar por nombre, usuario o email..." aria-label="Buscar en la tabla de usuarios" class="input-busqueda-gestor" autocomplete="off">
         </div>
 
         {{-- DATA TABLE --}}
-        <div class="contenedor-tabla-gestor">
+        <section class="perfil-seccion adm-panel contenedor-tabla-gestor" aria-label="Tabla de usuarios">
             <table id="tablaUsuarios" class="tabla-gestor">
                 <thead>
                     <tr>
@@ -56,9 +55,9 @@
                             <td>{{ $usuario->email }}</td>
                             <td>
                                 @if($usuario->bloqueado)
-                                    <span class="estado-bloqueado">Bloqueado</span>
+                                    <span class="adm-chip adm-chip-rojo">Bloqueado</span>
                                 @else
-                                    <span class="estado-activo">Activo</span>
+                                    <span class="adm-chip adm-chip-verde">Activo</span>
                                 @endif
                             </td>
                             <td data-order="{{ $usuario->ultimo_login?->format('Y-m-d H:i:s') }}">
@@ -74,7 +73,7 @@
                     @endforelse
                 </tbody>
             </table>
-        </div>
+        </section>
 
     </div>
 @endsection

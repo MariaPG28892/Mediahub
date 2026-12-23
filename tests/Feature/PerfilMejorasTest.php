@@ -143,4 +143,29 @@ class PerfilMejorasTest extends TestCase
         $this->assertStringNotContainsString('password', json_encode($datos));
         $this->assertStringNotContainsString('Peli Ajena', json_encode($datos));
     }
+
+    public function test_el_perfil_muestra_para_ti_con_titulos_de_tus_generos_y_sin_lo_ya_visto(): void
+    {
+        $u = $this->usuario();
+        $drama = Genero::create(['nombre' => 'Drama']);
+        $terror = Genero::create(['nombre' => 'Terror']);
+
+        $vista = Pelicula::create(['tmdb_id' => 1, 'titulo' => 'Peli Vista']);
+        $vista->generos()->attach($drama->id);
+        $u->peliculas()->attach($vista->id, ['estado' => 'vista']);
+        $nueva = Pelicula::create(['tmdb_id' => 2, 'titulo' => 'Peli Drama Nueva']);
+        $nueva->generos()->attach($drama->id);
+        $otra = Pelicula::create(['tmdb_id' => 3, 'titulo' => 'Peli Terror']);
+        $otra->generos()->attach($terror->id);
+
+        $this->actingAs($u)->get(route('perfil_usuario'))->assertOk()
+            ->assertSee('Para ti')->assertSee('Peli Drama Nueva')
+            ->assertDontSee('Peli Terror')->assertDontSee('para-ti-nombre">Peli Vista', false)
+            ->assertSee('href="' . route('recomendaciones') . '"', false);
+    }
+
+    public function test_sin_historial_el_perfil_no_muestra_para_ti(): void
+    {
+        $this->actingAs($this->usuario())->get(route('perfil_usuario'))->assertOk()->assertDontSee('Para ti');
+    }
 }

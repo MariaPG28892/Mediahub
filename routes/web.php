@@ -14,6 +14,8 @@ use App\Http\Controllers\SerieController;
 use App\Http\Controllers\ResenaVideojuegoController;
 use App\Http\Controllers\VideojuegoController;
 use App\Http\Controllers\VotoResenaController;
+use App\Http\Controllers\PerfilPublicoController;
+use App\Http\Controllers\DenunciaResenaController;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
@@ -37,6 +39,10 @@ use Illuminate\Support\Facades\Route;
         Route::post('/admin/usuarios/{id}/bloquear', [AdminController::class, 'bloquear'])->name('admin_bloquear');
         Route::post('/admin/usuarios/{id}/desbloquear', [AdminController::class, 'desbloquear'])->name('admin_desbloquear');
         Route::delete('/admin/usuarios/{id}', [AdminController::class, 'eliminar'])->name('admin_eliminar');
+        Route::get('/admin/exportar/usuarios', [AdminController::class, 'exportarUsuarios'])->middleware('throttle:10,1')->name('admin_exportar_usuarios');
+        Route::get('/admin/exportar/resenas', [AdminController::class, 'exportarResenas'])->middleware('throttle:10,1')->name('admin_exportar_resenas');
+        Route::get('/admin/exportar/registro', [AdminController::class, 'exportarRegistro'])->middleware('throttle:10,1')->name('admin_exportar_registro');
+        Route::get('/admin/registro', [AdminController::class, 'registro'])->name('admin_registro');
         Route::get('/admin/usuarios/buscar', [AdminController::class, 'buscarUsuarios'])->name('admin_buscar_usuarios');
         Route::get('/admin/gestionar-resena/peliculas', [GestorController::class, 'peliculas'])->name('admin_peliculas');
         Route::get('/admin/gestionar-resena/series', [GestorController::class, 'series'])->name('admin_series');
@@ -64,6 +70,7 @@ use Illuminate\Support\Facades\Route;
 
         //PERFIL
         Route::get('/perfil', [PerfilController::class, 'index'])->name('perfil_usuario');
+        Route::get('/usuarios/{id}', [PerfilPublicoController::class, 'mostrar'])->whereNumber('id')->name('perfil_publico');
         Route::get('/perfil/editar', [PerfilController::class, 'editar'])->name('editar_perfil');
         Route::put('/perfil/actualizar', [PerfilController::class, 'actualizar'])->name('actualizar_perfil');
         Route::get('/recomendaciones', [PerfilController::class, 'recomendaciones'])->name('recomendaciones');
@@ -105,6 +112,7 @@ use Illuminate\Support\Facades\Route;
         Route::post('/videojuegos/rating', [VideojuegoController::class, 'guardarRatingVideojuego'])->name('guardar_rating_videojuego');
 
         //VOTO "ÚTIL" A UNA RESEÑA
+        Route::post('/resenas/{tipo}/{id}/denunciar', [DenunciaResenaController::class, 'guardar'])->middleware('throttle:10,1')->whereIn('tipo', ['pelicula', 'serie', 'videojuego'])->whereNumber('id')->name('denunciar_resena');
         Route::post('/resenas/{tipo}/{id}/util', [VotoResenaController::class, 'alternar'])->whereIn('tipo', ['pelicula', 'serie', 'videojuego'])->whereNumber('id')->name('votar_resena');
 
         //RESEÑA-PELICULA
@@ -152,7 +160,11 @@ use Illuminate\Support\Facades\Route;
 
         //CONTENIDO OCULTO
         Route::post('/gestor/resenas/{tipo}/{id}/aprobar', [GestorController::class, 'aprobar'])->whereIn('tipo', ['peliculas', 'series', 'videojuegos'])->name('aprobar_resenas');
+        Route::post('/gestor/resenas/{tipo}/masivo', [GestorController::class, 'masivo'])->whereIn('tipo', ['peliculas', 'series', 'videojuegos'])->name('resenas_masivo');
         Route::delete('/gestor/resenas/{tipo}/{id}', [GestorController::class, 'eliminar'])->whereIn('tipo', ['peliculas', 'series', 'videojuegos'])->name('eliminar_resenas_gestor');
+        Route::get('/denuncias', [DenunciaResenaController::class, 'index'])->name('denuncias_index');
+        Route::post('/denuncias/{tipo}/{id}/descartar', [DenunciaResenaController::class, 'descartar'])->whereIn('tipo', ['pelicula', 'serie', 'videojuego'])->whereNumber('id')->name('denuncias_descartar');
+        Route::delete('/denuncias/{tipo}/{id}/resena', [DenunciaResenaController::class, 'eliminarResena'])->whereIn('tipo', ['pelicula', 'serie', 'videojuego'])->whereNumber('id')->name('denuncias_eliminar');
         Route::get('/contenido-oculto', [GestorController::class, 'contenidoOculto'])->name('contenido_oculto');
         Route::post('/contenido/mostrar', [GestorController::class, 'mostrarContenido'])->name('contenido_mostrar');
     });

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Gestión avanzada de usuarios')
+@section('title', 'Gestión de usuarios')
 
 @section('styles')
 <link rel="stylesheet" href="{{ asset('adminlte/dist/css/mediahub-perfil.css') }}">
@@ -8,85 +8,111 @@
 @endsection
 
 @section('content')
+    @php
+        $roles = ['usuario' => 'Usuario', 'gestor' => 'Gestor', 'admin' => 'Admin'];
+        $filtros = [
+            ['Todos', null, null, $totales['todos']],
+            ['Usuarios', 'usuario', null, $totales['usuario']],
+            ['Gestores', 'gestor', null, $totales['gestor']],
+            ['Admins', 'admin', null, $totales['admin']],
+            ['Bloqueados', null, 'bloqueado', $totales['bloqueados']],
+        ];
+    @endphp
+    <div class="perfil-container gestor-container adm">
+        {{-- CABECERA --}}
+        <header class="adm-cabecera">
+            <div>
+                <h2 class="gestor-titulo">Gestión de usuarios</h2>
+                <p class="adm-sub">{{ $usuarios->total() }} {{ $usuarios->total() === 1 ? 'usuario encontrado' : 'usuarios encontrados' }}</p>
+            </div>
+            <div class="adm-cab-acciones">
+                <a href="{{ route('admin_exportar_usuarios', array_filter(['buscar' => $buscar, 'rol' => $rol, 'estado' => $estado])) }}" class="adm-exportar"><i class="fas fa-file-excel" aria-hidden="true"></i> Exportar{{ ($buscar !== '' || $rol || $estado) ? ' esta selección' : '' }}</a>
+                <a href="{{ route('admin_index') }}" class="gestor-atras">Volver al panel</a>
+            </div>
+        </header>
 
-    <div class="perfil-container gestor-container">
-        {{-- HEADER --}}
-        <div class="cabecera-seccion gestor-header">
-            <h2 class="gestor-titulo">Gestión de usuarios (Admin)</h2>
-            <a href="{{ route('admin_index') }}" class="gestor-atras">
-                Volver al panel
-            </a>
-        </div>
-        {{-- LISTA USUARIOS --}}
-        <div class="resenas gestor-lista">
+        {{-- BÚSQUEDA --}}
+        <form method="GET" action="{{ route('admin_usuarios') }}" class="adm-buscador" role="search">
+            <label for="buscar" class="visualmente-oculto">Buscar usuarios</label>
+            <input type="search" id="buscar" name="buscar" value="{{ $buscar }}" placeholder="Buscar por usuario, nombre o email…" autocomplete="off">
+            @if($rol)<input type="hidden" name="rol" value="{{ $rol }}">@endif
+            @if($estado)<input type="hidden" name="estado" value="{{ $estado }}">@endif
+            <button type="submit" class="gestor-btn gestor-btn-azul"><i class="fas fa-search" aria-hidden="true"></i> Buscar</button>
+            @if($buscar !== '')
+                <a href="{{ route('admin_usuarios', array_filter(['rol' => $rol, 'estado' => $estado])) }}" class="adm-limpiar">Limpiar</a>
+            @endif
+        </form>
+
+        {{-- FILTROS --}}
+        <nav class="adm-filtros" aria-label="Filtrar usuarios">
+            @foreach($filtros as [$nombre, $r, $e, $total])
+                @php $activo = $rol === $r && $estado === $e; @endphp
+                <a href="{{ route('admin_usuarios', array_filter(['buscar' => $buscar, 'rol' => $r, 'estado' => $e])) }}"
+                   class="adm-filtro {{ $activo ? 'activo' : '' }}" @if($activo) aria-current="true" @endif>
+                    {{ $nombre }} <span>{{ $total }}</span>
+                </a>
+            @endforeach
+        </nav>
+
+        {{-- LISTA --}}
+        <div class="adm-usuarios-lista">
             @forelse($usuarios as $user)
-                    <div class="resena-card gestor-card">
-                        {{-- INFORMACIÓN USUARIO --}}
-                        <div class="resena-info gestor-user">
-                            <img alt="Foto de {{ $user->name }}" loading="lazy" src="{{ $user->foto ? Storage::url($user->foto)  : Storage::url('default.png') }}" class="gestor-avatar">
-                            <div class="gestor-user-text">
-                                <strong>{{ $user->nombre_usuario }}</strong>
-                                <small class="gestor-subtext">
-                                    Nombre Completo: {{ $user->name }}
-                                </small>
-                                <small class="gestor-subtext">
-                                    Email: {{ $user->email }}
-                                </small>
-                                <small class="gestor-subtext">
-                                    Rol: {{ $user->role }}
-                                </small>
-                                <small class="gestor-subtext">
-                                    Estado: 
-                                    @if($user->bloqueado)
-                                        <span class="estado-bloqueado">Bloqueado</span>
-                                    @else
-                                        <span class="estado-activo">Activo</span>
-                                    @endif
-                                </small>
-                            </div>
+                @php $esAdmin = $user->role === 'admin'; @endphp
+                <article class="adm-u {{ $user->bloqueado ? 'adm-u-bloqueado' : '' }}">
+                    <div class="adm-u-info">
+                        <img alt="" loading="lazy" src="{{ $user->foto ? Storage::url($user->foto) : Storage::url('default.png') }}" class="gestor-avatar">
+                        <div class="adm-u-texto">
+                            <strong>{{ $user->nombre_usuario }}</strong>
+                            <span class="adm-nota">{{ $user->name }} · {{ $user->email }}</span>
+                            <span class="adm-nota">Registro {{ $user->created_at->format('d/m/Y') }} · {{ $user->ultimo_login ? 'último acceso '.$user->ultimo_login->format('d/m/Y H:i') : 'sin accesos' }}</span>
                         </div>
-                        {{--cAMBIAR ESTADOS--}}
-                        <div class="gestor-acciones">
-                            {{-- CAMBIAR ROL --}}
-                            <form method="POST" action="{{ route('admin_cambiar_rol', $user->id) }}">
+                    </div>
+
+                    <div class="adm-u-estado">
+                        <span class="adm-chip {{ $esAdmin ? 'adm-chip-magenta' : '' }}">{{ $roles[$user->role] ?? ucfirst($user->role) }}</span>
+                        @if($user->bloqueado)
+                            <span class="adm-chip adm-chip-rojo">Bloqueado</span>
+                        @else
+                            <span class="adm-chip adm-chip-verde">Activo</span>
+                        @endif
+                    </div>
+
+                    <div class="adm-u-acciones">
+                        @if($esAdmin)
+                            <span class="adm-nota"><i class="fas fa-shield-alt" aria-hidden="true"></i> Cuenta protegida</span>
+                        @else
+                            <form method="POST" action="{{ route('admin_cambiar_rol', $user->id) }}" class="adm-u-rol">
                                 @csrf
-                                <select name="role" aria-label="Rol de {{ $user->nombre_usuario }}" class="gestor-btn select-rol">
-                                    <option value="user" @if($user->role=='user') selected @endif>Usuario</option>
-                                    <option value="gestor" @if($user->role=='gestor') selected @endif>Gestor</option>
-                                    <option value="admin" @if($user->role=='admin') selected @endif>Admin</option>
+                                <select name="role" aria-label="Rol de {{ $user->nombre_usuario }}">
+                                    @foreach($roles as $valor => $texto)
+                                        <option value="{{ $valor }}" @selected($user->role === $valor)>{{ $texto }}</option>
+                                    @endforeach
                                 </select>
-                                <button class="gestor-btn gestor-btn-azul">
-                                    Cambiar rol
-                                </button>
+                                <button type="submit" class="gestor-btn gestor-btn-azul">Cambiar rol</button>
                             </form>
-                            {{-- BLOQUEAR Y DESBLOQUEAR --}}
+
                             @if(!$user->bloqueado)
-                                <form method="POST" action="{{ route('admin_bloquear', $user->id) }}">
+                                <form method="POST" action="{{ route('admin_bloquear', $user->id) }}" onsubmit="return confirm('¿Bloquear a {{ e($user->nombre_usuario) }}? No podrá acceder hasta que lo desbloquees.')">
                                     @csrf
-                                    <button class="gestor-btn gestor-btn-rechazar">
-                                        Bloquear
-                                    </button>
+                                    <button type="submit" class="gestor-btn gestor-btn-rechazar"><i class="fas fa-ban" aria-hidden="true"></i> Bloquear</button>
                                 </form>
                             @else
                                 <form method="POST" action="{{ route('admin_desbloquear', $user->id) }}">
                                     @csrf
-                                    <button class="gestor-btn gestor-btn-aprobar">
-                                        Desbloquear
-                                    </button>
+                                    <button type="submit" class="gestor-btn gestor-btn-aprobar"><i class="fas fa-unlock" aria-hidden="true"></i> Desbloquear</button>
                                 </form>
                             @endif
-                            {{-- ELIMINAR USUARIO--}}
-                            <form method="POST" action="{{ route('admin_eliminar', $user->id) }}">
+
+                            <form method="POST" action="{{ route('admin_eliminar', $user->id) }}" onsubmit="return confirm('¿Eliminar a {{ e($user->nombre_usuario) }} y todos sus datos? Esta acción no se puede deshacer.')">
                                 @csrf
                                 @method('DELETE')
-                                <button class="gestor-btn gestor-btn-rechazar">
-                                    Eliminar
-                                </button>
+                                <button type="submit" class="gestor-btn adm-btn-peligro"><i class="fas fa-trash" aria-hidden="true"></i> Eliminar</button>
                             </form>
-                        </div>
+                        @endif
                     </div>
+                </article>
             @empty
-                <p class="lista-vacia">No hay usuarios.</p>
+                <p class="adm-vacio">No hay usuarios que coincidan con la búsqueda.</p>
             @endforelse
         </div>
 
@@ -94,5 +120,4 @@
             {{ $usuarios->links('pagination::bootstrap-4') }}
         </div>
     </div>
-
 @endsection

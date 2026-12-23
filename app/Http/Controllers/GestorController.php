@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ContenidoControl;
+use App\Models\RegistroAccion;
 use App\Models\ResenaPelicula;
 use App\Models\ResenaSerie;
 use App\Models\ResenaVideojuego;
@@ -47,7 +48,9 @@ class GestorController extends Controller
             ->take(3)
             ->get();
 
-        return view('gestor.index', compact('usuariosActivos', 'totalUsuarios', 'peliculasPendientes', 'seriesPendientes', 'videojuegosPendientes', 'totalPendientes', 'ultimasPeliculas', 'ultimasSeries', 'ultimasVideojuegos'));
+        $denunciasPendientes = \App\Models\DenunciaResena::pendientes()->count();
+
+        return view('gestor.index', compact('denunciasPendientes', 'usuariosActivos', 'totalUsuarios', 'peliculasPendientes', 'seriesPendientes', 'videojuegosPendientes', 'totalPendientes', 'ultimasPeliculas', 'ultimasSeries', 'ultimasVideojuegos'));
     }
 
     /**
@@ -73,28 +76,79 @@ class GestorController extends Controller
             ->get();
     }
 
-    //Función para sacar las reseñas de peliculas en su vista correspondiente
+    //Reseñas pendientes de películas, series y videojuegos (misma vista compartida)
     public function peliculas()
     {
-        $resenas = ResenaPelicula::with(['usuario', 'pelicula'])->where('aprobada', false)->latest()->paginate(10);
-
-        return view('gestor.gestionar_resenas_peliculas', compact('resenas'));
+        return $this->moderacion('peliculas');
     }
 
-    //Función para sacar las reseñas de series en su vista correspondiente
     public function series()
     {
-        $resenas = ResenaSerie::with(['usuario', 'serie'])->where('aprobada', false)->latest()->paginate(10);
-
-        return view('gestor.gestionar_resenas_series', compact('resenas'));
+        return $this->moderacion('series');
     }
 
-    ////Función para sacar las reseñas de videojegos en su vista correspondiente
     public function videojuegos()
     {
-        $resenas = ResenaVideojuego::with(['usuario', 'videojuego'])->where('aprobada', false)->latest()->paginate(10);
+        return $this->moderacion('videojuegos');
+    }
 
-        return view('gestor.gestionar_resenas_videojuegos', compact('resenas'));
+    private function moderacion(string $tipo)
+    {
+        [$modelo, $relacion] = match ($tipo) {
+            'peliculas' => [ResenaPelicula::class, 'pelicula'],
+            'series' => [ResenaSerie::class, 'serie'],
+            'videojuegos' => [ResenaVideojuego::class, 'videojuego'],
+        };
+
+        $resenas = $modelo::with(['usuario', $relacion])->where('aprobada', false)->latest()->paginate(10);
+
+        $pendientes = [
+            'peliculas' => ResenaPelicula::where('aprobada', false)->count(),
+            'series' => ResenaSerie::where('aprobada', false)->count(),
+            'videojuegos' => ResenaVideojuego::where('aprobada', false)->count(),
+        ];
+
+        return view('gestor.gestionar_resenas_' . $tipo, compact('resenas', 'tipo', 'relacion', 'pendientes'));
+    }
+
+    /**
+     * Moderación masiva: aprueba o elimina varias reseñas del mismo tipo a la vez.
+     */
+    public function masivo(Request $request, $tipo)
+    {
+        $datos = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:100'],
+            'ids.*' => ['integer'],
+            'accion' => ['required', 'in:aprobar,eliminar'],
+        ], [
+            'ids.required' => 'Selecciona al menos una reseña.',
+            'ids.min' => 'Selecciona al menos una reseña.',
+        ]);
+
+        $modelo = match ($tipo) {
+            'peliculas' => ResenaPelicula::class,
+            'series' => ResenaSerie::class,
+            'videojuegos' => ResenaVideojuego::class,
+            default => abort(404),
+        };
+
+        $consulta = $modelo::whereIn('id', $datos['ids']);
+
+        if ($datos['accion'] === 'aprobar') {
+            $total = (clone $consulta)->where('aprobada', false)->update(['aprobada' => 1]);
+            $texto = $total === 1 ? '1 reseña aprobada' : "{$total} reseñas aprobadas";
+            if ($total > 0) {
+                RegistroAccion::registrar('aprobar_resena', null, "{$total} de {$tipo} (masivo)");
+            }
+        } else {
+            $total = $consulta->get()->each->delete()->count();
+            $texto = $total === 1 ? '1 reseña eliminada' : "{$total} reseñas eliminadas";
+            if ($total > 0) {
+                RegistroAccion::registrar('eliminar_resena', null, "{$total} de {$tipo} (masivo)");
+            }
+        }
+
+        return back()->with('success', $texto);
     }
 
     //Función para aprobar reseñas 
@@ -106,6 +160,8 @@ class GestorController extends Controller
         } 
 
         $resena->update(['aprobada' => 1]);
+
+        RegistroAccion::registrar('aprobar_resena', $resena->usuario?->nombre_usuario, "1 reseña de {$tipo}");
 
         return back()->with('success', 'Reseña aprobada');
     }
@@ -120,7 +176,10 @@ class GestorController extends Controller
         if (!$resena){
             return back();
         } 
+        $autor = $resena->usuario?->nombre_usuario;
         $resena->delete();
+
+        RegistroAccion::registrar('eliminar_resena', $autor, "1 reseña de {$tipo}");
 
         return back()->with('success', 'Reseña rechazada');
     }
@@ -154,17 +213,31 @@ class GestorController extends Controller
         $user->bloqueado = true;
         $user->save();
 
+        RegistroAccion::registrar('bloquear', $user->nombre_usuario);
+
         return back()->with('success', 'Usuario bloqueado');
     }
 
     /**
      * Función para sacar los usuarios y listarlos en las vistas del gestor donde sea necesario.
      */
-    public function usuarios()
+    public function usuarios(Request $request)
     {
-        $usuarios = User::latest()->paginate(15);
+        $buscar = trim((string) $request->query('buscar', ''));
+        $estado = in_array($request->query('estado'), ['activo', 'bloqueado'], true) ? $request->query('estado') : null;
 
-        return view('gestor.usuarios', compact('usuarios'));
+        // El gestor no ve ni gestiona a los administradores.
+        $usuarios = User::where('role', '!=', 'admin')
+            ->when($buscar !== '', fn ($q) => $q->where(fn ($q) => $q
+                ->where('nombre_usuario', 'like', "%{$buscar}%")
+                ->orWhere('name', 'like', "%{$buscar}%")
+                ->orWhere('email', 'like', "%{$buscar}%")))
+            ->when($estado, fn ($q) => $q->where('bloqueado', $estado === 'bloqueado'))
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('gestor.usuarios', compact('usuarios', 'buscar', 'estado'));
     }
 
     /**
@@ -179,6 +252,8 @@ class GestorController extends Controller
         }
         $user->bloqueado = false;
         $user->save();
+
+        RegistroAccion::registrar('desbloquear', $user->nombre_usuario);
 
         return back()->with('success', 'Usuario desbloqueado');
     }

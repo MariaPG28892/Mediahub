@@ -118,6 +118,159 @@ class GestorAdminTest extends TestCase
             ->assertSee('ana_lopez')->assertSee('luis_perez');
     }
 
+    public function test_el_listado_de_usuarios_filtra_por_rol_estado_y_email(): void
+    {
+        $this->como('admin');
+        User::factory()->create(['nombre_usuario' => 'gestora_uno', 'role' => 'gestor']);
+        User::factory()->create(['nombre_usuario' => 'bloqueado_uno', 'bloqueado' => true]);
+        User::factory()->create(['nombre_usuario' => 'normal_uno', 'email' => 'raro@ejemplo.test']);
+
+        $this->get(route('admin_usuarios', ['rol' => 'gestor']))
+            ->assertSee('gestora_uno')->assertDontSee('normal_uno');
+        $this->get(route('admin_usuarios', ['estado' => 'bloqueado']))
+            ->assertSee('bloqueado_uno')->assertDontSee('gestora_uno');
+        $this->get(route('admin_usuarios', ['buscar' => 'raro@ejemplo']))
+            ->assertSee('normal_uno')->assertDontSee('gestora_uno');
+    }
+
+    public function test_el_listado_protege_a_los_admins_y_permite_volver_a_usuario(): void
+    {
+        $this->como('admin');
+        $gestor = User::factory()->create(['role' => 'gestor']);
+
+        $this->get(route('admin_usuarios'))
+            ->assertSee('Cuenta protegida')
+            ->assertSee('<option value="usuario"', false);
+
+        $this->post(route('admin_cambiar_rol', $gestor->id), ['role' => 'usuario'])->assertSessionHas('success');
+        $this->assertSame('usuario', $gestor->fresh()->role);
+    }
+
+    public function test_la_moderacion_muestra_pestanas_con_pendientes_y_seleccion_masiva(): void
+    {
+        $this->como('admin');
+        $autor = User::factory()->create();
+        $this->resenaPendiente('peliculas', $autor);
+
+        $this->get(route('admin_peliculas'))
+            ->assertOk()
+            ->assertSee('Reseña de película pendiente')
+            ->assertSee('data-todas', false)
+            ->assertSee('assets/js/pages/gestor/moderacion.js', false)
+            ->assertSee(route('admin_series'), false);
+    }
+
+    public function test_se_aprueban_varias_resenas_a_la_vez(): void
+    {
+        $this->como('gestor');
+        $autor = User::factory()->create();
+        $a = ResenaPelicula::create(['user_id' => $autor->id, 'pelicula_id' => Pelicula::create(['tmdb_id' => 11, 'titulo' => 'A'])->id, 'contenido' => 'uno', 'aprobada' => false]);
+        $b = ResenaPelicula::create(['user_id' => $autor->id, 'pelicula_id' => Pelicula::create(['tmdb_id' => 12, 'titulo' => 'B'])->id, 'contenido' => 'dos', 'aprobada' => false]);
+        $c = ResenaPelicula::create(['user_id' => $autor->id, 'pelicula_id' => Pelicula::create(['tmdb_id' => 13, 'titulo' => 'C'])->id, 'contenido' => 'tres', 'aprobada' => false]);
+
+        $this->post(route('resenas_masivo', 'peliculas'), ['accion' => 'aprobar', 'ids' => [$a->id, $b->id]])
+            ->assertSessionHas('success', '2 reseñas aprobadas');
+
+        $this->assertEquals(1, $a->fresh()->aprobada);
+        $this->assertEquals(1, $b->fresh()->aprobada);
+        $this->assertEquals(0, $c->fresh()->aprobada);
+    }
+
+    public function test_se_eliminan_varias_resenas_a_la_vez_y_se_valida_la_peticion(): void
+    {
+        $this->como('admin');
+        $autor = User::factory()->create();
+        $a = ResenaSerie::create(['user_id' => $autor->id, 'serie_id' => Serie::create(['tmdb_id' => 21, 'titulo' => 'S1'])->id, 'contenido' => 'uno', 'aprobada' => false]);
+        $b = ResenaSerie::create(['user_id' => $autor->id, 'serie_id' => Serie::create(['tmdb_id' => 22, 'titulo' => 'S2'])->id, 'contenido' => 'dos', 'aprobada' => false]);
+
+        $this->post(route('resenas_masivo', 'series'), ['accion' => 'eliminar'])->assertSessionHasErrors('ids');
+        $this->post(route('resenas_masivo', 'series'), ['accion' => 'borrar', 'ids' => [$a->id]])->assertSessionHasErrors('accion');
+
+        $this->post(route('resenas_masivo', 'series'), ['accion' => 'eliminar', 'ids' => [$a->id, $b->id]])
+            ->assertSessionHas('success', '2 reseñas eliminadas');
+        $this->assertDatabaseCount('resenas_series', 0);
+    }
+
+    public function test_un_usuario_normal_no_puede_moderar_en_masa(): void
+    {
+        $this->como('usuario');
+
+        $this->post(route('resenas_masivo', 'peliculas'), ['accion' => 'aprobar', 'ids' => [1]])->assertForbidden();
+    }
+
+    public function test_las_acciones_de_administracion_quedan_en_el_registro(): void
+    {
+        $admin = $this->como('admin');
+        $objetivo = User::factory()->create(['nombre_usuario' => 'victima_1']);
+
+        $this->post(route('admin_bloquear', $objetivo->id));
+        $this->post(route('admin_desbloquear', $objetivo->id));
+        $this->post(route('admin_cambiar_rol', $objetivo->id), ['role' => 'gestor']);
+        $this->delete(route('admin_eliminar', $objetivo->id));
+
+        $this->assertSame(['bloquear', 'desbloquear', 'cambiar_rol', 'eliminar_usuario'], \App\Models\RegistroAccion::orderBy('id')->pluck('accion')->all());
+        $this->assertDatabaseHas('registro_acciones', ['accion' => 'cambiar_rol', 'objetivo' => 'victima_1', 'detalle' => 'usuario → gestor', 'user_id' => $admin->id]);
+    }
+
+    public function test_la_moderacion_de_resenas_queda_en_el_registro_y_el_admin_la_consulta(): void
+    {
+        $this->como('admin');
+        $autor = User::factory()->create(['nombre_usuario' => 'autora_1']);
+        $a = ResenaPelicula::create(['user_id' => $autor->id, 'pelicula_id' => Pelicula::create(['tmdb_id' => 31, 'titulo' => 'P'])->id, 'contenido' => 'uno', 'aprobada' => false]);
+
+        $this->post(route('aprobar_resenas', ['peliculas', $a->id]));
+
+        $this->get(route('admin_registro'))->assertOk()->assertSee('Aprobó reseñas')->assertSee('autora_1');
+        $this->get(route('admin_registro', ['accion' => 'bloquear']))->assertOk()->assertDontSee('autora_1');
+    }
+
+    public function test_solo_el_admin_ve_el_registro_de_acciones(): void
+    {
+        $this->como('gestor');
+        $this->get(route('admin_registro'))->assertForbidden();
+    }
+
+    public function test_el_admin_exporta_usuarios_a_csv_respetando_el_filtro(): void
+    {
+        $this->como('admin');
+        User::factory()->create(['nombre_usuario' => 'gestora_x', 'role' => 'gestor']);
+        User::factory()->create(['nombre_usuario' => 'normal_x']);
+
+        $r = $this->get(route('admin_exportar_usuarios', ['rol' => 'gestor']));
+
+        $r->assertOk()->assertDownload('usuarios-' . now()->format('Y-m-d') . '.csv');
+        $csv = $r->streamedContent();
+        $this->assertStringContainsString('gestora_x', $csv);
+        $this->assertStringNotContainsString('normal_x', $csv);
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
+    }
+
+    public function test_el_csv_de_resenas_filtra_por_estado_y_neutraliza_formulas(): void
+    {
+        $this->como('admin');
+        $autor = User::factory()->create(['nombre_usuario' => 'autor_csv']);
+        ResenaPelicula::create(['user_id' => $autor->id, 'pelicula_id' => Pelicula::create(['tmdb_id' => 41, 'titulo' => 'Pendiente P'])->id, 'contenido' => '=HYPERLINK("x")', 'aprobada' => false]);
+        ResenaPelicula::create(['user_id' => $autor->id, 'pelicula_id' => Pelicula::create(['tmdb_id' => 42, 'titulo' => 'Aprobada P'])->id, 'contenido' => 'ok', 'aprobada' => true]);
+
+        $csv = $this->get(route('admin_exportar_resenas', ['estado' => 'pendientes']))->assertOk()->streamedContent();
+
+        $this->assertStringContainsString('Pendiente P', $csv);
+        $this->assertStringNotContainsString('Aprobada P', $csv);
+        $this->assertStringContainsString("'=HYPERLINK", $csv);
+    }
+
+    public function test_exportar_el_registro_y_las_exportaciones_son_solo_del_admin(): void
+    {
+        $this->como('admin');
+        \App\Models\RegistroAccion::registrar('bloquear', 'alguien');
+        $this->get(route('admin_exportar_registro'))->assertOk();
+        $this->assertStringContainsString('alguien', $this->get(route('admin_exportar_registro'))->streamedContent());
+
+        $this->como('gestor');
+        $this->get(route('admin_exportar_usuarios'))->assertForbidden();
+        $this->get(route('admin_exportar_resenas'))->assertForbidden();
+    }
+
     public function test_la_tabla_de_datos_muestra_usuarios_con_su_estado(): void
     {
         $this->como('admin');
@@ -219,6 +372,18 @@ class GestorAdminTest extends TestCase
         User::factory()->create(['nombre_usuario' => 'ana_lopez']);
 
         $this->get(route('gestor_usuarios'))->assertOk()->assertSee('ana_lopez');
+    }
+
+    public function test_el_gestor_busca_y_filtra_usuarios_sin_ver_a_los_admins(): void
+    {
+        $this->como('gestor');
+        User::factory()->create(['nombre_usuario' => 'jefe_admin', 'role' => 'admin']);
+        User::factory()->create(['nombre_usuario' => 'bloq_uno', 'bloqueado' => true]);
+        User::factory()->create(['nombre_usuario' => 'libre_uno']);
+
+        $this->get(route('gestor_usuarios'))->assertOk()->assertDontSee('jefe_admin');
+        $this->get(route('gestor_usuarios', ['estado' => 'bloqueado']))->assertSee('bloq_uno')->assertDontSee('libre_uno');
+        $this->get(route('gestor_usuarios', ['buscar' => 'libre']))->assertSee('libre_uno')->assertDontSee('bloq_uno');
     }
 
     public function test_el_gestor_puede_desbloquear_pero_no_tocar_a_un_admin(): void

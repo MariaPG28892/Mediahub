@@ -31,24 +31,13 @@
                         <li>Género favorito: <strong>{{ $generoFavorito }}</strong></li>
                     @endif
                     <li class="perfil-stat-logros"><a href="{{ route('logros_perfil') }}"><span aria-hidden="true">🏆</span> <strong>{{ collect($logros)->where('conseguido', true)->count() }}/{{ count($logros) }}</strong> logros</a></li>
+                    <li class="perfil-stat-estadisticas"><a href="{{ route('estadisticas_perfil') }}"><span aria-hidden="true">📊</span> Estadísticas</a></li>
                 </ul>
 
                 @if($usuario->biografia)
                     <h3>Biografía</h3>
                     <p>{{ $usuario->biografia }}</p>
                 @endif
-                <nav class="perfil-acciones" aria-label="Acciones del perfil">
-                    <a href="{{ route('recomendaciones') }}" class="btn-recomendaciones">Recomendaciones</a>
-                    <a href="{{ route('estadisticas_perfil') }}" class="btn-recomendaciones">Estadísticas</a>
-
-                    @if($usuario->role === 'gestor')
-                        <a href="{{ route('gestor_index') }}" class="btn-gestor">Panel de gestor</a>
-                    @endif
-
-                    @if($usuario->role === 'admin')
-                        <a href="{{ route('admin_index') }}" class="btn-admin">Panel de admin</a>
-                    @endif
-                </nav>
             </div>
         </div>
 
@@ -169,6 +158,32 @@
             @endforeach
         </ul>
     </section>
+
+    @if($paraTi->isNotEmpty())
+        <section class="perfil-seccion para-ti" aria-labelledby="titulo-para-ti">
+            <div class="cabecera-seccion">
+                <h3 id="titulo-para-ti">Para ti</h3>
+                <a href="{{ route('recomendaciones') }}" class="ver-todas">Ver más ›</a>
+            </div>
+            <div class="para-ti-carrusel" data-carrusel>
+                <button type="button" class="para-ti-flecha izquierda" data-carrusel-flecha="-1" aria-label="Ver anteriores" hidden><span aria-hidden="true">‹</span></button>
+                <ul class="para-ti-fila" data-carrusel-fila>
+                    @foreach($paraTi as $r)
+                        <li>
+                            <a class="para-ti-item" href="{{ $r['url'] }}">
+                                <img src="{{ $r['poster'] ?? asset('img/no-image.png') }}" alt="" loading="lazy">
+                                <span class="para-ti-tipo">{{ $r['tipo'] }}</span>
+                                <span class="para-ti-nombre">{{ $r['titulo'] }}</span>
+                                @if(!empty($r['nota']))<span class="para-ti-nota"><span aria-hidden="true">★</span> {{ number_format($r['nota'], 1) }}</span>@endif
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+                <button type="button" class="para-ti-flecha derecha" data-carrusel-flecha="1" aria-label="Ver más" hidden><span aria-hidden="true">›</span></button>
+            </div>
+        </section>
+        <script src="{{ asset('assets/js/pages/detalle/carrusel.js') }}" defer></script>
+    @endif
 
     @if($actividadReciente->isNotEmpty())
         <section class="perfil-seccion actividad" aria-labelledby="titulo-actividad">
