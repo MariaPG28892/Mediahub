@@ -123,4 +123,19 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Contraseñas de los usuarios iniciales (seeders)
+    |--------------------------------------------------------------------------
+    |
+    | UserSeeder las usa para crear el administrador y el gestor. Si no se
+    | definen, solo se crean en entorno local/testing con una contraseña de pruebas.
+    |
+    */
+
+    'seed_passwords' => [
+        'admin' => env('SEED_ADMIN_PASSWORD'),
+        'gestor' => env('SEED_GESTOR_PASSWORD'),
+    ],
+
 ];

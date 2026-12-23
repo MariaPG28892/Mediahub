@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Route;
     Route::get('/', function () {
         return redirect()->route('login');
     });
-    Route::view('/login', 'login.login')->name('login');
+    Route::get('/login', [LoginController::class, 'mostrarLogin'])->name('login');
     Route::view('/registro', 'login.registro')->name('registro');
     Route::post('/validar-registro', [LoginController::class, 'register'])->name('validar_registro');
     Route::post('/iniciar-sesion', [LoginController::class, 'login'])->name('iniciar_sesion');

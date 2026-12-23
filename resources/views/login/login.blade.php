@@ -24,14 +24,19 @@
                     <div class="input-group">
                         <input type="password" name="password" class="form-control" placeholder="Contraseña" required>
                     </div>
-                    @if ($errors->has('login'))
+                    @if ($restante > 0)
+                        <div class="alert alert-danger" id="aviso-bloqueo" data-segundos="{{ $restante }}">
+                            Demasiados intentos fallidos. Podrás volver a intentarlo en
+                            <b><span id="cuenta-atras">{{ $restante }}</span> s</b>.
+                        </div>
+                    @elseif ($errors->has('login'))
                         <div class="alert alert-danger">
                             {{ $errors->first('login') }}
                         </div>
                     @endif
                     <div class="buttons-wrapper">
                         <a href="{{ route('registro') }}">Crear cuenta</a>
-                        <button type="submit" class="btn btn-primary">
+                        <button type="submit" class="btn btn-primary" id="boton-entrar" @disabled($restante > 0)>
                             ENTRAR
                         </button>
                     </div>
@@ -39,5 +44,6 @@
             </div>
         </div>
     </div>
+    <script src="{{ asset('assets/js/pages/login/login.js') }}"></script>
 </body>
 </html>

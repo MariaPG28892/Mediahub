@@ -7,9 +7,23 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\RateLimiter;
 
 class LoginController extends Controller
 {
+    // Intentos fallidos permitidos y tiempo de espera (en segundos) cuando se superan
+    private const MAX_INTENTOS = 5;
+    private const ESPERA_SEGUNDOS = 60;
+
+    // Muestra el login. Si hay una espera por exceso de intentos, pasa los segundos que quedan a la vista
+    public function mostrarLogin(Request $request)
+    {
+        $restante = max(0, (int) $request->session()->get('login_bloqueado_hasta', 0) - time());
+
+        return view('login.login', compact('restante'));
+    }
+
     //Registro de usuarios
     public function register(Request $request)
     {
@@ -49,7 +63,17 @@ class LoginController extends Controller
         $credentials = $request->only('email', 'password');
         $remember = $request->has('remember');
 
+        // Límite de intentos por email + IP: pasado el máximo hay que esperar un minuto
+        $clave = Str::lower($request->input('email')) . '|' . $request->ip();
+
+        if (RateLimiter::tooManyAttempts($clave, self::MAX_INTENTOS)) {
+            return $this->respuestaBloqueada(RateLimiter::availableIn($clave), $request);
+        }
+
         if (Auth::attempt($credentials, $remember)) {
+
+            RateLimiter::clear($clave);
+            $request->session()->forget('login_bloqueado_hasta');
 
             $request->session()->regenerate();
 
@@ -80,7 +104,25 @@ class LoginController extends Controller
             return redirect()->route('inicio');
         }
 
+        // Contraseña incorrecta: cuenta como intento fallido
+        RateLimiter::hit($clave, self::ESPERA_SEGUNDOS);
+
+        if (RateLimiter::tooManyAttempts($clave, self::MAX_INTENTOS)) {
+            return $this->respuestaBloqueada(RateLimiter::availableIn($clave), $request);
+        }
+
         return back()->withErrors(['login' => 'Email o contraseña incorrectos.',])->withInput();
+    }
+
+    // Respuesta cuando se han superado los intentos. Guardo en sesión cuándo termina la espera
+    // para que la cuenta atrás de la vista siga correcta aunque se recargue la página.
+    private function respuestaBloqueada(int $segundos, Request $request)
+    {
+        $request->session()->put('login_bloqueado_hasta', time() + $segundos);
+
+        return back()
+            ->withErrors(['login' => 'Demasiados intentos fallidos.'])
+            ->withInput($request->only('email'));
     }
 
     // Logout
