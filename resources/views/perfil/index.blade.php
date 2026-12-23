@@ -16,11 +16,18 @@
 
             <div class="perfil-info">
                 <h2>{{ $usuario->nombre_usuario }}@if($usuario->role !== 'usuario') <span class="perfil-rol">{{ $usuario->role === 'admin' ? 'Admin' : 'Gestor' }}</span>@endif</h2>
-                <p>{{ $usuario->email }}</p>
+                @if($usuario->frase)
+                    <p class="perfil-frase">“{{ $usuario->frase }}”</p>
+                @endif
+                <p class="perfil-meta">{{ $usuario->email }} · Miembro desde {{ $usuario->created_at->locale('es')->translatedFormat('F \d\e Y') }}</p>
                 <ul class="perfil-stats" aria-label="Resumen de tu actividad">
                     <li><strong>{{ $colecciones[0]['total'] }}</strong> películas</li>
                     <li><strong>{{ $colecciones[1]['total'] }}</strong> series</li>
                     <li><strong>{{ $colecciones[2]['total'] }}</strong> videojuegos</li>
+                    @if($generoFavorito)
+                        <li>Género favorito: <strong>{{ $generoFavorito }}</strong></li>
+                    @endif
+                    <li class="perfil-stat-logros"><a href="{{ route('logros_perfil') }}"><span aria-hidden="true">🏆</span> <strong>{{ collect($logros)->where('conseguido', true)->count() }}/{{ count($logros) }}</strong> logros</a></li>
                 </ul>
 
                 @if($usuario->biografia)
@@ -42,6 +49,37 @@
                 </nav>
             </div>
         </div>
+
+        <section class="perfil-seccion meta-anual" aria-labelledby="titulo-meta">
+            <div class="cabecera-seccion"><h3 id="titulo-meta">Meta de {{ now()->year }}</h3></div>
+            @if($meta)
+                <div class="meta-cuerpo">
+                    <p class="meta-cifras"><strong>{{ $meta['vistas'] }}</strong> de {{ $meta['meta'] }} películas</p>
+                    <div class="progreso-barra" role="progressbar" aria-label="Meta anual de películas" aria-valuemin="0" aria-valuemax="{{ $meta['meta'] }}" aria-valuenow="{{ min($meta['vistas'], $meta['meta']) }}" aria-valuetext="{{ $meta['vistas'] }} de {{ $meta['meta'] }} películas">
+                        <span style="width: {{ $meta['porcentaje'] }}%"></span>
+                    </div>
+                    <p class="meta-estado meta-{{ $meta['ritmo'] }}">
+                        @if($meta['ritmo'] === 'cumplida')
+                            ¡Meta cumplida! 🎉
+                        @elseif($meta['ritmo'] === 'al_dia')
+                            Vas al día{{ $meta['diferencia'] > 0 ? ', con ' . $meta['diferencia'] . ' de ventaja' : '' }}. Te faltan {{ $meta['restantes'] }}.
+                        @else
+                            Vas {{ $meta['diferencia'] }} {{ $meta['diferencia'] === 1 ? 'película' : 'películas' }} por detrás del ritmo. Te faltan {{ $meta['restantes'] }}.
+                        @endif
+                    </p>
+                </div>
+            @else
+                <p class="vacio-pestana">Aún no te has marcado ninguna meta para este año.</p>
+            @endif
+            <form action="{{ route('guardar_meta') }}" method="POST" class="meta-form">
+                @csrf
+                @method('PUT')
+                <label for="meta_peliculas">{{ $meta ? 'Cambiar meta' : 'Películas que quieres ver' }}</label>
+                <input type="number" id="meta_peliculas" name="meta_peliculas" min="1" max="1000" inputmode="numeric" value="{{ old('meta_peliculas', $meta['meta'] ?? '') }}" placeholder="Ej. 50">
+                <button type="submit">Guardar</button>
+                @error('meta_peliculas')<span class="meta-error" role="alert">{{ $message }}</span>@enderror
+            </form>
+        </section>
 
         @if($seguirViendo->isNotEmpty())
             <section class="perfil-seccion seguir-viendo" aria-labelledby="titulo-seguir-viendo">
@@ -145,13 +183,16 @@
         </section>
     @endif
 
-    <form action="{{ route('perfil_eliminar') }}" method="POST" onsubmit="return confirm('¿Seguro que quieres eliminar tu cuenta? Esta acción no se puede deshacer.')">
-        @csrf
-        @method('DELETE')
+    <div class="perfil-cuenta">
+        <a href="{{ route('exportar_datos') }}" class="btn-exportar">Descargar mis datos</a>
+        <form action="{{ route('perfil_eliminar') }}" method="POST" onsubmit="return confirm('¿Seguro que quieres eliminar tu cuenta? Esta acción no se puede deshacer.')">
+            @csrf
+            @method('DELETE')
 
-        <button type="submit" class="btn-borrar">
-            Eliminar cuenta
-        </button>
-    </form>
+            <button type="submit" class="btn-borrar">
+                Eliminar cuenta
+            </button>
+        </form>
+    </div>
     </div>
 @endsection

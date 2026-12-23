@@ -28,7 +28,9 @@ class User extends Authenticatable
         'foto',
         'biografia',
         'ultimo_login',
-        'bloqueado'
+        'bloqueado',
+        'meta_peliculas',
+        'frase'
     ];
 
     /**

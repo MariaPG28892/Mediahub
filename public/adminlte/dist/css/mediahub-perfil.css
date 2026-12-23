@@ -1446,3 +1446,92 @@
     .perfil-container .actividad-lista li { flex-wrap: wrap; }
     .perfil-container .actividad-lista time { width: 100%; padding-left: 42px; }
 }
+
+/* Perfil: meta anual y logros */
+.perfil-container .meta-cuerpo { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.perfil-container .meta-cifras { margin: 0; font-size: 16px; color: #e6e6f0; }
+.perfil-container .meta-cifras strong { font-size: 28px; color: #00f7ff; margin-right: 4px; }
+.perfil-container .meta-cuerpo .progreso-barra { height: 12px; flex: none; }
+.perfil-container .meta-estado { margin: 0; font-size: 14px; color: #c9c9d6; }
+.perfil-container .meta-cumplida { color: #4ade80; font-weight: 700; }
+.perfil-container .meta-atrasado { color: #ffd166; }
+
+.perfil-container .meta-form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.perfil-container .meta-form label { font-size: 14px; color: #c9c9d6; }
+
+.perfil-container .meta-form input {
+    width: 110px;
+    padding: 8px 12px;
+    color: #fff;
+    background: #0b0b18;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 10px;
+}
+
+.perfil-container .meta-form input:focus-visible { outline: 3px solid #00f7ff; outline-offset: 2px; }
+
+.perfil-container .meta-form button {
+    padding: 8px 18px;
+    font-weight: 600;
+    color: #00f7ff;
+    background: rgba(0, 247, 255, 0.1);
+    border: 1px solid #00f7ff;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.perfil-container .meta-form button:hover { background: rgba(0, 247, 255, 0.22); }
+.perfil-container .meta-form button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.perfil-container .meta-error { width: 100%; font-size: 13px; color: #ff8fa3; }
+
+/* Perfil: cabecera ampliada (frase, miembro desde, logros) y cuenta */
+.perfil-info .perfil-frase { margin: -2px 0 6px; font-size: 17px; font-style: italic; color: #e6e6f0; }
+.perfil-info .perfil-meta { color: #c9c9d6; }
+.perfil-stats li a { color: inherit; text-decoration: none; }
+.perfil-stats .perfil-stat-logros { padding: 0; border-color: rgba(255, 209, 102, 0.55); background: rgba(255, 209, 102, 0.1); transition: 0.2s ease; }
+.perfil-stats .perfil-stat-logros a { display: block; padding: 6px 14px; border-radius: 999px; color: #ffe08f; }
+.perfil-stats .perfil-stat-logros strong { color: #ffd166; }
+.perfil-stats .perfil-stat-logros:hover { background: rgba(255, 209, 102, 0.2); }
+.perfil-stats .perfil-stat-logros a:focus-visible { outline: 3px solid #00f7ff; outline-offset: 3px; }
+
+.perfil-cuenta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.perfil-cuenta form { margin: 0; }
+
+.perfil-cuenta .btn-exportar {
+    display: inline-block;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #00f7ff;
+    text-decoration: none;
+    background: rgba(0, 247, 255, 0.08);
+    border: 1px solid #00f7ff;
+    border-radius: 10px;
+    transition: 0.2s ease;
+}
+
+.perfil-cuenta .btn-exportar:hover { background: rgba(0, 247, 255, 0.2); color: #fff; }
+.perfil-cuenta .btn-exportar:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+.perfil-editar-container .campo-ayuda { text-transform: none; letter-spacing: 0; font-weight: 400; color: #c9c9d6; }
+.perfil-editar-container .editar-subtitulo { margin: 40px 0 18px; padding-top: 28px; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 22px; }
+
+/* Página de logros */
+.estadisticas .logros-bloque { margin-top: 28px; }
+.estadisticas .logros-bloque h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 22px; color: #fff; }
+.estadisticas .logros-contador { padding: 2px 10px; font-size: 14px; color: #00f7ff; background: rgba(0, 247, 255, 0.1); border-radius: 999px; }
+.logros-lista { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+
+.logro { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #111122; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; }
+.logro-icono { flex: 0 0 auto; width: 46px; height: 46px; display: grid; place-items: center; font-size: 24px; background: rgba(255, 255, 255, 0.06); border-radius: 50%; }
+.logro-texto { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.logro-texto strong { font-size: 15px; color: #fff; }
+.logro-texto small { font-size: 12.5px; color: #b4b4c4; }
+.logro-estado { margin-top: 2px; font-size: 12px; font-weight: 600; color: #4ade80; }
+.logro-ok { border-color: rgba(0, 247, 255, 0.45); background: linear-gradient(135deg, rgba(0, 247, 255, 0.08), rgba(255, 0, 255, 0.08)), #111122; }
+.logro-ok .logro-icono { background: rgba(0, 247, 255, 0.14); }
+
+/* Sin descubrir: solo la silueta del icono, sin título ni descripción */
+.logro-oculto { border-style: dashed; }
+.logro-oculto .logro-icono { filter: brightness(0) invert(1); opacity: 0.4; background: rgba(255, 255, 255, 0.1); }
+.logro-oculto .logro-texto strong { font-size: 14px; font-weight: 500; color: #b4b4c4; }

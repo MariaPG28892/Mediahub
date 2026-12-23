@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Pelicula;
 use App\Services\ActividadUsuario;
 use App\Services\EstadisticasUsuario;
+use App\Services\LogrosUsuario;
 use App\Models\Serie;
 use App\Models\Videojuego;
 use Illuminate\Http\Request;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\File;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Hash;
 use Carbon\Carbon;
 
 class PerfilController extends Controller
@@ -20,7 +22,7 @@ class PerfilController extends Controller
     /**
      * Función para el listado del perfil tanto películas, series o videojuegos, como las reseñas y las listas.
      */
-    public function index(ActividadUsuario $actividad)
+    public function index(ActividadUsuario $actividad, LogrosUsuario $logros, EstadisticasUsuario $estadisticas)
     {
         $usuario = Auth::user();
 
@@ -43,7 +45,7 @@ class PerfilController extends Controller
             'videojuegos' => ['total' => $usuario->resenasVideojuegos()->count(), 'pendientes' => $usuario->resenasVideojuegos()->count() - $usuario->resenasVideojuegos()->where('aprobada', true)->count()],
         ];
 
-        return view('perfil.index', ['usuario' => $usuario, 'colecciones' => $colecciones, 'resumenResenas' => $resumenResenas, 'seguirViendo' => $actividad->seguirViendo($usuario), 'actividadReciente' => $actividad->reciente($usuario)]);
+        return view('perfil.index', ['usuario' => $usuario, 'colecciones' => $colecciones, 'resumenResenas' => $resumenResenas, 'seguirViendo' => $actividad->seguirViendo($usuario), 'actividadReciente' => $actividad->reciente($usuario), 'meta' => $logros->meta($usuario), 'logros' => $logros->logros($usuario), 'generoFavorito' => $estadisticas->generoFavorito($usuario)]);
     }
 
     /**
@@ -67,6 +69,94 @@ class PerfilController extends Controller
                 fn ($m) => $datos($m) + ['url' => route($rutaDetalle, $m->{$campoId})]
             ),
         ];
+    }
+
+    /**
+     * Guarda (o quita, si se deja vacía) la meta anual de películas.
+     */
+    public function guardarMeta(Request $request)
+    {
+        $datos = $request->validate(['meta_peliculas' => 'nullable|integer|min:1|max:1000']);
+
+        Auth::user()->update(['meta_peliculas' => $datos['meta_peliculas'] ?? null]);
+
+        return redirect()->route('perfil_usuario')->with('success', empty($datos['meta_peliculas']) ? 'Meta eliminada' : 'Meta anual guardada');
+    }
+
+    /**
+     * Página de logros: los descubiertos con su descripción y los que faltan solo como silueta.
+     */
+    public function logros(LogrosUsuario $logros)
+    {
+        $todos = collect($logros->logros(Auth::user()));
+
+        return view('perfil.logros', [
+            'conseguidos' => $todos->where('conseguido', true)->values(),
+            'bloqueados' => $todos->where('conseguido', false)->values(),
+        ]);
+    }
+
+    /**
+     * Cambia la contraseña del usuario pidiendo la actual.
+     */
+    public function cambiarContrasena(Request $request)
+    {
+        $request->validate([
+            'password_actual' => 'required|current_password',
+            'password' => 'required|string|min:6|confirmed|different:password_actual',
+        ]);
+
+        Auth::user()->update(['password' => $request->input('password')]);
+
+        return redirect()->route('editar_perfil')->with('success', 'Contraseña actualizada correctamente');
+    }
+
+    /**
+     * Descarga todos los datos del usuario en un archivo JSON.
+     */
+    public function exportarDatos()
+    {
+        $u = Auth::user();
+        $fecha = fn ($f) => $f ? Carbon::parse($f)->toDateTimeString() : null;
+        $titulos = fn ($relacion, $nombre, $id) => $u->$relacion()->get()->map(fn ($t) => [
+            'titulo' => $t->$nombre, $id => $t->$id, 'estado' => $t->pivot->estado,
+            'puntuacion' => $t->pivot->puntuacion, 'actualizado' => $fecha($t->pivot->updated_at),
+        ])->values();
+
+        $resenas = collect();
+        foreach ([['pelicula', $u->resenas(), 'titulo'], ['serie', $u->resenasSeries(), 'titulo'], ['videojuego', $u->resenasVideojuegos(), 'nombre']] as [$tipo, $consulta, $campo]) {
+            foreach ($consulta->with($tipo)->get() as $r) {
+                $resenas->push(['tipo' => $tipo, 'titulo' => $r->$tipo?->$campo, 'contenido' => $r->contenido, 'spoiler' => (bool) $r->spoiler,
+                    'aprobada' => (bool) $r->aprobada, 'fecha' => $fecha($r->created_at)]);
+            }
+        }
+
+        $datos = [
+            'exportado_el' => now()->toDateTimeString(),
+            'perfil' => [
+                'nombre' => $u->name, 'nombre_usuario' => $u->nombre_usuario, 'email' => $u->email,
+                'fecha_nacimiento' => $u->fecha_nacimiento?->format('Y-m-d'), 'telefono' => $u->telefono,
+                'frase' => $u->frase, 'biografia' => $u->biografia, 'meta_peliculas_anual' => $u->meta_peliculas,
+                'miembro_desde' => $fecha($u->created_at),
+            ],
+            'peliculas' => $titulos('peliculas', 'titulo', 'tmdb_id'),
+            'series' => $titulos('series', 'titulo', 'tmdb_id'),
+            'videojuegos' => $titulos('videojuegos', 'nombre', 'rawg_id'),
+            'resenas' => $resenas->values(),
+            'listas' => $u->listas()->with(['peliculas', 'series', 'videojuegos'])->get()->map(fn ($l) => [
+                'nombre' => $l->nombre, 'tipo' => $l->tipo,
+                'titulos' => $l->peliculas->pluck('titulo')->concat($l->series->pluck('titulo'))->concat($l->videojuegos->pluck('nombre'))->values(),
+            ])->values(),
+            'episodios_vistos' => $u->episodiosVistos()->with('serie')->get()->map(fn ($e) => [
+                'serie' => $e->serie?->titulo, 'temporada' => $e->temporada, 'episodio' => $e->episodio,
+            ])->values(),
+        ];
+
+        return response()->streamDownload(
+            fn () => print(json_encode($datos, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)),
+            'mediahub-mis-datos-' . now()->format('Y-m-d') . '.json',
+            ['Content-Type' => 'application/json; charset=UTF-8']
+        );
     }
 
     /**
@@ -100,10 +190,11 @@ class PerfilController extends Controller
             'fecha_nacimiento' => 'nullable|date|before:today',
             'telefono' => 'nullable|string|max:20',
             'biografia' => 'nullable|string',
+            'frase' => 'nullable|string|max:100',
             'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
-        $data = $request->only(['name','email','fecha_nacimiento','telefono','biografia']);
+        $data = $request->only(['name','email','fecha_nacimiento','telefono','biografia','frase']);
 
         if ($request->hasFile('foto')) {
             $foto = $request->file('foto');

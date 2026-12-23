@@ -48,12 +48,43 @@
             </div>
 
             <div class="campo campo-ancho">
+                <label for="frase">Frase del perfil <span class="campo-ayuda">(máx. 100 caracteres)</span></label>
+                <input type="text" id="frase" name="frase" maxlength="100" placeholder="Ej. Cinéfilo de domingo y jugador de noche" value="{{ old('frase', $usuario->frase) }}">
+            </div>
+
+            <div class="campo campo-ancho">
                 <label for="biografia">Biografía</label>
                 <textarea id="biografia" name="biografia">{{ old('biografia', $usuario->biografia) }}</textarea>
             </div>
 
             <button type="submit" class="editar-guardar">
                 Guardar cambios
+            </button>
+        </form>
+
+        {{-- CAMBIAR CONTRASEÑA --}}
+        <h2 class="editar-subtitulo">Cambiar contraseña</h2>
+        <form action="{{ route('cambiar_contrasena') }}" method="POST" autocomplete="off">
+            @csrf
+            @method('PUT')
+
+            <div class="campo campo-ancho">
+                <label for="password_actual">Contraseña actual</label>
+                <input type="password" id="password_actual" name="password_actual" autocomplete="current-password" required>
+            </div>
+
+            <div class="campo">
+                <label for="password">Nueva contraseña</label>
+                <input type="password" id="password" name="password" minlength="6" autocomplete="new-password" required>
+            </div>
+
+            <div class="campo">
+                <label for="password_confirmation">Repite la nueva contraseña</label>
+                <input type="password" id="password_confirmation" name="password_confirmation" minlength="6" autocomplete="new-password" required>
+            </div>
+
+            <button type="submit" class="editar-guardar">
+                Cambiar contraseña
             </button>
         </form>
     </div>

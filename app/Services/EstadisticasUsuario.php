@@ -56,6 +56,18 @@ class EstadisticasUsuario
         ];
     }
 
+    /** El género que más has visto o jugado (null si aún no tienes ninguno). */
+    public function generoFavorito(User $usuario): ?string
+    {
+        $vistas = fn ($c, string $visto) => $c->filter(fn ($i) => in_array($i->pivot->estado, [$visto, 'favorito']));
+
+        return $this->generos(
+            $vistas($usuario->peliculas()->with('generos')->get(), 'vista'),
+            $vistas($usuario->series()->with('generos')->get(), 'vista'),
+            $vistas($usuario->videojuegos()->get(), 'jugado'),
+        )[0]['nombre'] ?? null;
+    }
+
     /** Los 6 géneros que más has visto o jugado, con el ancho de su barra respecto al primero. */
     private function generos(Collection $peliculas, Collection $series, Collection $juegos): array
     {
