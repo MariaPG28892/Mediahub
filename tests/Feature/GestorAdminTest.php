@@ -129,6 +129,17 @@ class GestorAdminTest extends TestCase
             ->assertSee('Activo'); // el propio admin
     }
 
+    public function test_la_tabla_de_datos_filtra_en_la_propia_pagina_sin_formulario_de_busqueda(): void
+    {
+        $this->como('admin');
+
+        $this->get(route('admin_index_data_table'))
+            ->assertOk()
+            ->assertSee('id="buscadorTabla"', false)
+            ->assertSee('assets/js/pages/admin/data-table-usuarios.js', false)
+            ->assertDontSee(route('admin_buscar_usuarios'), false);
+    }
+
     public function test_el_admin_puede_desbloquear_a_un_usuario(): void
     {
         $this->como('admin');

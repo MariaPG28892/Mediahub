@@ -27,13 +27,10 @@
             </a>
         </div>
 
-        {{-- BUSCADOR --}}
-        <form method="GET" action="{{ route('admin_buscar_usuarios') }}" class="buscador-gestor">
-            <input type="text" name="buscar" placeholder="Buscar por nombre de usuario..." value="{{ request('buscar') }}" class="input-busqueda-gestor">
-            <button type="submit" class="gestor-btn-azul">
-                Buscar
-            </button>
-        </form>
+        {{-- BUSCADOR (filtra la tabla al escribir, sin salir de la página) --}}
+        <div class="buscador-gestor" role="search">
+            <input type="search" id="buscadorTabla" placeholder="Buscar por nombre, usuario o email..." aria-label="Buscar en la tabla de usuarios" class="input-busqueda-gestor" autocomplete="off">
+        </div>
 
         {{-- DATA TABLE --}}
         <div class="contenedor-tabla-gestor">
@@ -91,50 +88,6 @@
 <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
 <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
 
-<script>
-$(document).ready(function () {
-    $('#tablaUsuarios').DataTable({
-        responsive: true,
-        pageLength: 20,
-
-        language: {
-            processing: "Procesando...",
-            search: "Buscar:",
-            lengthMenu: "Mostrar _MENU_ registros",
-            info: "Mostrando _START_ a _END_ de _TOTAL_ usuarios",
-            infoEmpty: "No hay usuarios disponibles",
-            infoFiltered: "(filtrado de _MAX_ usuarios totales)",
-            loadingRecords: "Cargando...",
-            zeroRecords: "No se encontraron resultados",
-            emptyTable: "No hay datos en la tabla",
-            paginate: {
-                first: "Primero",
-                previous: "Anterior",
-                next: "Siguiente",
-                last: "Último"
-            }
-        },
-
-        dom: '<"barra-gestor"B>rtip',
-
-        buttons: [
-            {
-                extend: 'excelHtml5',
-                text: 'Descargar EXCEL',
-                className: 'boton-csv-gestor',
-                title: 'usuarios_sistema'
-            },
-            {
-                extend: 'pdfHtml5',
-                text: 'Descargar PDF',
-                className: 'boton-csv-gestor',
-                title: 'usuarios_sistema',
-                orientation: 'landscape', 
-                pageSize: 'A4'
-            }
-        ]
-    });
-});
-</script>
+<script src="{{ asset('assets/js/pages/admin/data-table-usuarios.js') }}"></script>
 
 @endsection
