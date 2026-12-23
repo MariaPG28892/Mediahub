@@ -384,4 +384,53 @@ class NovedadesTest extends TestCase
         $this->actingAs($this->usuario())->get(route('perfil_usuario'))->assertOk()
             ->assertSee('href="' . route('estadisticas_perfil') . '"', false);
     }
+
+    // ---------- seguir viendo y actividad reciente del perfil ----------
+
+    public function test_el_perfil_sin_actividad_no_muestra_esas_secciones(): void
+    {
+        $this->actingAs($this->usuario())->get(route('perfil_usuario'))->assertOk()
+            ->assertDontSee('Seguir viendo')->assertDontSee('Actividad reciente');
+    }
+
+    public function test_seguir_viendo_muestra_la_serie_a_medias_con_su_progreso_y_el_siguiente(): void
+    {
+        $this->fakeSerie();
+        $u = $this->usuario();
+        $this->marcar($u, 'guardar', 1, [1, 2]);
+
+        $this->actingAs($u)->get(route('perfil_usuario'))->assertOk()
+            ->assertSee('Seguir viendo')->assertSee('Serie Uno')
+            ->assertSee('Siguiente: T1 · E3')->assertSee('2/5 vistos')
+            ->assertSee('href="' . route('ver_detalle_serie', 77) . '"', false);
+    }
+
+    public function test_seguir_viendo_no_incluye_series_terminadas_ni_de_otros_usuarios(): void
+    {
+        $this->fakeSerie();
+        $u = $this->usuario();
+        $otro = $this->usuario();
+        $this->marcar($otro, 'guardar', 1, [1]);
+        $this->marcar($u, 'todos', 1);
+        $this->marcar($u, 'todos', 2);
+
+        $this->actingAs($u)->get(route('perfil_usuario'))->assertOk()->assertDontSee('Seguir viendo');
+        $this->actingAs($otro)->get(route('perfil_usuario'))->assertOk()->assertSee('Seguir viendo');
+    }
+
+    public function test_la_actividad_reciente_mezcla_titulos_resenas_y_episodios_ordenados(): void
+    {
+        $this->fakeSerie();
+        $u = $this->usuario();
+        $peli = Pelicula::create(['tmdb_id' => 5, 'titulo' => 'Peli Actividad', 'poster' => '/p.jpg']);
+        $u->peliculas()->attach($peli->id, ['estado' => 'vista', 'puntuacion' => 4]);
+        $this->marcar($u, 'guardar', 1, [1, 2]);
+        \App\Models\ResenaPelicula::create(['user_id' => $u->id, 'pelicula_id' => $peli->id, 'contenido' => 'Buena', 'aprobada' => false]);
+
+        $this->actingAs($u)->get(route('perfil_usuario'))->assertOk()
+            ->assertSee('Actividad reciente')
+            ->assertSee('Marcaste como vista')->assertSee('Peli Actividad')->assertSee('4★')
+            ->assertSee('Reseñaste')->assertSee('pendiente de aprobación')
+            ->assertSee('Viste 2 episodios de');
+    }
 }

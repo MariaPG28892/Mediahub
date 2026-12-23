@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pelicula;
+use App\Services\ActividadUsuario;
 use App\Services\EstadisticasUsuario;
 use App\Models\Serie;
 use App\Models\Videojuego;
@@ -19,7 +20,7 @@ class PerfilController extends Controller
     /**
      * Función para el listado del perfil tanto películas, series o videojuegos, como las reseñas y las listas.
      */
-    public function index()
+    public function index(ActividadUsuario $actividad)
     {
         $usuario = Auth::user();
 
@@ -42,7 +43,7 @@ class PerfilController extends Controller
             'videojuegos' => ['total' => $usuario->resenasVideojuegos()->count(), 'pendientes' => $usuario->resenasVideojuegos()->count() - $usuario->resenasVideojuegos()->where('aprobada', true)->count()],
         ];
 
-        return view('perfil.index', compact('usuario', 'colecciones', 'resumenResenas'));
+        return view('perfil.index', ['usuario' => $usuario, 'colecciones' => $colecciones, 'resumenResenas' => $resumenResenas, 'seguirViendo' => $actividad->seguirViendo($usuario), 'actividadReciente' => $actividad->reciente($usuario)]);
     }
 
     /**

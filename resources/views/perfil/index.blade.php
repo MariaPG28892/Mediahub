@@ -43,6 +43,30 @@
             </div>
         </div>
 
+        @if($seguirViendo->isNotEmpty())
+            <section class="perfil-seccion seguir-viendo" aria-labelledby="titulo-seguir-viendo">
+                <div class="cabecera-seccion"><h3 id="titulo-seguir-viendo">Seguir viendo</h3></div>
+                <ul class="seguir-lista">
+                    @foreach($seguirViendo as $s)
+                        <li>
+                            <a href="{{ $s['url'] }}" class="seguir-item">
+                                <img alt="" loading="lazy" src="{{ $s['poster'] }}">
+                                <span class="seguir-cuerpo">
+                                    <strong>{{ $s['titulo'] }}</strong>
+                                    @if($s['siguiente'])
+                                        <small>Siguiente: {{ $s['siguiente'] }}</small>
+                                    @endif
+                                    @if($s['total'] > 0)
+                                        @include('layouts.barra-progreso', ['vistos' => $s['vistos'], 'total' => $s['total'], 'etiqueta' => 'Progreso de ' . $s['titulo']])
+                                    @endif
+                                </span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
         {{-- PELÍCULAS, SERIES Y VIDEOJUEGOS: tarjeta resumen (el listado completo está en "Mis listas") --}}
         <div class="coleccion-grid">
             @foreach($colecciones as $c)
@@ -105,6 +129,21 @@
             @endforeach
         </ul>
     </section>
+
+    @if($actividadReciente->isNotEmpty())
+        <section class="perfil-seccion actividad" aria-labelledby="titulo-actividad">
+            <div class="cabecera-seccion"><h3 id="titulo-actividad">Actividad reciente</h3></div>
+            <ol class="actividad-lista">
+                @foreach($actividadReciente as $a)
+                    <li>
+                        <span class="actividad-icono" aria-hidden="true">{{ $a['icono'] }}</span>
+                        <span class="actividad-texto">{{ $a['texto'] }} <a href="{{ $a['url'] }}">{{ $a['titulo'] }}</a>{{ $a['extra'] }}</span>
+                        <time datetime="{{ $a['iso'] }}">{{ $a['cuando'] }}</time>
+                    </li>
+                @endforeach
+            </ol>
+        </section>
+    @endif
 
     <form action="{{ route('perfil_eliminar') }}" method="POST" onsubmit="return confirm('¿Seguro que quieres eliminar tu cuenta? Esta acción no se puede deshacer.')">
         @csrf
