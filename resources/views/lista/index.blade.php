@@ -1,112 +1,31 @@
 @extends('layouts.app')
 
+@section('title', 'Mis listas de películas')
+
 @section('styles')
     <link rel="stylesheet" href="{{ asset('adminlte/dist/css/mediahub-perfil.css') }}">
 @endsection
 
 @section('content')
-
-    {{-- PELICULAS --}}
-    <div class="perfil-container">
-        <div class="cabecera-seccion">
-            <h2 class="lista-titulo">Mis listas de películas</h2>
-            <a href="{{ route('perfil_usuario') }}" class="btn-editar">
-                Volver al perfil
-            </a>
-        </div>
-
-        {{--Crear lista--}}
-        <form action="{{ route('crear_lista') }}" method="POST" class="lista-crear">
-            @csrf
-            <input type="hidden" name="tipo" value="pelicula">
-            <input type="hidden" name="modulo" value="peliculas">
-            <input type="text" name="nombre" aria-label="Nombre de la nueva lista" placeholder="Escribe el nombre de la lista..." required class="input-neon">
-            <button type="submit" class="btn-editar">
-                Crear lista
-            </button>
-        </form>
-
-        {{-- Filtro --}}
-        <form method="GET" class="lista-filtro">
-            <select name="tipo" aria-label="Filtrar mis elementos" onchange="this.form.submit()" class="select-neon">
-                <option value="pendientes" {{ $tipo == 'pendientes' ? 'selected' : '' }}>Pendientes</option>
-                <option value="vistas" {{ $tipo == 'vistas' ? 'selected' : '' }}>Vistas</option>
-                <option value="favoritos" {{ $tipo == 'favoritos' ? 'selected' : '' }}>Favoritos</option>
-                <option value="puntuadas" {{ $tipo == 'puntuadas' ? 'selected' : '' }}>Puntuadas</option>
-
-                <optgroup label="Mis listas">
-                    @foreach($listas as $listaItem)
-                        <option value="{{ $listaItem->id }}" {{ $tipo == $listaItem->id ? 'selected' : '' }}>
-                            {{ $listaItem->nombre }} ({{ $listaItem->peliculas_count ?? 0 }})
-                        </option>
-                    @endforeach
-                </optgroup>
-            </select>
-        </form>
-
-        {{--Header--}}
-        <div class="cabecera-seccion">
-            <h3 class="lista-subtitulo">
-                @if($tipo === 'pendientes')
-                    Películas Pendientes
-                @elseif($tipo === 'vistas')
-                    Películas Vistas
-                @elseif($tipo === 'favoritos')
-                    Películas Favoritas
-                @elseif($tipo === 'puntuadas')
-                    Películas Puntuadas
-                @else
-                    {{ $listas->firstWhere('id', $tipo)?->nombre ?? 'Lista' }}
-                @endif
-            </h3>
-
-            {{--Borrar lista --}}
-            @if(is_numeric($tipo))
-                <form action="{{ route('eliminar_lista', $tipo) }}" method="POST" onsubmit="return confirm('¿Seguro que quieres borrar esta lista?')">
-                    @csrf
-                    @method('DELETE')
-                    <input type="hidden" name="modulo" value="peliculas">
-                    <button type="submit" class="btn-borrar">
-                        Borrar lista
-                    </button>
-                </form>
-            @endif
-        </div>
-
-        {{-- Listado --}}
-        <div class="grid-peliculas">
-            @forelse($peliculas as $pelicula)
-                <div class="pelicula-item">
-                    <div class="card">
-                        <a href="{{ route('ver_detalle_pelicula', $pelicula->tmdb_id) }}">
-                            <img loading="lazy" src="{{ $pelicula->poster_url }}" alt="">
-                            <span>{{ $pelicula->titulo }}</span>
-                        </a>
-                        @if(is_numeric($tipo))
-                            <form action="{{ route('editar_lista', [$tipo, 'pelicula', $pelicula->id]) }}" method="POST" onsubmit="return confirm('¿Quitar esta película de la lista?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn-borrar-mini">
-                                    <i class="fas fa-times"></i>
-                                </button>
-
-                            </form>
-                        @endif
-                    </div>
-
-                    {{-- Puntuación --}}
-                    @if($tipo === 'puntuadas' && isset($pelicula->pivot->puntuacion))
-                        <div class="estrellas-rosa">
-                            @for($i = 1; $i <= 5; $i++)
-                                <span class="estrella {{ $i <= $pelicula->pivot->puntuacion ? 'rellena' : '' }}">★</span>
-                            @endfor
-                            <span class="texto-puntuacion">{{ $pelicula->pivot->puntuacion }}/5</span>
-                        </div>
-                    @endif
-                </div>
-            @empty
-                <p class="lista-vacia">No hay películas en esta sección</p>
-            @endforelse
-        </div>
-    </div>
+    @include('lista._listado', [
+        'items' => $peliculas,
+        'cfg' => [
+            'titulo' => 'Mis listas de películas',
+            'modulo' => 'peliculas',
+            'tipo_lista' => 'pelicula',
+            'relacion' => 'peliculas',
+            'singular' => 'película',
+            'plural' => 'películas',
+            'este' => 'esta película',
+            'vacio' => 'No hay películas en esta sección.',
+            'ruta_detalle' => 'ver_detalle_pelicula',
+            'ruta_explorar' => 'inicio_peliculas',
+            'id_externo' => 'tmdb_id',
+            'nombre' => 'titulo',
+            'poster' => fn ($p) => $p->poster_url,
+            'estados' => ['pendientes' => 'Pendientes', 'vistas' => 'Vistas', 'favoritos' => 'Favoritas', 'puntuadas' => 'Puntuadas'],
+            'conteo' => ['pendientes' => 'pendientes', 'vistas' => 'vistas', 'favoritos' => 'favoritos', 'puntuadas' => 'puntuadas'],
+            'titulos' => ['pendientes' => 'Películas pendientes', 'vistas' => 'Películas vistas', 'favoritos' => 'Películas favoritas', 'puntuadas' => 'Películas puntuadas'],
+        ],
+    ])
 @endsection

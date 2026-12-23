@@ -100,4 +100,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(Lista::class);
     }
+
+    // Episodios de series que ha marcado como vistos
+    public function episodiosVistos()
+    {
+        return $this->hasMany(EpisodioVisto::class);
+    }
 }

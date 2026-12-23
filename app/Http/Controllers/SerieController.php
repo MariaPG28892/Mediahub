@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ComparteCatalogo;
 use App\Http\Controllers\Concerns\GestionaContenidoOculto;
+use App\Models\EpisodioVisto;
 use App\Models\ResenaSerie;
 use App\Models\Serie;
 use App\Services\CatalogoSync;
 use App\Services\TmdbService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 
@@ -86,6 +88,7 @@ class SerieController extends Controller
         $temporadas = collect($serie['seasons'] ?? [])
             ->where('season_number', '>', 0)
             ->map(fn ($t) => [
+                'numero' => $t['season_number'],
                 'nombre' => $t['name'] ?? 'Temporada',
                 'episodios' => $t['episode_count'] ?? 0,
                 'anio' => !empty($t['air_date']) ? substr($t['air_date'], 0, 4) : null,
@@ -118,9 +121,11 @@ class SerieController extends Controller
         ['resenas' => $resenas, 'miResena' => $miResena, 'resumen' => $resumenResenas, 'lista' => $listaResenas] = app(\App\Services\ResenasFicha::class)
             ->datos(ResenaSerie::class, 'serie_id', $serieBD?->id, $serieBD?->usuarios(), $usuario, 'serie', request()->only('orden', 'mostrar'));
 
+        $seguimiento = $this->seguimiento($usuario, $serieBD, $temporadas);
+
         $oculta = $this->estaOculto('serie', $id, $usuario);
 
-        return view('serie.detalle-serie', compact('proveedores', 'recomendadas', 'trailer', 'temporadas', 'creadores', 'serie','actores','estado','puntuacion','serieBD','generosBD','resenas','miResena','resumenResenas','listaResenas','listas', 'oculta'));
+        return view('serie.detalle-serie', compact('seguimiento', 'proveedores', 'recomendadas', 'trailer', 'temporadas', 'creadores', 'serie','actores','estado','puntuacion','serieBD','generosBD','resenas','miResena','resumenResenas','listaResenas','listas', 'oculta'));
     }
 
      /**
@@ -151,6 +156,10 @@ class SerieController extends Controller
                 'puntuacion' => $pivotActual->puntuacion ?? null
             ]
         ]);
+
+        if ($request->boolean('volver')) {
+            return back()->with('mensaje', 'Serie guardada correctamente');
+        }
 
         return redirect()
             ->route('ver_detalle_serie', $request->serie_id)
@@ -234,4 +243,116 @@ class SerieController extends Controller
         return $this->cambiarVisibilidad($request, 'serie', 'serie_id', true, 'Serie visible correctamente');
     }
 
+
+    /**
+     * Progreso del usuario en la serie: episodios vistos por temporada, total y siguiente episodio por ver.
+     * $temporadas son las de la ficha (sin especiales), con 'numero' y 'episodios'.
+     */
+    private function seguimiento($usuario, ?Serie $serieBD, $temporadas): array
+    {
+        $vistos = ($usuario && $serieBD)
+            ? EpisodioVisto::where('user_id', $usuario->id)->where('serie_id', $serieBD->id)->get()
+                ->groupBy('temporada')->map(fn ($g) => $g->pluck('episodio')->all())
+            : collect();
+
+        $porTemporada = [];
+        $total = 0;
+        $vistosTotal = 0;
+        $siguiente = null;
+
+        foreach ($temporadas as $t) {
+            $numero = $t['numero'];
+            $episodios = (int) $t['episodios'];
+            $vistosTemporada = array_values(array_filter($vistos[$numero] ?? [], fn ($e) => $e >= 1 && $e <= $episodios));
+
+            $porTemporada[$numero] = ['vistos' => $vistosTemporada, 'total' => $episodios];
+            $total += $episodios;
+            $vistosTotal += count($vistosTemporada);
+
+            if ($siguiente === null && count($vistosTemporada) < $episodios) {
+                for ($e = 1; $e <= $episodios; $e++) {
+                    if (!in_array($e, $vistosTemporada)) {
+                        $siguiente = ['temporada' => $numero, 'episodio' => $e];
+                        break;
+                    }
+                }
+            }
+        }
+
+        return compact('porTemporada', 'total', 'vistosTotal', 'siguiente');
+    }
+
+    /**
+     * Guarda los episodios vistos de una temporada: los marcados (guardar), todos o ninguno.
+     * Si con eso la serie queda completa, pasa a "vista" (salvo que sea favorita).
+     */
+    public function guardarEpisodios(Request $request, $id)
+    {
+        $usuario = Auth::user();
+
+        $datos = $request->validate([
+            'temporada' => 'required|integer|min:1|max:200',
+            'accion' => 'required|in:guardar,todos,ninguno',
+            'episodios' => 'nullable|array',
+            'episodios.*' => 'integer|min:1|max:5000',
+        ]);
+
+        $this->estaOculto('serie', $id, $usuario);
+
+        $serieApi = app(TmdbService::class)->getSerie($id);
+        abort_if(empty($serieApi), 503, 'No se pudo cargar la serie, inténtalo de nuevo.');
+
+        // episodios por temporada según TMDB (sin especiales)
+        $totales = collect($serieApi['seasons'] ?? [])
+            ->where('season_number', '>', 0)
+            ->mapWithKeys(fn ($t) => [(int) $t['season_number'] => (int) ($t['episode_count'] ?? 0)]);
+
+        $temporada = (int) $datos['temporada'];
+        abort_unless($totales->has($temporada), 404);
+        $total = $totales[$temporada];
+
+        $marcados = match ($datos['accion']) {
+            'todos' => $total > 0 ? range(1, $total) : [],
+            'ninguno' => [],
+            default => collect($datos['episodios'] ?? [])->map(fn ($e) => (int) $e)
+                ->filter(fn ($e) => $e >= 1 && $e <= $total)->unique()->values()->all(),
+        };
+
+        $serie = app(CatalogoSync::class)->serie($id);
+
+        DB::transaction(function () use ($usuario, $serie, $temporada, $marcados) {
+            EpisodioVisto::where('user_id', $usuario->id)->where('serie_id', $serie->id)
+                ->where('temporada', $temporada)->whereNotIn('episodio', $marcados)->delete();
+
+            if ($marcados) {
+                $ahora = now();
+                EpisodioVisto::upsert(
+                    array_map(fn ($e) => [
+                        'user_id' => $usuario->id, 'serie_id' => $serie->id, 'temporada' => $temporada,
+                        'episodio' => $e, 'created_at' => $ahora, 'updated_at' => $ahora,
+                    ], $marcados),
+                    ['user_id', 'serie_id', 'temporada', 'episodio'],
+                    ['updated_at']
+                );
+            }
+        });
+
+        // ¿serie completa? solo cuentan los episodios que existen según TMDB
+        $vistosTotal = EpisodioVisto::where('user_id', $usuario->id)->where('serie_id', $serie->id)->get()
+            ->filter(fn ($v) => $totales->has($v->temporada) && $v->episodio <= $totales[$v->temporada])->count();
+        $completa = $totales->sum() > 0 && $vistosTotal >= $totales->sum();
+
+        $mensaje = 'Seguimiento guardado';
+        if ($completa) {
+            $pivot = $usuario->series()->where('serie_id', $serie->id)->first()?->pivot;
+            if (($pivot->estado ?? null) !== 'favorito') {
+                $usuario->series()->syncWithoutDetaching([
+                    $serie->id => ['estado' => 'vista', 'puntuacion' => $pivot->puntuacion ?? null],
+                ]);
+                $mensaje .= ': has completado la serie y la hemos marcado como vista';
+            }
+        }
+
+        return redirect(route('ver_detalle_serie', $id) . '#seguimiento')->with('mensaje', $mensaje);
+    }
 }

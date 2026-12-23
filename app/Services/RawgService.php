@@ -97,6 +97,17 @@ class RawgService
         ], $this->parametrosOrden($orden)), self::TTL_LISTADOS);
     }
 
+    // Juegos que salen en los próximos meses, los más esperados primero
+    public function getJuegosProximos($page = 1, int $meses = 12): array
+    {
+        return $this->get('/games', [
+            'page' => $page,
+            'page_size' => 40,
+            'ordering' => '-added',
+            'dates' => now()->addDay()->toDateString() . ',' . now()->addMonths($meses)->toDateString(),
+        ], self::TTL_LISTADOS);
+    }
+
     //buscar
     public function buscarJuegos($query, $page = 1)
     {

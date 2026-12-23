@@ -201,7 +201,7 @@ class ListasPerfilTest extends TestCase
 
     // ------------------------------------------------------------------ perfil
 
-    public function test_el_perfil_muestra_los_datos_y_las_reseñas_aprobadas(): void
+    public function test_el_perfil_muestra_los_datos_y_un_resumen_de_reseñas(): void
     {
         $usuario = User::factory()->create(['name' => 'Ana Perfil', 'role' => 'usuario']);
         $pelicula = $this->pelicula('Peli Reseñada', 1);
@@ -210,8 +210,13 @@ class ListasPerfilTest extends TestCase
         $otra = $this->pelicula('Otra', 2);
         ResenaPelicula::create(['user_id' => $usuario->id, 'pelicula_id' => $otra->id, 'contenido' => 'Reseña pendiente', 'aprobada' => false]);
 
+        // El perfil solo muestra un resumen (total y pendientes); el texto está en "Mis reseñas"
         $this->actingAs($usuario)->get(route('perfil_usuario'))
-            ->assertOk()->assertSee('Peli Reseñada')->assertSee('Reseña visible')->assertDontSee('Reseña pendiente');
+            ->assertOk()->assertSee('Peli Reseñada')->assertSee('1 pendiente de aprobación')
+            ->assertDontSee('Reseña visible')->assertDontSee('Reseña pendiente');
+
+        $this->actingAs($usuario)->get(route('index_resena'))
+            ->assertOk()->assertSee('Reseña visible')->assertSee('Reseña pendiente');
     }
 
     public function test_el_usuario_edita_su_perfil(): void

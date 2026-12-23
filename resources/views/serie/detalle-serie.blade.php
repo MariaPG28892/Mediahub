@@ -147,17 +147,57 @@
                     </div>
                     {{-- TEMPORADAS --}}
                     @if($temporadas->isNotEmpty())
-                        <div class="detalle-media-section">
-                            <p class="detalle-media-label">Temporadas</p>
+                        <div class="detalle-media-section" id="seguimiento">
+                            <p class="detalle-media-label">Temporadas y seguimiento</p>
+                            @include('layouts.barra-progreso', [
+                                'vistos' => $seguimiento['vistosTotal'], 'total' => $seguimiento['total'], 'etiqueta' => 'Progreso de la serie', 'grande' => true,
+                            ])
+                            <p class="seguimiento-siguiente">
+                                @if($seguimiento['siguiente'])
+                                    <i class="fas fa-forward" aria-hidden="true"></i>
+                                    Siguiente por ver: <strong>Temporada {{ $seguimiento['siguiente']['temporada'] }} · Episodio {{ $seguimiento['siguiente']['episodio'] }}</strong>
+                                @elseif($seguimiento['total'] > 0)
+                                    <i class="fas fa-check-circle" aria-hidden="true"></i> Has visto todos los episodios.
+                                @endif
+                            </p>
                             <ul class="temporadas-lista">
                                 @foreach($temporadas as $temporada)
+                                    @php $prog = $seguimiento['porTemporada'][$temporada['numero']]; @endphp
                                     <li class="temporada-item">
                                         <img alt="" loading="lazy" src="{{ $temporada['poster'] ? 'https://image.tmdb.org/t/p/w154'.$temporada['poster'] : Storage::url('default.png') }}">
-                                        <div>
+                                        <div class="temporada-cuerpo">
                                             <p class="temporada-nombre">{{ $temporada['nombre'] }}</p>
                                             <p class="temporada-meta">
                                                 {{ $temporada['episodios'] }} {{ $temporada['episodios'] === 1 ? 'episodio' : 'episodios' }}@if($temporada['anio']) · {{ $temporada['anio'] }}@endif
                                             </p>
+                                            @if($temporada['episodios'] > 0)
+                                                @include('layouts.barra-progreso', [
+                                                    'vistos' => count($prog['vistos']), 'total' => $prog['total'], 'etiqueta' => $temporada['nombre'],
+                                                ])
+                                                <details class="temporada-episodios">
+                                                    <summary>Marcar episodios vistos</summary>
+                                                    <form method="POST" action="{{ route('guardar_episodios_serie', $serie['id']) }}">
+                                                        @csrf
+                                                        <input type="hidden" name="temporada" value="{{ $temporada['numero'] }}">
+                                                        <fieldset class="episodios-fieldset">
+                                                            <legend class="sr-only">Episodios vistos de {{ $temporada['nombre'] }}</legend>
+                                                            <div class="episodios-grid">
+                                                                @for($e = 1; $e <= $temporada['episodios']; $e++)
+                                                                    <label class="episodio-chip">
+                                                                        <input type="checkbox" name="episodios[]" value="{{ $e }}" @checked(in_array($e, $prog['vistos']))>
+                                                                        <span><span class="sr-only">Episodio </span>{{ $e }}</span>
+                                                                    </label>
+                                                                @endfor
+                                                            </div>
+                                                        </fieldset>
+                                                        <div class="episodios-acciones">
+                                                            <button type="submit" name="accion" value="guardar" class="episodios-btn episodios-btn-principal">Guardar</button>
+                                                            <button type="submit" name="accion" value="todos" class="episodios-btn">Marcar toda la temporada</button>
+                                                            <button type="submit" name="accion" value="ninguno" class="episodios-btn">Quitar todos</button>
+                                                        </div>
+                                                    </form>
+                                                </details>
+                                            @endif
                                         </div>
                                     </li>
                                 @endforeach

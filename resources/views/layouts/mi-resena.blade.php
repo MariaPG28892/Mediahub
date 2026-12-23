@@ -2,7 +2,7 @@
     Una reseña propia en "Mis reseñas".
     Parámetros: $resena, $titulo, $poster, $ficha (url de la ficha o null si el contenido ya no existe), $eliminarRoute
 --}}
-<article class="mi-resena">
+<article class="mi-resena {{ $resena->aprobada ? 'mi-resena-publicada' : 'mi-resena-pendiente' }}">
     <img class="mi-resena-poster" alt="" loading="lazy" src="{{ $poster ?: asset('images/no-poster.png') }}">
     <div class="mi-resena-cuerpo">
         <header class="mi-resena-cabecera">
@@ -13,17 +13,19 @@
                     {{ $titulo }}
                 @endif
             </h3>
+            <time class="mi-resena-fecha" datetime="{{ $resena->created_at->toDateString() }}" title="{{ $resena->created_at->format('d/m/Y H:i') }}">
+                {{ $resena->created_at->locale('es')->diffForHumans() }}
+            </time>
+        </header>
+
+        <p class="mi-resena-etiquetas">
             <span class="resena-estado {{ $resena->aprobada ? 'estado-publicada' : 'estado-pendiente' }}">
                 {{ $resena->aprobada ? 'Publicada' : 'Pendiente de aprobación' }}
             </span>
             @if($resena->spoiler)
                 <span class="resena-estado estado-spoiler">Spoilers</span>
             @endif
-        </header>
-
-        <time class="mi-resena-fecha" datetime="{{ $resena->created_at->toDateString() }}" title="{{ $resena->created_at->format('d/m/Y H:i') }}">
-            {{ $resena->created_at->locale('es')->diffForHumans() }}
-        </time>
+        </p>
 
         <p class="mi-resena-texto">{{ $resena->contenido }}</p>
 

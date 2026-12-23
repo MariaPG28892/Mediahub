@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pelicula;
+use App\Services\EstadisticasUsuario;
 use App\Models\Serie;
 use App\Models\Videojuego;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\File;
 use Illuminate\Validation\Rule;
@@ -21,37 +23,57 @@ class PerfilController extends Controller
     {
         $usuario = Auth::user();
 
-        $peliculasPendientes = $usuario->peliculas()->wherePivot('estado', 'pendiente')->get();
-        $peliculasVistas = $usuario->peliculas()->wherePivot('estado', 'vista')->get();
-        $peliculasFavoritas = $usuario->peliculas()->wherePivot('estado', 'favorito')->get();
-        $resenasPeliculas = $usuario->resenas()
-            ->with('pelicula')
-            ->where('aprobada', true)
-            ->latest()
-            ->get()
-            ->unique('pelicula_id');
+        // Por cada tipo: contadores por estado y los 6 últimos títulos tocados (el listado completo está en "Mis listas")
+        $colecciones = [
+            $this->coleccion('Películas', 'pelicula_user', $usuario->peliculas(), 'lista_index', 'ver_detalle_pelicula', 'tmdb_id',
+                fn ($p) => ['titulo' => $p->titulo, 'poster' => $p->poster_url],
+                [['pendiente', 'Pendientes', 'pendientes'], ['vista', 'Vistas', 'vistas'], ['favorito', 'Favoritas', 'favoritos']]),
+            $this->coleccion('Series', 'serie_user', $usuario->series(), 'lista_series_index', 'ver_detalle_serie', 'tmdb_id',
+                fn ($s) => ['titulo' => $s->titulo, 'poster' => 'https://image.tmdb.org/t/p/w500' . $s->poster],
+                [['pendiente', 'Pendientes', 'pendientes'], ['vista', 'Vistas', 'vistas'], ['favorito', 'Favoritas', 'favoritos']]),
+            $this->coleccion('Videojuegos', 'videojuego_user', $usuario->videojuegos(), 'lista_videojuegos_index', 'ver_detalle_videojuego', 'rawg_id',
+                fn ($j) => ['titulo' => $j->nombre, 'poster' => $j->poster ?: asset('img/no-image.png')],
+                [['pendiente', 'Pendientes', 'pendientes'], ['jugado', 'Jugados', 'jugados'], ['favorito', 'Favoritos', 'favoritos']]),
+        ];
+        // Resumen de reseñas para la tarjeta del perfil (el detalle está en "Mis reseñas")
+        $resumenResenas = [
+            'peliculas' => ['total' => $usuario->resenas()->count(), 'pendientes' => $usuario->resenas()->count() - $usuario->resenas()->where('aprobada', true)->count()],
+            'series' => ['total' => $usuario->resenasSeries()->count(), 'pendientes' => $usuario->resenasSeries()->count() - $usuario->resenasSeries()->where('aprobada', true)->count()],
+            'videojuegos' => ['total' => $usuario->resenasVideojuegos()->count(), 'pendientes' => $usuario->resenasVideojuegos()->count() - $usuario->resenasVideojuegos()->where('aprobada', true)->count()],
+        ];
 
-        $seriesPendientes = $usuario->series()->wherePivot('estado', 'pendiente')->get();
-        $seriesVistas = $usuario->series()->wherePivot('estado', 'vista')->get();
-        $seriesFavoritas = $usuario->series()->wherePivot('estado', 'favorito')->get();
-        $resenasSeries = $usuario->resenasSeries()
-            ->with('serie')
-            ->where('aprobada', true)
-            ->latest()
-            ->get()
-            ->unique('serie_id');
+        return view('perfil.index', compact('usuario', 'colecciones', 'resumenResenas'));
+    }
 
-        $videojuegosPendientes = $usuario->videojuegos() ->wherePivot('estado', 'pendiente')->get();
-        $videojuegosJugados = $usuario->videojuegos()->wherePivot('estado', 'jugado')->get();
-        $videojuegosFavoritos = $usuario->videojuegos()->wherePivot('estado', 'favorito')->get();
-        $resenasVideojuegos = $usuario->resenasVideojuegos()
-            ->with('videojuego')
-            ->where('aprobada', true)
-            ->latest()
-            ->get()
-            ->unique('videojuego_id');
+    /**
+     * Datos de una tarjeta del perfil: total, contadores por estado (con enlace a su lista) y últimos 6 títulos.
+     */
+    private function coleccion(string $titulo, string $tabla, $relacion, string $rutaLista, string $rutaDetalle, string $campoId, \Closure $datos, array $estados): array
+    {
+        $porEstado = DB::table($tabla)->where('user_id', Auth::id())
+            ->selectRaw('estado, count(*) as n')->groupBy('estado')->pluck('n', 'estado');
 
-        return view('perfil.index', compact('usuario', 'peliculasPendientes', 'peliculasVistas', 'peliculasFavoritas', 'resenasPeliculas', 'seriesPendientes', 'seriesVistas', 'seriesFavoritas', 'resenasSeries', 'videojuegosPendientes', 'videojuegosJugados', 'videojuegosFavoritos', 'resenasVideojuegos' ));
+        return [
+            'titulo' => $titulo,
+            'total' => (int) $porEstado->sum(),
+            'ruta' => route($rutaLista),
+            'estados' => array_map(fn ($e) => [
+                'texto' => $e[1],
+                'n' => (int) ($porEstado[$e[0]] ?? 0),
+                'url' => route($rutaLista, ['tipo' => $e[2]]),
+            ], $estados),
+            'ultimos' => $relacion->orderByPivot('updated_at', 'desc')->limit(6)->get()->map(
+                fn ($m) => $datos($m) + ['url' => route($rutaDetalle, $m->{$campoId})]
+            ),
+        ];
+    }
+
+    /**
+     * Estadísticas del usuario: totales, notas, géneros favoritos y actividad por mes.
+     */
+    public function estadisticas(EstadisticasUsuario $estadisticas)
+    {
+        return view('perfil.estadisticas', ['usuario' => Auth::user(), 'datos' => $estadisticas->para(Auth::user())]);
     }
 
     /**

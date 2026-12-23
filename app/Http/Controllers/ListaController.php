@@ -8,6 +8,7 @@ use App\Models\Serie;
 use App\Models\Videojuego;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class ListaController extends Controller
 {
@@ -34,12 +35,29 @@ class ListaController extends Controller
             return $query->wherePivot('estado', 'favorito');
         }
 
-        if ($tipo === 'puntuadas') {
+        if ($tipo === 'puntuadas' || $tipo === 'puntuados') {
             return $query->whereNotNull('puntuacion')
                          ->orderByDesc('puntuacion');
         }
 
         return $query;
+    }
+
+    /**
+     * Cuántos títulos tiene el usuario en cada estado de una tabla pivote (para los contadores de las pestañas).
+     */
+    private function conteos(string $tabla): array
+    {
+        $porEstado = DB::table($tabla)->where('user_id', Auth::id())
+            ->selectRaw('estado, count(*) as n')->groupBy('estado')->pluck('n', 'estado');
+
+        return [
+            'pendientes' => (int) ($porEstado['pendiente'] ?? 0),
+            'vistas' => (int) ($porEstado['vista'] ?? 0),
+            'jugados' => (int) ($porEstado['jugado'] ?? 0),
+            'favoritos' => (int) ($porEstado['favorito'] ?? 0),
+            'puntuadas' => DB::table($tabla)->where('user_id', Auth::id())->whereNotNull('puntuacion')->count(),
+        ];
     }
 
     /**
@@ -66,9 +84,10 @@ class ListaController extends Controller
         }
 
         // Para que solo pagine 27 por página
-        $peliculas = $query->paginate(27);
+        $peliculas = $query->paginate(27)->withQueryString();
+        $conteos = $this->conteos('pelicula_user');
 
-        return view('lista.index', compact('listas', 'peliculas', 'tipo', 'listaSeleccionada'));
+        return view('lista.index', compact('listas', 'peliculas', 'tipo', 'listaSeleccionada', 'conteos'));
     }
 
     /**
@@ -93,9 +112,10 @@ class ListaController extends Controller
             });
         }
 
-        $series = $query->paginate(27);
+        $series = $query->paginate(27)->withQueryString();
+        $conteos = $this->conteos('serie_user');
 
-        return view('lista.series', compact('listas', 'series', 'tipo', 'listaSeleccionada'));
+        return view('lista.series', compact('listas', 'series', 'tipo', 'listaSeleccionada', 'conteos'));
     }
 
     /**
@@ -121,9 +141,10 @@ class ListaController extends Controller
             });
         }
 
-        $videojuegos = $query->paginate(27);
+        $videojuegos = $query->paginate(27)->withQueryString();
+        $conteos = $this->conteos('videojuego_user');
 
-        return view('lista.videojuegos', compact('listas', 'videojuegos', 'tipo', 'listaSeleccionada'));
+        return view('lista.videojuegos', compact('listas', 'videojuegos', 'tipo', 'listaSeleccionada', 'conteos'));
     }
 
     /**

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\EstrenosController;
 use App\Http\Controllers\GestorController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\ListaController;
@@ -66,6 +67,8 @@ use Illuminate\Support\Facades\Route;
         Route::get('/perfil/editar', [PerfilController::class, 'editar'])->name('editar_perfil');
         Route::put('/perfil/actualizar', [PerfilController::class, 'actualizar'])->name('actualizar_perfil');
         Route::get('/recomendaciones', [PerfilController::class, 'recomendaciones'])->name('recomendaciones');
+        Route::get('/perfil/estadisticas', [PerfilController::class, 'estadisticas'])->name('estadisticas_perfil');
+        Route::get('/proximos-estrenos', [EstrenosController::class, 'index'])->name('estrenos');
         Route::delete('/perfil/eliminar-cuenta', [PerfilController::class, 'eliminarCuenta'])->name('perfil_eliminar');
 
         //PELICULAS
@@ -81,6 +84,7 @@ use Illuminate\Support\Facades\Route;
         Route::get('/series', [SerieController::class, 'index'])->name('inicio_series');
         Route::get('/series/detalle/{id}', [SerieController::class, 'verDetallesSerie'])->name('ver_detalle_serie');
         Route::post('/serie/estado', [SerieController::class, 'guardarEstadoSerie'])->name('guardar_estado_serie');
+        Route::post('/series/{id}/episodios', [SerieController::class, 'guardarEpisodios'])->whereNumber('id')->name('guardar_episodios_serie');
         Route::post('/serie/rating', [SerieController::class, 'guardarRatingSerie'])->name('guardar_rating_serie');
         Route::get('/series/buscar', [SerieController::class, 'buscarSerie'])->name('buscar_serie');
         Route::get('/series/genero/{genero}', [SerieController::class, 'filtrarPorGenero'])->name('series_genero');

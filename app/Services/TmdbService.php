@@ -144,6 +144,31 @@ class TmdbService
         ], $this->parametrosOrden($orden, 'primary_release_date'))));
     }
 
+    /**
+     * Películas que se estrenan en los próximos meses (fecha de estreno original), las más esperadas primero.
+     */
+    public function getPeliculasProximas($page = 1, int $meses = 6): array
+    {
+        return $this->filtrarPeliculas($this->get('/discover/movie', [
+            'include_adult' => false,
+            'sort_by' => 'popularity.desc',
+            'primary_release_date.gte' => now()->toDateString(),
+            'primary_release_date.lte' => now()->addMonths($meses)->toDateString(),
+            'page' => $page,
+        ]));
+    }
+
+    // Series que empiezan a emitirse en los próximos meses
+    public function getSeriesProximas($page = 1, int $meses = 6): array
+    {
+        return $this->get('/discover/tv', [
+            'sort_by' => 'popularity.desc',
+            'first_air_date.gte' => now()->toDateString(),
+            'first_air_date.lte' => now()->addMonths($meses)->toDateString(),
+            'page' => $page,
+        ]);
+    }
+
     // Series populares
     public function getSeriesPopulares($page = 1, string $orden = 'popularidad')
     {
