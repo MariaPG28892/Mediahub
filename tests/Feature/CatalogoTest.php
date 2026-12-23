@@ -492,7 +492,7 @@ class CatalogoTest extends TestCase
         Http::assertSent(fn (Request $r) => str_contains($r->url(), 'first_air_date.desc'));
 
         $this->actingAs($usuario)->get(route('inicio_videojuegos', ['orden' => 'nota']))->assertOk();
-        Http::assertSent(fn (Request $r) => str_contains($r->url(), 'rawg.test') && str_contains($r->url(), 'ordering=-rating'));
+        Http::assertSent(fn (Request $r) => str_contains($r->url(), 'rawg.test') && str_contains($r->url(), 'metacritic=70'));
 
         $this->actingAs($usuario)->get(route('peliculas_genero', [18, 'orden' => 'fecha']))->assertOk();
         Http::assertSent(fn (Request $r) => str_contains($r->url(), 'with_genres=18') && str_contains($r->url(), 'primary_release_date.desc'));

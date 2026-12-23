@@ -102,10 +102,13 @@ class RawgServiceTest extends TestCase
 
         $peticion = fn (string $trozo) => fn (Request $r) => str_contains(urldecode($r->url()), $trozo);
 
-        Http::assertSent($peticion('ordering=-added'));
-        Http::assertSent($peticion('ordering=-rating'));
-        Http::assertSent($peticion('ordering=-released'));
-        // Por fecha no se muestran juegos que aún no han salido
-        Http::assertSent($peticion('dates=1990-01-01,' . now()->toDateString()));
+        // Populares: más añadidos en los últimos 12 meses
+        Http::assertSent(fn (Request $r) => str_contains(urldecode($r->url()), 'ordering=-added')
+            && str_contains(urldecode($r->url()), 'dates=' . now()->subYear()->toDateString() . ',' . now()->toDateString()));
+        // Nota: solo juegos con Metacritic de 70 o más
+        Http::assertSent(fn (Request $r) => str_contains(urldecode($r->url()), 'ordering=-rating')
+            && str_contains(urldecode($r->url()), 'metacritic=70,100'));
+        // Recientes: más añadidos en los últimos 3 meses
+        Http::assertSent($peticion('dates=' . now()->subMonths(3)->toDateString() . ',' . now()->toDateString()));
     }
 }
