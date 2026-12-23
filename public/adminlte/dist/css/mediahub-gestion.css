@@ -286,7 +286,8 @@
     border-radius: 6px;
 }
 
-.dataTables_wrapper .dataTables_paginate .paginate_button.current {
+.dataTables_wrapper .dataTables_paginate a.paginate_button.current,
+.dataTables_wrapper .dataTables_paginate a.paginate_button.current:hover {
     background: #00ff88 !important;
     color: #000 !important;
 }

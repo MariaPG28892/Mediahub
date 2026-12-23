@@ -123,6 +123,7 @@ html, body {
 
 .btn-primary {
     background: linear-gradient(90deg, #ff00ff, #00f6ff);
+    color: #0b0b1a; /* texto oscuro: el blanco no llegaba a 3:1 sobre el tramo cian */
     border: none;
     font-weight: bold;
     text-transform: uppercase;
