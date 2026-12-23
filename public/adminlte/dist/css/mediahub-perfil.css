@@ -1494,24 +1494,17 @@
 .perfil-stats .perfil-stat-logros:hover { background: rgba(255, 209, 102, 0.2); }
 .perfil-stats .perfil-stat-logros a:focus-visible { outline: 3px solid #00f7ff; outline-offset: 3px; }
 
-.perfil-cuenta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.perfil-cuenta form { margin: 0; }
-
-.perfil-cuenta .btn-exportar {
-    display: inline-block;
-    padding: 8px 16px;
-    font-size: 14px;
-    font-weight: 600;
-    color: #00f7ff;
-    text-decoration: none;
-    background: rgba(0, 247, 255, 0.08);
-    border: 1px solid #00f7ff;
-    border-radius: 10px;
-    transition: 0.2s ease;
-}
-
-.perfil-cuenta .btn-exportar:hover { background: rgba(0, 247, 255, 0.2); color: #fff; }
-.perfil-cuenta .btn-exportar:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.perfil-editar-container .cuenta-bloque { display: flex; flex-direction: column; gap: 12px; }
+.perfil-editar-container .cuenta-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 16px 18px; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(0, 247, 255, 0.2); border-radius: 14px; }
+.perfil-editar-container .cuenta-fila form { display: block; margin: 0; }
+.perfil-editar-container .cuenta-texto { flex: 1 1 260px; display: flex; flex-direction: column; gap: 3px; }
+.perfil-editar-container .cuenta-texto strong { font-size: 15px; color: #fff; }
+.perfil-editar-container .cuenta-texto span { font-size: 13.5px; color: #c9c9d6; }
+.perfil-editar-container .cuenta-peligro { border-color: rgba(255, 77, 109, 0.4); background: rgba(255, 0, 80, 0.06); }
+.perfil-editar-container .cuenta-peligro .btn-borrar { margin: 0; }
+.perfil-editar-container .btn-exportar { display: inline-block; padding: 8px 16px; font-size: 14px; font-weight: 600; color: #00f7ff; text-decoration: none; background: rgba(0, 247, 255, 0.08); border: 1px solid #00f7ff; border-radius: 10px; transition: 0.2s ease; }
+.perfil-editar-container .btn-exportar:hover { background: rgba(0, 247, 255, 0.2); color: #fff; }
+.perfil-editar-container .btn-exportar:focus-visible, .perfil-editar-container .btn-borrar:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 .perfil-editar-container .campo-ayuda { text-transform: none; letter-spacing: 0; font-weight: 400; color: #c9c9d6; }
 .perfil-editar-container .editar-subtitulo { margin: 40px 0 18px; padding-top: 28px; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 22px; }
@@ -1535,3 +1528,66 @@
 .logro-oculto { border-style: dashed; }
 .logro-oculto .logro-icono { filter: brightness(0) invert(1); opacity: 0.4; background: rgba(255, 255, 255, 0.1); }
 .logro-oculto .logro-texto strong { font-size: 14px; font-weight: 500; color: #b4b4c4; }
+
+/* Lápiz de editar sobre la foto */
+.perfil-container .perfil-foto { position: relative; flex: 0 0 auto; }
+.perfil-container .btn-lapiz {
+    position: absolute; right: 2px; bottom: 6px;
+    width: 42px; height: 42px; display: grid; place-items: center;
+    color: #0b0b1a; text-decoration: none;
+    background: linear-gradient(135deg, #00f7ff, #ff00ff);
+    border: 3px solid #0b0b1a; border-radius: 50%;
+    box-shadow: 0 0 16px rgba(0, 247, 255, 0.55);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.perfil-container .btn-lapiz:hover { transform: scale(1.1) rotate(-8deg); box-shadow: 0 0 22px rgba(255, 0, 255, 0.65); color: #0b0b1a; }
+.perfil-container .btn-lapiz:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .perfil-container .btn-lapiz { transition: none; } .perfil-container .btn-lapiz:hover { transform: none; } }
+@media (max-width: 768px) { .perfil-container .btn-lapiz { right: calc(50% - 72px); } }
+
+/* ===== Editar perfil v2: tarjetas por secciones ===== */
+.perfil-editar-container.editar-v2 { max-width: 1200px; margin-left: auto; margin-right: auto; padding: 0; background: none; border: 0; box-shadow: none; }
+.editar-v2 .editar-intro { margin: 0 0 22px; color: #c9c9d6; }
+.editar-v2 .editar-tarjeta {
+    margin-bottom: 22px; padding: 26px 28px;
+    background: linear-gradient(145deg, rgba(0, 247, 255, 0.06), rgba(255, 0, 255, 0.05) 60%, rgba(10, 10, 25, 0.85));
+    border: 1px solid rgba(0, 247, 255, 0.22); border-radius: 20px;
+    box-shadow: 0 0 22px rgba(0, 247, 255, 0.08);
+}
+.editar-v2 .editar-seccion {
+    margin: 6px 0 0; padding-bottom: 8px; font-size: 18px; font-weight: 700; color: #fff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.editar-v2 .editar-tarjeta-cuenta .editar-seccion { margin-bottom: 16px; }
+.editar-v2 .editar-cabecera-foto { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.editar-v2 .foto-perfil { margin: 0; flex: 0 0 auto; }
+.editar-v2 .foto-perfil img { display: block; width: 110px; height: 110px; object-fit: cover; border-radius: 50%; }
+.editar-v2 .editar-foto-accion { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.editar-v2 .editar-foto-accion strong { color: #fff; font-size: 17px; }
+.editar-v2 .btn-subir {
+    display: inline-block; margin: 0; padding: 9px 18px; font-size: 14px; font-weight: 600;
+    letter-spacing: 0; text-transform: none; color: #00f7ff; cursor: pointer;
+    background: rgba(0, 247, 255, 0.08); border: 1px solid #00f7ff; border-radius: 10px; transition: 0.2s ease;
+}
+.editar-v2 .btn-subir:hover { background: rgba(0, 247, 255, 0.2); color: #fff; }
+.editar-v2 .editar-foto-accion:focus-within .btn-subir { outline: 3px solid #fff; outline-offset: 3px; }
+.editar-v2 .visualmente-oculto { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.editar-v2 .campo-ayuda { text-transform: none; letter-spacing: 0; font-weight: 400; color: #c9c9d6; font-size: 13px; }
+.editar-v2 label .campo-ayuda { float: right; }
+.editar-v2 input:focus, .editar-v2 textarea:focus { border-color: #00f7ff; box-shadow: 0 0 0 3px rgba(0, 247, 255, 0.2); outline: none; }
+@media (max-width: 640px) { .editar-v2 .editar-tarjeta { padding: 20px 16px; } .editar-v2 .editar-cabecera-foto { flex-direction: column; text-align: center; } .editar-v2 .editar-foto-accion { align-items: center; } }
+.editar-v2 .editar-columnas { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0 24px; align-items: start; }
+.editar-v2 .editar-lado { min-width: 0; }
+.editar-v2 .editar-lado .editar-tarjeta form, .editar-v2 form.editar-tarjeta { margin-bottom: 22px; }
+.editar-v2 .editar-lado form.editar-tarjeta { grid-template-columns: 1fr; }
+@media (max-width: 980px) { .editar-v2 .editar-columnas { grid-template-columns: 1fr; } }
+.perfil-editar-container.editar-v2 { margin-top: 70px; padding: 30px 30px 10px; }
+.editar-v2 h2 { text-align: left; margin: 0 0 6px; }
+.editar-v2 .editar-intro { text-align: left; }
+.editar-v2 .cuenta-peligro .btn-borrar {
+    padding: 8px 16px; font-size: 14px; font-weight: 600; color: #ff4d6d; cursor: pointer;
+    background: rgba(255, 0, 80, 0.1); border: 1px solid rgba(255, 77, 109, 0.6); border-radius: 10px;
+}
+.editar-v2 .cuenta-peligro .btn-borrar:hover { background: #ff4d6d; color: #0b0b1a; box-shadow: 0 0 12px rgba(255, 77, 109, 0.5); }
+@media (max-width: 768px) { .perfil-editar-container.editar-v2 { margin: 70px 0 0; padding: 18px 14px 6px; } }
+.editar-v2 .editar-volver { width: auto; align-self: flex-start; }

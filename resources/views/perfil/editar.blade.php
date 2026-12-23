@@ -6,26 +6,35 @@
     <link rel="stylesheet" href="{{ asset('adminlte/dist/css/mediahub-perfil.css') }}">
 @endsection
 
-@section('content')
-    <div class="perfil-editar-container">
-        <a href="{{ route('perfil_usuario') }}" class="btn-editar editar-volver">
-            ← Volver al perfil
-        </a>
-        <h2>Editar perfil</h2>
-        {{--FOTO--}}
-        <div class="foto-perfil">
-            <img alt="Foto de perfil de {{ $usuario->name }}" src="{{ $usuario->foto ? Storage::url($usuario->foto) : Storage::url('default.png') }}">
-        </div>
+@section('scripts')
+    <script src="{{ asset('assets/js/pages/perfil/editar.js') }}" defer></script>
+@endsection
 
-        {{-- FORMULARIO PARA ACTUALIZAR EL PERFIL --}}
-        <form action="{{ route('actualizar_perfil') }}" method="POST" enctype="multipart/form-data">
+@section('content')
+    <div class="perfil-editar-container editar-v2">
+        <a href="{{ route('perfil_usuario') }}" class="btn-editar editar-volver">← Volver al perfil</a>
+        <h2>Editar perfil</h2>
+        <p class="editar-intro">Cambia cómo te ven los demás y gestiona tu cuenta.</p>
+
+        <div class="editar-columnas">
+        {{-- PERFIL --}}
+        <form action="{{ route('actualizar_perfil') }}" method="POST" enctype="multipart/form-data" class="editar-tarjeta">
             @csrf
             @method('PUT')
 
-            <div class="campo campo-ancho">
-                <label for="foto">Cambiar foto</label>
-                <input type="file" id="foto" name="foto" accept="image/*">
+            <div class="editar-cabecera-foto campo-ancho">
+                <div class="foto-perfil">
+                    <img id="editar-foto-img" alt="Foto de perfil de {{ $usuario->name }}" src="{{ $usuario->foto ? Storage::url($usuario->foto) : Storage::url('default.png') }}">
+                </div>
+                <div class="editar-foto-accion">
+                    <strong>Foto de perfil</strong>
+                    <label for="foto" class="btn-subir">Elegir imagen</label>
+                    <input type="file" id="foto" name="foto" accept="image/*" class="visualmente-oculto">
+                    <span id="editar-foto-nombre" class="campo-ayuda">JPG o PNG, se mostrará en círculo.</span>
+                </div>
             </div>
+
+            <h3 class="editar-seccion campo-ancho">Datos personales</h3>
 
             <div class="campo">
                 <label for="name">Nombre</label>
@@ -47,9 +56,11 @@
                 <input type="text" id="telefono" name="telefono" value="{{ old('telefono', $usuario->telefono) }}">
             </div>
 
+            <h3 class="editar-seccion campo-ancho">Sobre ti</h3>
+
             <div class="campo campo-ancho">
-                <label for="frase">Frase del perfil <span class="campo-ayuda">(máx. 100 caracteres)</span></label>
-                <input type="text" id="frase" name="frase" maxlength="100" placeholder="Ej. Cinéfilo de domingo y jugador de noche" value="{{ old('frase', $usuario->frase) }}">
+                <label for="frase">Frase del perfil <span class="campo-ayuda" id="contador-frase"></span></label>
+                <input type="text" id="frase" name="frase" maxlength="100" data-contador="contador-frase" placeholder="Ej. Cinéfilo de domingo y jugador de noche" value="{{ old('frase', $usuario->frase) }}">
             </div>
 
             <div class="campo campo-ancho">
@@ -57,16 +68,16 @@
                 <textarea id="biografia" name="biografia">{{ old('biografia', $usuario->biografia) }}</textarea>
             </div>
 
-            <button type="submit" class="editar-guardar">
-                Guardar cambios
-            </button>
+            <button type="submit" class="editar-guardar">Guardar cambios</button>
         </form>
 
-        {{-- CAMBIAR CONTRASEÑA --}}
-        <h2 class="editar-subtitulo">Cambiar contraseña</h2>
-        <form action="{{ route('cambiar_contrasena') }}" method="POST" autocomplete="off">
+        <div class="editar-lado">
+        {{-- SEGURIDAD --}}
+        <form action="{{ route('cambiar_contrasena') }}" method="POST" autocomplete="off" class="editar-tarjeta">
             @csrf
             @method('PUT')
+
+            <h3 class="editar-seccion campo-ancho">Cambiar contraseña</h3>
 
             <div class="campo campo-ancho">
                 <label for="password_actual">Contraseña actual</label>
@@ -83,9 +94,34 @@
                 <input type="password" id="password_confirmation" name="password_confirmation" minlength="6" autocomplete="new-password" required>
             </div>
 
-            <button type="submit" class="editar-guardar">
-                Cambiar contraseña
-            </button>
+            <button type="submit" class="editar-guardar">Cambiar contraseña</button>
         </form>
+
+        {{-- TU CUENTA --}}
+        <section class="editar-tarjeta editar-tarjeta-cuenta" aria-labelledby="titulo-cuenta">
+            <h3 class="editar-seccion" id="titulo-cuenta">Tu cuenta</h3>
+            <div class="cuenta-bloque">
+                <div class="cuenta-fila">
+                    <div class="cuenta-texto">
+                        <strong>Descargar mis datos</strong>
+                        <span>Un archivo JSON con tu perfil, tus listas, reseñas y todo lo que has marcado.</span>
+                    </div>
+                    <a href="{{ route('exportar_datos') }}" class="btn-exportar">Descargar</a>
+                </div>
+                <div class="cuenta-fila cuenta-peligro">
+                    <div class="cuenta-texto">
+                        <strong>Eliminar cuenta</strong>
+                        <span>Se borrarán tu perfil y todos tus datos. Esta acción no se puede deshacer.</span>
+                    </div>
+                    <form action="{{ route('perfil_eliminar') }}" method="POST" onsubmit="return confirm('¿Seguro que quieres eliminar tu cuenta? Esta acción no se puede deshacer.')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn-borrar">Eliminar cuenta</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+        </div>
+        </div>
     </div>
 @endsection

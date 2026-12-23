@@ -12,6 +12,9 @@
         <div class="perfil-card">
             <div class="perfil-foto">
                 <img alt="Foto de perfil de {{ $usuario->name }}" src="{{ $usuario->foto ? Storage::url($usuario->foto) : Storage::url('default.png') }}">
+                <a href="{{ route('editar_perfil') }}" class="btn-lapiz" aria-label="Editar perfil" title="Editar perfil">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                </a>
             </div>
 
             <div class="perfil-info">
@@ -35,7 +38,6 @@
                     <p>{{ $usuario->biografia }}</p>
                 @endif
                 <nav class="perfil-acciones" aria-label="Acciones del perfil">
-                    <a href="{{ route('editar_perfil') }}" class="btn-editar">Editar perfil</a>
                     <a href="{{ route('recomendaciones') }}" class="btn-recomendaciones">Recomendaciones</a>
                     <a href="{{ route('estadisticas_perfil') }}" class="btn-recomendaciones">Estadísticas</a>
 
@@ -182,17 +184,5 @@
             </ol>
         </section>
     @endif
-
-    <div class="perfil-cuenta">
-        <a href="{{ route('exportar_datos') }}" class="btn-exportar">Descargar mis datos</a>
-        <form action="{{ route('perfil_eliminar') }}" method="POST" onsubmit="return confirm('¿Seguro que quieres eliminar tu cuenta? Esta acción no se puede deshacer.')">
-            @csrf
-            @method('DELETE')
-
-            <button type="submit" class="btn-borrar">
-                Eliminar cuenta
-            </button>
-        </form>
-    </div>
     </div>
 @endsection

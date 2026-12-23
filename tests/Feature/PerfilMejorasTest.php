@@ -108,10 +108,11 @@ class PerfilMejorasTest extends TestCase
             ->assertSee('name="frase"', false)->assertSee('name="password_actual"', false);
     }
 
-    public function test_el_perfil_ofrece_descargar_los_datos(): void
+    public function test_editar_perfil_ofrece_descargar_los_datos_y_eliminar_la_cuenta(): void
     {
-        $this->actingAs($this->usuario())->get(route('perfil_usuario'))->assertOk()
-            ->assertSee('href="' . route('exportar_datos') . '"', false)->assertSee('Descargar mis datos');
+        $this->actingAs($this->usuario())->get(route('editar_perfil'))->assertOk()
+            ->assertSee('href="' . route('exportar_datos') . '"', false)->assertSee('Descargar mis datos')
+            ->assertSee('action="' . route('perfil_eliminar') . '"', false);
     }
 
     public function test_la_exportacion_es_un_json_con_los_datos_del_usuario_y_nada_de_otros(): void
