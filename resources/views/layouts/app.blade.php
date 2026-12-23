@@ -5,6 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>@yield('title', 'MediaHub')</title>
+        <meta name="description" content="@yield('description', 'MediaHub: descubre películas, series y videojuegos, puntúalos, escribe reseñas y organiza tus listas.')">
+        <meta name="theme-color" content="#0b0b14">
         <link rel="icon" href="{{ Storage::url('favicon.ico') }}">
         <link rel="stylesheet" href="{{ asset('adminlte/dist/css/mediahub-layouts.css') }}">
         <link rel="stylesheet" href="{{ asset('adminlte/dist/css/mediahub-login.css') }}">

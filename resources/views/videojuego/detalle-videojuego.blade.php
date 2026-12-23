@@ -66,7 +66,7 @@
                     {{-- DESCRIPCIÓN --}}
                     <p class="detalle-media-label">Descripción</p>
                     <p class="detalle-media-text">
-                        {!! $juego['description_raw'] ?? 'Sin descripción' !!}
+                        {!! nl2br(e($juego['description_raw'] ?? 'Sin descripción')) !!}
                     </p>
                     {{-- GÉNEROS --}}
                     <p class="detalle-media-label">Géneros</p>
