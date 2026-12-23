@@ -6,7 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class Lista extends Model
 {
-    protected $fillable = ['user_id', 'nombre', 'tipo'];
+    protected $fillable = ['user_id', 'nombre', 'tipo', 'publica'];
+
+    protected $casts = ['publica' => 'boolean'];
 
     //Relación muchos a muchos con tabla pivote, guardo la fechas de creación y modificación
     public function usuario()

@@ -110,4 +110,16 @@ class User extends Authenticatable
     {
         return $this->hasMany(EpisodioVisto::class);
     }
+
+    // Usuarios a los que sigue
+    public function siguiendo()
+    {
+        return $this->belongsToMany(User::class, 'seguidores', 'seguidor_id', 'seguido_id')->withTimestamps();
+    }
+
+    // Usuarios que le siguen
+    public function seguidores()
+    {
+        return $this->belongsToMany(User::class, 'seguidores', 'seguido_id', 'seguidor_id')->withTimestamps();
+    }
 }

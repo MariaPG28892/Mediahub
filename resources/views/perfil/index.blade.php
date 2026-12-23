@@ -32,6 +32,7 @@
                     @endif
                     <li class="perfil-stat-logros"><a href="{{ route('logros_perfil') }}"><span aria-hidden="true">🏆</span> <strong>{{ collect($logros)->where('conseguido', true)->count() }}/{{ count($logros) }}</strong> logros</a></li>
                     <li class="perfil-stat-estadisticas"><a href="{{ route('estadisticas_perfil') }}"><span aria-hidden="true">📊</span> Estadísticas</a></li>
+                    <li class="perfil-stat-estadisticas"><a href="{{ route('usuarios_buscar', ['vista' => 'seguidores']) }}"><span aria-hidden="true">👥</span> {{ $usuario->seguidores()->count() }} seguidores · {{ $usuario->siguiendo()->count() }} siguiendo</a></li>
                 </ul>
 
                 @if($usuario->biografia)

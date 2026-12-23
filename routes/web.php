@@ -15,6 +15,8 @@ use App\Http\Controllers\ResenaVideojuegoController;
 use App\Http\Controllers\VideojuegoController;
 use App\Http\Controllers\VotoResenaController;
 use App\Http\Controllers\PerfilPublicoController;
+use App\Http\Controllers\SeguidorController;
+use App\Http\Controllers\UsuariosController;
 use App\Http\Controllers\DenunciaResenaController;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
@@ -71,6 +73,9 @@ use Illuminate\Support\Facades\Route;
         //PERFIL
         Route::get('/perfil', [PerfilController::class, 'index'])->name('perfil_usuario');
         Route::get('/usuarios/{id}', [PerfilPublicoController::class, 'mostrar'])->whereNumber('id')->name('perfil_publico');
+        Route::get('/usuarios', [UsuariosController::class, 'index'])->name('usuarios_buscar');
+        Route::post('/usuarios/{id}/seguir', [SeguidorController::class, 'seguir'])->whereNumber('id')->middleware('throttle:30,1')->name('seguir_usuario');
+        Route::delete('/usuarios/{id}/seguir', [SeguidorController::class, 'dejarDeSeguir'])->whereNumber('id')->middleware('throttle:30,1')->name('dejar_seguir_usuario');
         Route::get('/perfil/editar', [PerfilController::class, 'editar'])->name('editar_perfil');
         Route::put('/perfil/actualizar', [PerfilController::class, 'actualizar'])->name('actualizar_perfil');
         Route::get('/recomendaciones', [PerfilController::class, 'recomendaciones'])->name('recomendaciones');
@@ -140,6 +145,7 @@ use Illuminate\Support\Facades\Route;
         Route::post('/mis-listas', [ListaController::class, 'crearLista'])->name('crear_lista');
         Route::delete('/lista/{lista}/{tipo}/{id}', [ListaController::class, 'editarLista'])->name('editar_lista');
         Route::delete('/listas/{lista}', [ListaController::class, 'eliminarLista'])->name('eliminar_lista');
+        Route::patch('/listas/{lista}/visibilidad', [ListaController::class, 'cambiarVisibilidad'])->whereNumber('lista')->name('lista_visibilidad');
 
     });
 

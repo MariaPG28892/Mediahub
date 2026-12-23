@@ -18,6 +18,18 @@
                     <p class="perfil-frase">“{{ $usuario->frase }}”</p>
                 @endif
                 <p class="perfil-meta">Miembro desde {{ $usuario->created_at->locale('es')->translatedFormat('F \d\e Y') }}</p>
+                <p class="perfil-meta seguimiento-cifras"><strong>{{ $numSeguidores }}</strong> {{ $numSeguidores === 1 ? 'seguidor' : 'seguidores' }} · <strong>{{ $numSiguiendo }}</strong> siguiendo</p>
+                @if($loSigo)
+                    <form method="POST" action="{{ route('dejar_seguir_usuario', $usuario->id) }}" class="seguimiento-form">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="btn-seguir btn-seguir-activo" aria-label="Dejar de seguir a {{ $usuario->nombre_usuario }}"><i class="fas fa-user-check" aria-hidden="true"></i> Siguiendo</button>
+                    </form>
+                @else
+                    <form method="POST" action="{{ route('seguir_usuario', $usuario->id) }}" class="seguimiento-form">
+                        @csrf
+                        <button type="submit" class="btn-seguir" aria-label="Seguir a {{ $usuario->nombre_usuario }}"><i class="fas fa-user-plus" aria-hidden="true"></i> Seguir</button>
+                    </form>
+                @endif
 
                 @if($esPublico)
                     <ul class="perfil-stats" aria-label="Resumen de su actividad">
@@ -59,6 +71,34 @@
                 @endif
             @endforeach
 
+            @if($listas && $listas->isNotEmpty())
+                <section class="perfil-seccion" aria-labelledby="titulo-listas-publicas">
+                    <div class="cabecera-seccion"><h3 id="titulo-listas-publicas">Listas</h3></div>
+                    <div class="publico-listas">
+                        @foreach($listas as $l)
+                            <article class="publico-lista">
+                                <header>
+                                    <strong>{{ $l['nombre'] }}</strong>
+                                    <span class="publico-resena-tipo">{{ $l['tipo'] }}</span>
+                                    <span class="publico-lista-total">{{ $l['total'] }} {{ $l['total'] === 1 ? 'título' : 'títulos' }}</span>
+                                </header>
+                                @if($l['items']->isNotEmpty())
+                                    <ul class="coleccion-tira publico-tira">
+                                        @foreach($l['items'] as $t)
+                                            <li><a href="{{ $t['url'] }}" title="{{ $t['titulo'] }}"><img alt="Póster de {{ $t['titulo'] }}" loading="lazy" src="{{ $t['poster'] }}"></a></li>
+                                        @endforeach
+                                    </ul>
+                                @else
+                                    <p class="publico-lista-vacia">Esta lista todavía está vacía.</p>
+                                @endif
+                            </article>
+                        @endforeach
+                    </div>
+                </section>
+            @elseif($hayListasPublicas)
+                <p class="perfil-privado"><i class="fas fa-list" aria-hidden="true"></i> {{ $usuario->nombre_usuario }} tiene listas públicas. <span>Síguele para verlas.</span></p>
+            @endif
+
             @if($datos['resenas']->isNotEmpty())
                 <section class="perfil-seccion" aria-labelledby="titulo-resenas-publicas">
                     <div class="cabecera-seccion"><h3 id="titulo-resenas-publicas">Reseñas</h3></div>
@@ -95,7 +135,7 @@
                 </section>
             @endif
 
-            @if($datos['favoritos'][0]['items']->isEmpty() && $datos['favoritos'][1]['items']->isEmpty() && $datos['favoritos'][2]['items']->isEmpty() && $datos['resenas']->isEmpty())
+            @if($datos['favoritos'][0]['items']->isEmpty() && $datos['favoritos'][1]['items']->isEmpty() && $datos['favoritos'][2]['items']->isEmpty() && $datos['resenas']->isEmpty() && $datos['logrosConseguidos']->isEmpty() && (! $listas || $listas->isEmpty()) && ! $hayListasPublicas)
                 <p class="perfil-privado">Todavía no hay nada que mostrar en este perfil.</p>
             @endif
         @endif

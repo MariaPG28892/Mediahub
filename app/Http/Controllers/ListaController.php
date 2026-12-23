@@ -196,6 +196,19 @@ class ListaController extends Controller
     }
 
     /**
+     * Cambia una lista propia entre pública (la ven quienes te siguen) y privada (solo tú).
+     */
+    public function cambiarVisibilidad($id)
+    {
+        $lista = Lista::where('id', $id)->where('user_id', Auth::id())->firstOrFail();
+        $lista->update(['publica' => ! $lista->publica]);
+
+        return back()->with('success', $lista->publica
+            ? 'La lista ahora es pública: la verán quienes te siguen.'
+            : 'La lista ahora es privada: solo la ves tú.');
+    }
+
+    /**
      * Función de elomina la lista reutilizable, con redirección a la lista de pendientes que no podría se borrada, si el usuario
      * decide borrar una lista personalizada
      */

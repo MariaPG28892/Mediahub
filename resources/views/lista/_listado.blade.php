@@ -63,12 +63,25 @@
         </h3>
 
         @if($estaEnLista)
-            <form action="{{ route('eliminar_lista', $tipo) }}" method="POST" onsubmit="return confirm('¿Seguro que quieres borrar esta lista?')">
-                @csrf
-                @method('DELETE')
-                <input type="hidden" name="modulo" value="{{ $cfg['modulo'] }}">
-                <button type="submit" class="btn-borrar">Borrar lista</button>
-            </form>
+            <div class="lista-acciones">
+                @if($listaActual)
+                    <form action="{{ route('lista_visibilidad', $listaActual->id) }}" method="POST" class="lista-visibilidad">
+                        @csrf
+                        @method('PATCH')
+                        <span class="lista-visibilidad-estado {{ $listaActual->publica ? 'es-publica' : '' }}">
+                            <i class="fas {{ $listaActual->publica ? 'fa-globe' : 'fa-lock' }}" aria-hidden="true"></i>
+                            {{ $listaActual->publica ? 'Pública: la ven quienes te siguen' : 'Privada: solo tú' }}
+                        </span>
+                        <button type="submit" class="btn-editar">{{ $listaActual->publica ? 'Hacerla privada' : 'Hacerla pública' }}</button>
+                    </form>
+                @endif
+                <form action="{{ route('eliminar_lista', $tipo) }}" method="POST" onsubmit="return confirm('¿Seguro que quieres borrar esta lista?')">
+                    @csrf
+                    @method('DELETE')
+                    <input type="hidden" name="modulo" value="{{ $cfg['modulo'] }}">
+                    <button type="submit" class="btn-borrar">Borrar lista</button>
+                </form>
+            </div>
         @endif
     </div>
 

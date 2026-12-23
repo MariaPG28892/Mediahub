@@ -33,6 +33,27 @@ class PerfilPublico
         ];
     }
 
+    /** Listas que el usuario ha marcado como públicas, con hasta 8 títulos de cada una. */
+    public function listasPublicas(User $usuario): Collection
+    {
+        $tipos = [
+            'pelicula' => ['Película', 'peliculas', fn ($m) => ['titulo' => $m->titulo, 'poster' => $m->poster_url, 'url' => route('ver_detalle_pelicula', $m->tmdb_id)]],
+            'serie' => ['Serie', 'series', fn ($m) => ['titulo' => $m->titulo, 'poster' => 'https://image.tmdb.org/t/p/w500' . $m->poster, 'url' => route('ver_detalle_serie', $m->tmdb_id)]],
+            'videojuego' => ['Videojuego', 'videojuegos', fn ($m) => ['titulo' => $m->nombre, 'poster' => $m->poster ?: asset('img/no-image.png'), 'url' => route('ver_detalle_videojuego', $m->rawg_id)]],
+        ];
+
+        return $usuario->listas()->where('publica', true)->orderBy('nombre')->get()->map(function ($lista) use ($tipos) {
+            [$etiqueta, $relacion, $mapa] = $tipos[$lista->tipo] ?? $tipos['pelicula'];
+
+            return [
+                'nombre' => $lista->nombre,
+                'tipo' => $etiqueta,
+                'total' => $lista->$relacion()->count(),
+                'items' => $lista->$relacion()->limit(8)->get()->map($mapa),
+            ];
+        });
+    }
+
     /** Hasta 6 favoritos de cada tipo, los últimos tocados primero. */
     private function favoritos(User $usuario): array
     {

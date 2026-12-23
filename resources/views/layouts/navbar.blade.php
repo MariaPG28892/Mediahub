@@ -12,6 +12,7 @@
             <a href="{{route('inicio_series')}}" class="nav-link {{ request()->routeIs('inicio_series', 'ver_detalle_serie') ? 'active' : '' }}" @if(request()->routeIs('inicio_series', 'ver_detalle_serie')) aria-current="page" @endif>Series</a>
             <a href="{{route('inicio_videojuegos')}}" class="nav-link {{ request()->routeIs('inicio_videojuegos', 'ver_detalle_videojuego') ? 'active' : '' }}" @if(request()->routeIs('inicio_videojuegos', 'ver_detalle_videojuego')) aria-current="page" @endif>Videojuegos</a>
             <a href="{{route('estrenos')}}" class="nav-link {{ request()->routeIs('estrenos') ? 'active' : '' }}" @if(request()->routeIs('estrenos')) aria-current="page" @endif>Estrenos</a>
+            <a href="{{ route('usuarios_buscar') }}" class="nav-link {{ request()->routeIs('usuarios_buscar', 'perfil_publico') ? 'active' : '' }}" @if(request()->routeIs('usuarios_buscar', 'perfil_publico')) aria-current="page" @endif>Comunidad</a>
         </div>
 
         <div class="navbar-derecha">

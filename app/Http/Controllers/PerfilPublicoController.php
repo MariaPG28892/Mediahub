@@ -21,10 +21,19 @@ class PerfilPublicoController extends Controller
         $esPublico = (bool) $usuario->perfil_publico;
         $puedeVerTodo = $esPublico || in_array(Auth::user()->role, ['admin', 'gestor'], true);
 
+        $loSigo = Auth::user()->siguiendo()->where('users.id', $usuario->id)->exists();
+        // Las listas públicas solo las ven quienes siguen al usuario (y nunca las privadas)
+        $puedeVerListas = $loSigo && $puedeVerTodo;
+
         return view('perfil.publico', [
             'usuario' => $usuario,
             'esPublico' => $esPublico,
             'datos' => $puedeVerTodo ? $servicio->datos($usuario) : null,
+            'numSeguidores' => $usuario->seguidores()->count(),
+            'numSiguiendo' => $usuario->siguiendo()->count(),
+            'loSigo' => $loSigo,
+            'listas' => $puedeVerListas ? $servicio->listasPublicas($usuario) : null,
+            'hayListasPublicas' => ! $puedeVerListas && $puedeVerTodo && $usuario->listas()->where('publica', true)->exists(),
         ]);
     }
 }
