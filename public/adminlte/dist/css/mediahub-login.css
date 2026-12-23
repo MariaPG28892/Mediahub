@@ -167,3 +167,298 @@ a:hover {
     margin-bottom: 8px;
     display: block;
 }
+/* ===== REDISEÑO: pantalla de login (dos paneles) ===== */
+.login-body-split {
+    height: auto;
+    min-height: 100%;
+    display: block;
+    background:
+        radial-gradient(circle at 12% 18%, rgba(0, 246, 255, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(255, 0, 255, 0.16), transparent 45%),
+        #05050f;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+.login-split {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+}
+
+/* panel de marca */
+.login-marca {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 8%;
+}
+
+.login-marca-eyebrow {
+    margin: 0 0 12px;
+    color: #ff6bff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+}
+
+.login-marca-titulo {
+    margin: 0 0 18px;
+    font-size: clamp(44px, 7vw, 84px);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    background: linear-gradient(90deg, #00f6ff, #ff00ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 18px rgba(0, 246, 255, 0.35));
+}
+
+.login-marca-lema {
+    max-width: 480px;
+    margin: 0 0 28px;
+    color: #d5d9e6;
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+.login-marca-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.login-marca-chips li {
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid currentColor;
+}
+
+.chip-cian { color: #00f6ff; }
+.chip-magenta { color: #ff6bff; }
+.chip-verde { color: #00ff88; }
+
+/* panel del formulario */
+.login-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 6%;
+}
+
+.login-card.mediahub-card {
+    max-width: 440px;
+    padding: 36px 32px 28px;
+    border: 1px solid rgba(255, 0, 255, 0.55);
+    border-radius: 24px;
+    background: linear-gradient(160deg, rgba(20, 14, 40, 0.95), rgba(8, 8, 20, 0.97));
+    box-shadow: 0 0 40px rgba(255, 0, 255, 0.22), 0 0 80px rgba(0, 246, 255, 0.08);
+}
+
+.login-card-titulo {
+    margin: 0 0 6px;
+    color: #fff;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.login-card-sub {
+    margin: 0 0 24px;
+    color: #b8c0d0;
+    font-size: 14px;
+}
+
+.login-campo {
+    margin-bottom: 18px;
+}
+
+.login-campo label {
+    display: block;
+    margin-bottom: 6px;
+    color: #8feeff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.login-card .form-control {
+    width: 100%;
+    margin-bottom: 0 !important;
+    padding: 13px 14px;
+    font-size: 15px;
+    border-radius: 12px;
+}
+
+.login-password {
+    position: relative;
+}
+
+.login-password .form-control {
+    padding-right: 92px;
+}
+
+.login-ver {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: rgba(0, 246, 255, 0.14);
+    color: #00f6ff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.login-ver:hover {
+    background: rgba(0, 246, 255, 0.28);
+}
+
+.login-card .alert-danger {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border: 1px solid rgba(255, 120, 60, 0.5);
+    border-radius: 10px;
+    background: rgba(255, 77, 0, 0.1);
+    color: #ff9a6b;
+    font-size: 14px;
+}
+
+.login-card .alert-success {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(0, 255, 136, 0.1);
+    border: 1px solid rgba(0, 255, 136, 0.4);
+    color: #00ff88;
+    font-size: 14px;
+}
+
+.login-entrar {
+    width: 100%;
+    margin-top: 6px;
+    padding: 14px 18px;
+    font-size: 16px;
+    border-radius: 12px;
+}
+
+.login-entrar:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.login-registro {
+    margin: 22px 0 0;
+    text-align: center;
+    color: #b8c0d0;
+    font-size: 14px;
+}
+
+.login-registro a {
+    font-weight: 700;
+}
+
+@media (max-width: 860px) {
+    .login-split {
+        grid-template-columns: 1fr;
+    }
+
+    .login-marca {
+        padding: 40px 24px 8px;
+        text-align: center;
+        align-items: center;
+    }
+
+    .login-marca-lema {
+        display: none;
+    }
+
+    .login-marca-eyebrow {
+        font-size: 11px;
+    }
+
+    .login-marca-titulo {
+        font-size: clamp(38px, 12vw, 56px);
+        margin-bottom: 16px;
+    }
+
+    .login-marca-chips {
+        justify-content: center;
+    }
+
+    .login-panel {
+        padding: 24px 16px 40px;
+    }
+}
+
+/* registro: misma estructura que el login, con el formulario en dos columnas */
+.login-card.registro-card {
+    max-width: 600px;
+}
+
+.registro-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 18px;
+}
+
+.registro-form .registro-enviar {
+    grid-column: 1 / -1;
+}
+
+.registro-form .login-campo {
+    margin-bottom: 16px;
+}
+
+.login-ayuda {
+    display: block;
+    margin-top: 5px;
+    color: #b8c0d0;
+    font-size: 12px;
+}
+
+.registro-card .login-campo .alert-danger {
+    margin: 8px 0 0;
+    padding: 8px 12px;
+    font-size: 13px;
+}
+
+@media (max-width: 640px) {
+    .registro-form {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* botón principal del login y del registro: más sobrio */
+.login-card .login-entrar {
+    background: linear-gradient(135deg, #00f6ff, #9b6bff);
+    color: #0b0b1a;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0, 246, 255, 0.22);
+    transition: filter 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.login-card .login-entrar:hover:not(:disabled),
+.login-card .login-entrar:focus-visible {
+    transform: translateY(-1px) scale(1);
+    filter: brightness(1.08);
+    box-shadow: 0 6px 22px rgba(155, 107, 255, 0.4);
+}
+
+.login-card .login-entrar:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}

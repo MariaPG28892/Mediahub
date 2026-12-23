@@ -91,6 +91,16 @@ class LoginTest extends TestCase
             ->assertSee('assets/js/pages/login/login.js', false);
     }
 
+    public function test_el_formulario_de_login_tiene_etiquetas_visibles_y_un_unico_h1(): void
+    {
+        $html = $this->get(route('login'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('<label for="login-email">', $html);
+        $this->assertStringContainsString('<label for="login-password">', $html);
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertStringContainsString('id="ver-password"', $html);
+    }
+
     public function test_pasado_un_minuto_se_puede_volver_a_intentar(): void
     {
         $user = $this->usuario();

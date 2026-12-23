@@ -25,3 +25,20 @@ document.addEventListener('DOMContentLoaded', function () {
         cuenta.textContent = segundos;
     }, 250);
 });
+
+// Botón "Mostrar / Ocultar" de la contraseña.
+document.addEventListener('DOMContentLoaded', function () {
+    var boton = document.getElementById('ver-password');
+    var campo = document.getElementById('login-password');
+
+    if (!boton || !campo) {
+        return;
+    }
+
+    boton.addEventListener('click', function () {
+        var visible = campo.type === 'text';
+        campo.type = visible ? 'password' : 'text';
+        boton.textContent = visible ? 'Mostrar' : 'Ocultar';
+        boton.setAttribute('aria-pressed', visible ? 'false' : 'true');
+    });
+});

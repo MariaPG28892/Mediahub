@@ -40,6 +40,16 @@ class RegistroTest extends TestCase
             ->assertSee('name="password_confirmation"', false);
     }
 
+
+    public function test_cada_campo_del_registro_tiene_su_etiqueta_y_hay_un_unico_h1(): void
+    {
+        $html = $this->get(route('registro'))->assertOk()->getContent();
+
+        foreach (['name', 'nombre_usuario', 'fecha_nacimiento', 'email', 'password', 'password_confirmation'] as $campo) {
+            $this->assertStringContainsString('<label for="' . $campo . '">', $html, "Falta la etiqueta de $campo");
+        }
+        $this->assertSame(1, substr_count($html, '<h1'));
+    }
     public function test_un_registro_correcto_guarda_todos_los_datos_y_cifra_la_contrasena(): void
     {
         $this->registrar()->assertRedirect(route('inicio'))->assertSessionHas('mensaje');

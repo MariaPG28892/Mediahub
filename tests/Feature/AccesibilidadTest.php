@@ -52,8 +52,8 @@ class AccesibilidadTest extends TestCase
         foreach ($labels[1] as $campo) {
             $this->assertStringContainsString('id="' . $campo . '"', $html, "El campo $campo no tiene id");
         }
-        $this->assertStringContainsString('<main class="login-wrapper"', $html);
-        $this->assertStringContainsString('role="heading" aria-level="1"', $html);
+        $this->assertStringContainsString('<main class="login-split"', $html);
+        $this->assertStringContainsString('<h1 ', $html);
     }
 
     public function test_los_campos_de_editar_perfil_tienen_etiqueta(): void
