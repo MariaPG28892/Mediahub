@@ -327,7 +327,8 @@
     border: 1px solid #00f7ff;
     padding: 8px 10px;
     border-radius: 8px;
-    width: 220px;   
+    width: 320px;
+    max-width: 100%;   
     font-size: 14px;
     outline: none;
 }
