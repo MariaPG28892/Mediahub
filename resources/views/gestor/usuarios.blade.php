@@ -24,7 +24,7 @@
                     <div class="resena-card gestor-card">
                         {{-- INFORMACIÓN USUARIO --}}
                         <div class="resena-info gestor-user">
-                            <img src="{{ $user->foto ? Storage::url($user->foto) : Storage::url('default.png') }}" class="gestor-avatar">
+                            <img loading="lazy" src="{{ $user->foto ? Storage::url($user->foto) : Storage::url('default.png') }}" class="gestor-avatar">
                             <div class="gestor-user-text">
                                 <strong>{{ $user->nombre_usuario }}</strong>
                                 <small class="gestor-subtext">
@@ -88,6 +88,10 @@
             @empty
                 <p style="color:white;">No hay usuarios.</p>
             @endforelse
+        </div>
+
+        <div class="d-flex justify-content-center mt-3">
+            {{ $usuarios->links('pagination::bootstrap-4') }}
         </div>
     </div>
 @endsection

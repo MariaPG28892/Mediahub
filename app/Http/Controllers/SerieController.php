@@ -9,7 +9,6 @@ use App\Models\Genero;
 use App\Services\TmdbService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Carbon\Carbon;
 
@@ -22,11 +21,8 @@ class SerieController extends Controller
      */
     private function guardarSerieDesdeTmdb($tmdbId)
     {
-        $data = cache()->remember("serie_{$tmdbId}", 3600, function () use ($tmdbId) {
-            return Http::withToken(config('services.tmdb.token'))
-                ->get("https://api.themoviedb.org/3/tv/$tmdbId")
-                ->json();
-        });
+        $data = app(TmdbService::class)->getSerie($tmdbId);
+        abort_if(empty($data), 503, 'No se pudo obtener la serie, inténtalo de nuevo.');
 
         $serie = Serie::updateOrCreate(
             ['tmdb_id' => $tmdbId],
@@ -193,8 +189,8 @@ class SerieController extends Controller
         $usuario = Auth::user();
 
         $listas = $usuario?->listas()->where('tipo', 'serie')->withCount('series')->get() ?? collect();
-        $response = Http::withToken(config('services.tmdb.token'))->get("https://api.themoviedb.org/3/tv/$id");
-        $serie = $response->json();
+        $serie = app(TmdbService::class)->getSerie($id);
+        abort_if(empty($serie), 503, 'No se pudo cargar la serie, inténtalo de nuevo.');
 
         if (!empty($serie['first_air_date'])) {
             $serie['first_air_date'] = Carbon::parse($serie['first_air_date'])
@@ -203,8 +199,8 @@ class SerieController extends Controller
 
         $serie['vote_average'] = number_format($serie['vote_average'] ?? 0, 1);
         //actores
-        $creditos = Http::withToken(config('services.tmdb.token'))->get("https://api.themoviedb.org/3/tv/$id/credits");
-        $actores = array_slice($creditos->json()['cast'] ?? [], 0, 5);
+        $creditos = app(TmdbService::class)->getCreditosSerie($id);
+        $actores = array_slice($creditos['cast'] ?? [], 0, 5);
         //estado de la serie
         $serieBD = Serie::where('tmdb_id', $id)->first();
         $estado = null;

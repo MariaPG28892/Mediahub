@@ -187,7 +187,7 @@
                     <div class="reseña-card">
                         <div class="reseña-header">
                             <div class="usuario-info">
-                                <img src="{{ $resena->usuario->foto ? Storage::url($resena->usuario->foto) : Storage::url('default.png') }}" class="usuario-avatar">
+                                <img loading="lazy" src="{{ $resena->usuario->foto ? Storage::url($resena->usuario->foto) : Storage::url('default.png') }}" class="usuario-avatar">
                                 <div class="usuario-texto">
                                     <strong>
                                         {{ $resena->usuario->name ?? 'Usuario' }}

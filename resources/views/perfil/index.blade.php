@@ -74,7 +74,7 @@
                         @foreach($peliculasPendientes as $p)
                             <a href="{{ route('ver_detalle_pelicula', $p->tmdb_id) }}" class="card-link">
                                 <div class="card">
-                                    <img src="{{ $p->poster_url }}">
+                                    <img loading="lazy" src="{{ $p->poster_url }}">
                                     <span>{{ $p->titulo }}</span>
                                 </div>
                             </a>
@@ -92,7 +92,7 @@
                         @foreach($peliculasVistas as $p)
                             <a href="{{ route('ver_detalle_pelicula', $p->tmdb_id) }}" class="card-link">
                                 <div class="card">
-                                    <img src="{{ $p->poster_url }}">
+                                    <img loading="lazy" src="{{ $p->poster_url }}">
                                     <span>{{ $p->titulo }}</span>
                                 </div>
                             </a>
@@ -110,7 +110,7 @@
                         @foreach($peliculasFavoritas as $p)
                             <a href="{{ route('ver_detalle_pelicula', $p->tmdb_id) }}" class="card-link">
                                 <div class="card">
-                                    <img src="{{ $p->poster_url }}">
+                                    <img loading="lazy" src="{{ $p->poster_url }}">
                                     <span>{{ $p->titulo }}</span>
                                 </div>
                             </a>
@@ -152,7 +152,7 @@
                         @foreach($seriesPendientes as $serie)
                             <a href="{{ route('ver_detalle_serie', $serie->tmdb_id) }}" class="card-link">
                                 <div class="card">
-                                    <img src="https://image.tmdb.org/t/p/w500{{ $serie->poster }}">
+                                    <img loading="lazy" src="https://image.tmdb.org/t/p/w500{{ $serie->poster }}">
                                     <span>{{ $serie->titulo }}</span>
                                 </div>
                             </a>
@@ -170,7 +170,7 @@
                         @foreach($seriesVistas as $serie)
                             <a href="{{ route('ver_detalle_serie', $serie->tmdb_id) }}" class="card-link">
                                 <div class="card">
-                                    <img src="https://image.tmdb.org/t/p/w500{{ $serie->poster }}">
+                                    <img loading="lazy" src="https://image.tmdb.org/t/p/w500{{ $serie->poster }}">
                                     <span>{{ $serie->titulo }}</span>
                                 </div>
                             </a>
@@ -188,7 +188,7 @@
                         @foreach($seriesFavoritas as $serie)
                             <a href="{{ route('ver_detalle_serie', $serie->tmdb_id) }}" class="card-link">
                                 <div class="card">
-                                    <img src="https://image.tmdb.org/t/p/w500{{ $serie->poster }}">
+                                    <img loading="lazy" src="https://image.tmdb.org/t/p/w500{{ $serie->poster }}">
                                     <span>{{ $serie->titulo }}</span>
                                 </div>
                             </a>
@@ -229,7 +229,7 @@
                     @foreach($videojuegosPendientes as $juego)
                         <a href="{{ route('ver_detalle_videojuego', $juego->rawg_id) }}" class="card-link">
                             <div class="card">
-                                <img src="{{ $juego->poster ? $juego->poster : asset('img/no-image.png') }}">
+                                <img loading="lazy" src="{{ $juego->poster ? $juego->poster : asset('img/no-image.png') }}">
                                 <span>{{ $juego->nombre }}</span>
                             </div>
                         </a>
@@ -247,7 +247,7 @@
                     @foreach($videojuegosJugados as $juego)
                         <a href="{{ route('ver_detalle_videojuego', $juego->rawg_id) }}" class="card-link">
                             <div class="card">
-                                <img src="{{ $juego->poster ? $juego->poster : asset('img/no-image.png') }}">
+                                <img loading="lazy" src="{{ $juego->poster ? $juego->poster : asset('img/no-image.png') }}">
                                 <span>{{ $juego->nombre }}</span>
                             </div>
                         </a>
@@ -265,7 +265,7 @@
                     @foreach($videojuegosFavoritos as $juego)
                         <a href="{{ route('ver_detalle_videojuego', $juego->rawg_id) }}" class="card-link">
                             <div class="card">
-                                <img src="{{ $juego->poster ? $juego->poster : asset('img/no-image.png') }}">
+                                <img loading="lazy" src="{{ $juego->poster ? $juego->poster : asset('img/no-image.png') }}">
                                 <span>{{ $juego->nombre }}</span>
                             </div>
                         </a>
@@ -289,7 +289,7 @@
                 <div class="resena-card">
                     <div class="resena-header">
                         <div class="resena-info">
-                            <img src="{{ $r->pelicula?->poster_url ?? asset('images/no-poster.png') }}">
+                            <img loading="lazy" src="{{ $r->pelicula?->poster_url ?? asset('images/no-poster.png') }}">
                             <strong class="resena-titulo">
                                 {{ $r->pelicula?->titulo ?? 'Película eliminada' }}
                             </strong>
@@ -320,7 +320,7 @@
                 <div class="resena-card">
                     <div class="resena-header">
                         <div class="resena-info">
-                             <img src="{{ $r->serie?->poster? 'https://image.tmdb.org/t/p/w500' . $r->serie->poster : asset('images/no-poster.png') }}">
+                             <img loading="lazy" src="{{ $r->serie?->poster? 'https://image.tmdb.org/t/p/w500' . $r->serie->poster : asset('images/no-poster.png') }}">
                             <strong class="resena-titulo">
                                 {{ $r->serie?->titulo ?? 'Serie eliminada' }}
                             </strong>
@@ -352,7 +352,7 @@
             <div class="resena-card">
                 <div class="resena-header">
                     <div class="resena-info">
-                        <img src="{{ $r->videojuego?->poster ?? asset('images/no-poster.png') }}">
+                        <img loading="lazy" src="{{ $r->videojuego?->poster ?? asset('images/no-poster.png') }}">
                         <strong class="resena-titulo">
                             {{ $r->videojuego?->nombre ?? 'Juego eliminado' }}
                         </strong>

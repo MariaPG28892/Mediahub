@@ -2,106 +2,108 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class RawgService
 {
     private string $baseUrl;
     private string $key;
 
+    // Tiempos de caché (en segundos)
+    private const TTL_LISTADOS = 3600;   // 1 h
+    private const TTL_FIJOS = 86400;     // 24 h: géneros, plataformas y detalles
+
     public function __construct()
     {
-        $this->baseUrl = config('services.rawg.base_url');
-        $this->key = config('services.rawg.key');
+        $this->baseUrl = (string) config('services.rawg.base_url');
+        $this->key = (string) config('services.rawg.key');
+    }
+
+    /**
+     * Petición GET a RAWG con caché, timeout y reintento.
+     * Solo se guardan en caché las respuestas correctas: si la API falla devuelve [] y no se cachea,
+     * así un error puntual no se queda guardado durante horas.
+     */
+    private function get(string $ruta, array $params, int $ttl, int $timeout = 20): array
+    {
+        ksort($params);
+        $clave = 'rawg_' . md5($ruta . json_encode($params));
+
+        $cacheado = Cache::get($clave);
+        if ($cacheado !== null) {
+            return $cacheado;
+        }
+
+        try {
+            $response = Http::timeout($timeout)
+                ->retry(2, 200, throw: false)
+                ->get($this->baseUrl . $ruta, ['key' => $this->key] + $params);
+        } catch (ConnectionException $e) {
+            Log::warning("RAWG sin conexión en {$ruta}: " . $e->getMessage());
+            return [];
+        }
+
+        if ($response->failed()) {
+            Log::warning("RAWG respondió {$response->status()} en {$ruta}");
+            return [];
+        }
+
+        $data = $response->json() ?? [];
+        Cache::put($clave, $data, $ttl);
+
+        return $data;
     }
 
     //Sacar juegos con buena portada
     public function getJuegosBonitos($page = 1)
     {
-        return Cache::remember("rawg_bonitos_{$page}", 3600, function () use ($page) {
-
-            return Http::timeout(20)
-                ->get($this->baseUrl . '/games', [
-                    'key' => $this->key,
-                    'page' => $page,
-                    'ordering' => '-added',
-                    'page_size' => 20,
-                ])
-                ->json();
-        });
+        return $this->get('/games', [
+            'page' => $page,
+            'ordering' => '-added',
+            'page_size' => 20,
+        ], self::TTL_LISTADOS);
     }
 
-    //buscar 
+    //buscar
     public function buscarJuegos($query, $page = 1)
     {
-        return Cache::remember("rawg_search_{$query}_{$page}", 3600, function () use ($query, $page) {
-
-            return Http::timeout(30)
-                ->get($this->baseUrl . '/games', [
-                    'key' => $this->key,
-                    'search' => $query,
-                    'search_precise' => 1,
-                    'page' => $page,
-                    'page_size' => 20,
-                ])
-                ->json();
-        });
+        return $this->get('/games', [
+            'search' => $query,
+            'search_precise' => 1,
+            'page' => $page,
+            'page_size' => 20,
+        ], self::TTL_LISTADOS, 30);
     }
 
     //Buscar por genero
     public function getJuegosPorGenero($generoId, $page = 1)
     {
-        return Cache::remember("rawg_genre_{$generoId}_{$page}", 3600, function () use ($generoId, $page) {
-
-            return Http::timeout(20)
-                ->get($this->baseUrl . '/games', [
-                    'key' => $this->key,
-                    'genres' => $generoId,
-                    'page' => $page,
-                    'page_size' => 20,
-                    'ordering' => '-rating',
-                ])
-                ->json();
-        });
+        return $this->get('/games', [
+            'genres' => $generoId,
+            'page' => $page,
+            'page_size' => 20,
+            'ordering' => '-rating',
+        ], self::TTL_LISTADOS);
     }
 
     //Sacar los generos
     public function getGeneros()
     {
-        return Cache::remember("rawg_genres", 86400, function () {
-
-            return Http::timeout(20)
-                ->get($this->baseUrl . '/genres', [
-                    'key' => $this->key,
-                ])
-                ->json();
-        });
+        return $this->get('/genres', [], self::TTL_FIJOS);
     }
 
     //Sacar el juego y sus detalles.
     public function getJuego($id)
     {
-        return Cache::remember("rawg_game_{$id}", 86400, function () use ($id) {
-
-            return Http::timeout(20)
-                ->get($this->baseUrl . "/games/{$id}", [
-                    'key' => $this->key,
-                ])
-                ->json();
-        });
+        return $this->get("/games/{$id}", [], self::TTL_FIJOS);
     }
 
     //Sacar las plataformas
     public function getPlataformas()
     {
-        return Cache::remember("rawg_platforms", 86400, function () {
-
-            return Http::timeout(20)
-                ->get($this->baseUrl . '/platforms', [
-                    'key' => $this->key,
-                ])
-                ->json();
-        });
+        return $this->get('/platforms', [], self::TTL_FIJOS);
     }
 }

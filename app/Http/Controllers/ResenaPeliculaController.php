@@ -7,7 +7,7 @@ use App\Models\ResenaPelicula;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Http;
+use App\Services\TmdbService;
 
 class ResenaPeliculaController extends Controller
 {
@@ -41,11 +41,8 @@ class ResenaPeliculaController extends Controller
         ]);
 
         // Obtener datos de la pelicula
-        $data = cache()->remember("pelicula_{$request->pelicula_id}", 3600, function () use ($request) {
-            return Http::withToken(config('services.tmdb.token'))
-                ->get("https://api.themoviedb.org/3/movie/" . $request->pelicula_id)
-                ->json();
-        });
+        $data = app(TmdbService::class)->getPelicula($request->pelicula_id);
+        abort_if(empty($data), 503, 'No se pudo obtener la película, inténtalo de nuevo.');
 
         // Guardar o actualizar película en mi base de datos para luego usarla en el perfil desde ahí
         $pelicula = Pelicula::updateOrCreate(

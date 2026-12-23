@@ -30,7 +30,7 @@
             @forelse($recomendadas as $p)
                 <a href="{{ route('ver_detalle_pelicula', $p->tmdb_id) }}" class="card-link">
                     <div class="card">
-                        <img src="{{ $p->poster_url ?? '' }}">
+                        <img loading="lazy" src="{{ $p->poster_url ?? '' }}">
                         <span>{{ $p->titulo }}</span>
                         <div style="color:#00f7ff;" class="card-recomendados">
                             <i class="fas fa-star"></i> {{ $p->rating }}
@@ -55,7 +55,7 @@
             @forelse($seriesRecomendadas as $s)
                 <a href="{{ route('ver_detalle_serie', $s->tmdb_id) }}" class="card-link">
                     <div class="card">
-                        <img src="https://image.tmdb.org/t/p/w500{{ $s->poster }}">
+                        <img loading="lazy" src="https://image.tmdb.org/t/p/w500{{ $s->poster }}">
                         <span>{{ $s->titulo }}</span>
                         <div style="color:#ff00ff;" class="card-recomendados">
                             <i class="fas fa-star"></i> {{ $s->rating }}
@@ -81,7 +81,7 @@
             @forelse($videojuegosRecomendados as $v)
                 <a href="{{ route('ver_detalle_videojuego', $v->rawg_id) }}" class="card-link">
                     <div class="card">
-                        <img src="{{ $v->poster ?? asset('images/no-poster.png') }}">
+                        <img loading="lazy" src="{{ $v->poster ?? asset('images/no-poster.png') }}">
                         <span>{{ $v->nombre }}</span>
                         <div style="color:#00ff88;" class="card-recomendados">
                             <i class="fas fa-star"></i> {{ $v->rating }}

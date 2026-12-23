@@ -134,9 +134,9 @@
                             @foreach($actores as $actor)
                                 <div class="detalle-media-card">
                                     @if($actor['profile_path'])
-                                        <img src="https://image.tmdb.org/t/p/w200{{ $actor['profile_path'] }}">
+                                        <img loading="lazy" src="https://image.tmdb.org/t/p/w200{{ $actor['profile_path'] }}">
                                     @else
-                                        <img src="{{ Storage::url('default.png') }}">
+                                        <img loading="lazy" src="{{ Storage::url('default.png') }}">
                                     @endif
                                     <p class="detalle-media-name">{{ $actor['name'] }}</p>
                                     <p class="detalle-media-sub">
@@ -183,7 +183,7 @@
                     <div class="reseña-card">
                         <div class="reseña-header">
                             <div class="usuario-info">
-                                <img  src="{{ $resena->usuario->foto ? Storage::url($resena->usuario->foto) : Storage::url('default.png') }}" class="usuario-avatar">
+                                <img loading="lazy" src="{{ $resena->usuario->foto ? Storage::url($resena->usuario->foto) : Storage::url('default.png') }}" class="usuario-avatar">
                                 <div class="usuario-texto">
                                     <strong>
                                         {{ $resena->usuario->name ?? 'Usuario' }}

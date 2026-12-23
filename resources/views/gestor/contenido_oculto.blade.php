@@ -32,7 +32,7 @@
                     {{-- HEADER --}}
                     <div class="resena-header">
                         <div class="resena-info gestor-user">
-                            <img  src="{{ $item->imagen ?? asset('img/default.png') }}" class="gestor-avatar">
+                            <img loading="lazy" src="{{ $item->imagen ?? asset('img/default.png') }}" class="gestor-avatar">
                             <div class="gestor-user-text">
                                 <strong style="color:#00ff88;">
                                     {{ ucfirst($item->tipo) }}

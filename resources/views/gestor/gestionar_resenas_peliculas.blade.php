@@ -31,7 +31,7 @@
                 <div class="resena-card gestor-card">
                     <div class="resena-header">
                         <div class="resena-info gestor-user">
-                            <img  src="{{ $resena->usuario->foto  ? Storage::url($resena->usuario->foto) : Storage::url('default.png') }}" class="gestor-avatar">
+                            <img loading="lazy" src="{{ $resena->usuario->foto  ? Storage::url($resena->usuario->foto) : Storage::url('default.png') }}" class="gestor-avatar">
                             <div class="gestor-user-text">
                                 <strong>{{ $resena->usuario->name }}</strong>
                                 <strong class="gestor-subtext">
@@ -67,6 +67,10 @@
             @empty
                 <p style="color:white;">No hay reseñas pendientes.</p>
             @endforelse
+        </div>
+
+        <div class="d-flex justify-content-center mt-3">
+            {{ $resenas->links('pagination::bootstrap-4') }}
         </div>
     </div>
 @endsection

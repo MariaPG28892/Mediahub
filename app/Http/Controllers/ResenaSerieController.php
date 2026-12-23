@@ -7,7 +7,7 @@ use App\Models\Serie;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Http;
+use App\Services\TmdbService;
 
 class ResenaSerieController extends Controller
 {
@@ -40,11 +40,8 @@ class ResenaSerieController extends Controller
 
         $serie = Serie::where('tmdb_id', $request->serie_id)->first();
         if (!$serie) {
-            $data = cache()->remember("serie_{$request->serie_id}", 3600, function () use ($request) {
-                return Http::withToken(config('services.tmdb.token'))
-                    ->get("https://api.themoviedb.org/3/tv/" . $request->serie_id)
-                    ->json();
-            });
+            $data = app(TmdbService::class)->getSerie($request->serie_id);
+            abort_if(empty($data), 503, 'No se pudo obtener la serie, inténtalo de nuevo.');
             //Guardamos la serie en la base de datos
             $serie = Serie::updateOrCreate(
                 ['tmdb_id' => $request->serie_id],

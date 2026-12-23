@@ -70,7 +70,7 @@
             @foreach($peliculas as $pelicula)
                 <a href="{{ route('ver_detalle_pelicula', $pelicula['id']) }}" class="card-media-link">
                     <div class="card-media">
-                        <img src="https://image.tmdb.org/t/p/w500{{ $pelicula['poster_path'] ?? '/no-poster.png' }}" alt="{{ $pelicula['title'] ?? 'Sin título' }}">
+                        <img loading="lazy" src="https://image.tmdb.org/t/p/w500{{ $pelicula['poster_path'] ?? '/no-poster.png' }}" alt="{{ $pelicula['title'] ?? 'Sin título' }}">
                         <div class="titulo-media">
                             {{ $pelicula['title'] ?? 'Sin título' }}
                         </div>

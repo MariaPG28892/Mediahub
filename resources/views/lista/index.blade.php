@@ -80,7 +80,7 @@
                 <div class="pelicula-item">
                     <div class="card">
                         <a href="{{ route('ver_detalle_pelicula', $pelicula->tmdb_id) }}">
-                            <img src="{{ $pelicula->poster_url }}" alt="{{ $pelicula->titulo }}">
+                            <img loading="lazy" src="{{ $pelicula->poster_url }}" alt="{{ $pelicula->titulo }}">
                             <span>{{ $pelicula->titulo }}</span>
                         </a>
                         @if(is_numeric($tipo))

@@ -20,6 +20,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        URL::forceScheme('https');
+        // Solo forzar https fuera de local (en Laragon no hay certificado SSL)
+        if (! $this->app->environment('local')) {
+            URL::forceScheme('https');
+        }
     }
 }

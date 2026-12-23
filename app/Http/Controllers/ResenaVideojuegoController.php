@@ -7,7 +7,7 @@ use App\Models\Videojuego;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Http;
+use App\Services\RawgService;
 
 class ResenaVideojuegoController extends Controller
 {
@@ -18,13 +18,8 @@ class ResenaVideojuegoController extends Controller
     private function guardarJuegoDesdeRawg($rawgId)
     {
         
-        $data = cache()->remember("juego_{$rawgId}", 3600, function () use ($rawgId) {
-            return Http::timeout(20)
-                ->get(config('services.rawg.base_url') . "/games/{$rawgId}", [
-                    'key' => config('services.rawg.key'),
-                ])
-                ->json();
-        });
+        $data = app(RawgService::class)->getJuego($rawgId);
+        abort_if(empty($data), 503, 'No se pudo obtener el videojuego, inténtalo de nuevo.');
 
         $juego = Videojuego::updateOrCreate(
             ['rawg_id' => $rawgId],

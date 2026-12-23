@@ -8,7 +8,8 @@ use App\Models\ResenaSerie;
 use App\Models\ResenaVideojuego;
 use App\Models\User;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Http;
+use App\Services\TmdbService;
+use App\Services\RawgService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -75,7 +76,7 @@ class GestorController extends Controller
     //Función para sacar las reseñas de peliculas en su vista correspondiente
     public function peliculas()
     {
-        $resenas = ResenaPelicula::with(['usuario', 'pelicula'])->where('aprobada', false)->latest()->get();
+        $resenas = ResenaPelicula::with(['usuario', 'pelicula'])->where('aprobada', false)->latest()->paginate(10);
 
         return view('gestor.gestionar_resenas_peliculas', compact('resenas'));
     }
@@ -83,7 +84,7 @@ class GestorController extends Controller
     //Función para sacar las reseñas de series en su vista correspondiente
     public function series()
     {
-        $resenas = ResenaSerie::with(['usuario', 'serie'])->where('aprobada', false)->latest()->get();
+        $resenas = ResenaSerie::with(['usuario', 'serie'])->where('aprobada', false)->latest()->paginate(10);
 
         return view('gestor.gestionar_resenas_series', compact('resenas'));
     }
@@ -91,7 +92,7 @@ class GestorController extends Controller
     ////Función para sacar las reseñas de videojegos en su vista correspondiente
     public function videojuegos()
     {
-        $resenas = ResenaVideojuego::with(['usuario', 'videojuego'])->where('aprobada', false)->latest()->get();
+        $resenas = ResenaVideojuego::with(['usuario', 'videojuego'])->where('aprobada', false)->latest()->paginate(10);
 
         return view('gestor.gestionar_resenas_videojuegos', compact('resenas'));
     }
@@ -154,7 +155,7 @@ class GestorController extends Controller
      */
     public function usuarios()
     {
-        $usuarios = User::latest()->get();
+        $usuarios = User::latest()->paginate(15);
 
         return view('gestor.usuarios', compact('usuarios'));
     }
@@ -188,11 +189,7 @@ class GestorController extends Controller
             //Películas
             if ($item->tipo === 'pelicula') {
 
-                $data = cache()->remember("pelicula_oculta_{$item->api_id}", 3600, function () use ($item) {
-                    return Http::withToken(config('services.tmdb.token'))
-                        ->get("https://api.themoviedb.org/3/movie/{$item->api_id}")
-                        ->json();
-                });
+                $data = app(TmdbService::class)->getPelicula($item->api_id);
 
                 $item->titulo = $data['title'] ?? 'Película';
                 $item->imagen = isset($data['poster_path']) ? "https://image.tmdb.org/t/p/w300{$data['poster_path']}" : Storage::url('default.png');
@@ -201,11 +198,7 @@ class GestorController extends Controller
             //Series
             if ($item->tipo === 'serie') {
 
-                $data = cache()->remember("serie_oculta_{$item->api_id}", 3600, function () use ($item) {
-                    return Http::withToken(config('services.tmdb.token'))
-                        ->get("https://api.themoviedb.org/3/tv/{$item->api_id}")
-                        ->json();
-                });
+                $data = app(TmdbService::class)->getSerie($item->api_id);
 
                 $item->titulo = $data['name'] ?? 'Serie';
                 $item->imagen = isset($data['poster_path']) ? "https://image.tmdb.org/t/p/w300{$data['poster_path']}" : Storage::url('default.png');
@@ -214,11 +207,7 @@ class GestorController extends Controller
             //Videojuegos
             if ($item->tipo === 'videojuego') {
 
-                $data = cache()->remember("juego_oculto_{$item->api_id}", 3600, function () use ($item) {
-                    return Http::get("https://api.rawg.io/api/games/{$item->api_id}", [
-                        'key' => config('services.rawg.key')
-                    ])->json();
-                });
+                $data = app(RawgService::class)->getJuego($item->api_id);
 
                 $item->titulo = $data['name'] ?? 'Videojuego';
                 $item->imagen = $data['background_image'] ?? Storage::url('default.png');

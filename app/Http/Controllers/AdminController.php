@@ -34,7 +34,7 @@ class AdminController extends Controller
      */
     public function usuarios()
     {
-        $usuarios = User::latest()->get();
+        $usuarios = User::latest()->paginate(15);
 
         return view('admin.usuarios', compact('usuarios'));
     }
@@ -49,7 +49,7 @@ class AdminController extends Controller
         if ($request->filled('buscar')) {
             $usuario->where('nombre_usuario', 'like', '%' . $request->buscar . '%');
         }
-        $usuarios = $usuario->orderBy('id', 'desc')->get();
+        $usuarios = $usuario->orderBy('id', 'desc')->paginate(15)->withQueryString();
 
         return view('admin.usuarios', compact('usuarios'));
     }

@@ -11,7 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Http;
 
 class PeliculaController extends Controller
 {
@@ -22,11 +21,9 @@ class PeliculaController extends Controller
      */
     private function guardarPeliculaDesdeTmdb($tmdbId)
     {
-        $data = cache()->remember("pelicula_{$tmdbId}", 3600, function () use ($tmdbId) {
-            return Http::withToken(config('services.tmdb.token'))
-                ->get("https://api.themoviedb.org/3/movie/" . $tmdbId)
-                ->json();
-        });
+        $data = app(TmdbService::class)->getPelicula($tmdbId);
+        // Si la API falla no guardo nada, para no sobreescribir los datos buenos con campos vacíos
+        abort_if(empty($data), 503, 'No se pudo obtener la película, inténtalo de nuevo.');
 
         $pelicula = Pelicula::updateOrCreate(
             ['tmdb_id' => $tmdbId],
@@ -197,8 +194,8 @@ class PeliculaController extends Controller
 
         $listas = $usuario?->listas()->where('tipo', 'pelicula')->withCount('peliculas')->get() ?? collect();
         //petición a la API
-        $response = Http::withToken(config('services.tmdb.token'))->get("https://api.themoviedb.org/3/movie/$id");
-        $pelicula = $response->json();
+        $pelicula = app(TmdbService::class)->getPelicula($id);
+        abort_if(empty($pelicula), 503, 'No se pudo cargar la película, inténtalo de nuevo.');
 
         //Formatear la fecha
         if (!empty($pelicula['release_date'])) {
@@ -208,9 +205,9 @@ class PeliculaController extends Controller
         //Poner solo un decimal
         $pelicula['vote_average'] = number_format($pelicula['vote_average'] ?? 0, 1);
         //petición de los actores de la pelicula
-        $creditos = Http::withToken(config('services.tmdb.token'))->get("https://api.themoviedb.org/3/movie/$id/credits");
+        $creditos = app(TmdbService::class)->getCreditosPelicula($id);
         //Solo muestro 5
-        $actores = array_slice($creditos->json()['cast'] ?? [], 0, 5);
+        $actores = array_slice($creditos['cast'] ?? [], 0, 5);
 
         //Busca en la base de datos si existe para poder devolver la puntuación y el estado si lo hay
         $peliculaBD = Pelicula::where('tmdb_id', $id)->first();
