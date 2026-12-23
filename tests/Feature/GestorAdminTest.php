@@ -1,0 +1,327 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\ContenidoControl;
+use App\Models\Pelicula;
+use App\Models\ResenaPelicula;
+use App\Models\ResenaSerie;
+use App\Models\ResenaVideojuego;
+use App\Models\Serie;
+use App\Models\User;
+use App\Models\Videojuego;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+/**
+ * Paneles del gestor y del admin: estadísticas, listados de usuarios,
+ * búsqueda, bloqueos, reseñas pendientes y contenido oculto.
+ */
+class GestorAdminTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config([
+            'services.tmdb.base_url' => 'https://tmdb.test/3',
+            'services.tmdb.token' => 'token-falso',
+            'services.rawg.base_url' => 'https://rawg.test/api',
+            'services.rawg.key' => 'clave-falsa',
+        ]);
+    }
+
+    private function como(string $rol): User
+    {
+        $user = User::factory()->create(['role' => $rol]);
+        $this->actingAs($user);
+
+        return $user;
+    }
+
+    private function resenaPendiente(string $tipo, User $autor, bool $aprobada = false): void
+    {
+        match ($tipo) {
+            'peliculas' => ResenaPelicula::create([
+                'user_id' => $autor->id,
+                'pelicula_id' => Pelicula::create(['tmdb_id' => 1, 'titulo' => 'Peli Uno'])->id,
+                'contenido' => 'Reseña de película pendiente', 'aprobada' => $aprobada,
+            ]),
+            'series' => ResenaSerie::create([
+                'user_id' => $autor->id,
+                'serie_id' => Serie::create(['tmdb_id' => 2, 'titulo' => 'Serie Uno'])->id,
+                'contenido' => 'Reseña de serie pendiente', 'aprobada' => $aprobada,
+            ]),
+            'videojuegos' => ResenaVideojuego::create([
+                'user_id' => $autor->id,
+                'videojuego_id' => Videojuego::create(['rawg_id' => 3, 'nombre' => 'Juego Uno'])->id,
+                'contenido' => 'Reseña de juego pendiente', 'aprobada' => $aprobada,
+            ]),
+        };
+    }
+
+    // ---------------------------------------------------------------- admin: estadísticas
+
+    public function test_el_panel_del_admin_cuenta_usuarios_bloqueados_y_resenas_pendientes(): void
+    {
+        $admin = $this->como('admin');
+        $activo = User::factory()->create(['ultimo_login' => now()->subDays(2)]);
+        User::factory()->create(['ultimo_login' => now()->subDays(30)]);
+        User::factory()->create(['bloqueado' => true]);
+
+        $this->resenaPendiente('peliculas', $activo);
+        $this->resenaPendiente('series', $activo);
+        $this->resenaPendiente('videojuegos', $activo, true); // aprobada: no cuenta
+
+        $this->get(route('admin_index'))
+            ->assertOk()
+            ->assertSee('4 usuarios registrados')
+            ->assertSee('1 usuarios activos recientemente')
+            ->assertSee('2 en total')
+            ->assertSee('1 usuarios bloqueados');
+    }
+
+    // ---------------------------------------------------------------- admin: usuarios
+
+    public function test_el_admin_ve_el_listado_de_usuarios(): void
+    {
+        $this->como('admin');
+        User::factory()->create(['nombre_usuario' => 'ana_lopez']);
+
+        $this->get(route('admin_usuarios'))->assertOk()->assertSee('ana_lopez');
+    }
+
+    public function test_el_admin_busca_usuarios_por_nombre_de_usuario(): void
+    {
+        $this->como('admin');
+        User::factory()->create(['nombre_usuario' => 'ana_lopez']);
+        User::factory()->create(['nombre_usuario' => 'luis_perez']);
+
+        $this->get(route('admin_buscar_usuarios', ['buscar' => 'ana']))
+            ->assertOk()
+            ->assertSee('ana_lopez')
+            ->assertDontSee('luis_perez');
+    }
+
+    public function test_una_busqueda_sin_texto_lista_a_todos(): void
+    {
+        $this->como('admin');
+        User::factory()->create(['nombre_usuario' => 'ana_lopez']);
+        User::factory()->create(['nombre_usuario' => 'luis_perez']);
+
+        $this->get(route('admin_buscar_usuarios'))
+            ->assertSee('ana_lopez')->assertSee('luis_perez');
+    }
+
+    public function test_la_tabla_de_datos_muestra_usuarios_con_su_estado(): void
+    {
+        $this->como('admin');
+        User::factory()->create(['nombre_usuario' => 'bloqueada_1', 'bloqueado' => true]);
+
+        $this->get(route('admin_index_data_table'))
+            ->assertOk()
+            ->assertSee('bloqueada_1')
+            ->assertSee('Bloqueado')
+            ->assertSee('Activo'); // el propio admin
+    }
+
+    public function test_el_admin_puede_desbloquear_a_un_usuario(): void
+    {
+        $this->como('admin');
+        $user = User::factory()->create(['bloqueado' => true]);
+
+        $this->post(route('admin_desbloquear', $user->id))->assertSessionHas('success');
+
+        $this->assertFalse((bool) $user->fresh()->bloqueado);
+    }
+
+    public function test_los_usuarios_inexistentes_dan_404(): void
+    {
+        $this->como('admin');
+
+        $this->post(route('admin_bloquear', 9999))->assertNotFound();
+        $this->post(route('admin_cambiar_rol', 9999), ['role' => 'gestor'])->assertNotFound();
+        $this->delete(route('admin_eliminar', 9999))->assertNotFound();
+    }
+
+    public function test_el_admin_puede_promocionar_a_un_usuario_a_admin(): void
+    {
+        $this->como('admin');
+        $user = User::factory()->create(['role' => 'usuario']);
+
+        $this->post(route('admin_cambiar_rol', $user->id), ['role' => 'admin'])->assertSessionHas('success');
+
+        $this->assertSame('admin', $user->fresh()->role);
+    }
+
+    public function test_el_admin_ve_las_resenas_pendientes_de_cada_tipo(): void
+    {
+        $this->como('admin');
+        $autor = User::factory()->create();
+        foreach (['peliculas', 'series', 'videojuegos'] as $tipo) {
+            $this->resenaPendiente($tipo, $autor);
+        }
+
+        $this->get(route('admin_peliculas'))->assertOk()->assertSee('Reseña de película pendiente');
+        $this->get(route('admin_series'))->assertOk()->assertSee('Reseña de serie pendiente');
+        $this->get(route('admin_videojuegos'))->assertOk()->assertSee('Reseña de juego pendiente');
+    }
+
+    // ---------------------------------------------------------------- gestor
+
+    public function test_el_panel_del_gestor_cuenta_pendientes_y_usuarios(): void
+    {
+        $this->como('gestor');
+        $autor = User::factory()->create(['ultimo_login' => now()]);
+        $this->resenaPendiente('peliculas', $autor);
+        $this->resenaPendiente('series', $autor);
+        $this->resenaPendiente('videojuegos', $autor, true);
+
+        $this->get(route('gestor_index'))
+            ->assertOk()
+            ->assertSee('Reseña de película pendiente')
+            ->assertSee('Reseña de serie pendiente')
+            ->assertDontSee('Reseña de juego pendiente');
+    }
+
+    public function test_el_gestor_ve_el_listado_de_usuarios(): void
+    {
+        $this->como('gestor');
+        User::factory()->create(['nombre_usuario' => 'ana_lopez']);
+
+        $this->get(route('gestor_usuarios'))->assertOk()->assertSee('ana_lopez');
+    }
+
+    public function test_el_gestor_puede_desbloquear_pero_no_tocar_a_un_admin(): void
+    {
+        $this->como('gestor');
+        $bloqueado = User::factory()->create(['bloqueado' => true]);
+        $admin = User::factory()->create(['role' => 'admin', 'bloqueado' => true]);
+
+        $this->post(route('gestor_desbloquear_usuario', $bloqueado->id))->assertSessionHas('success');
+        $this->post(route('gestor_desbloquear_usuario', $admin->id))->assertSessionHas('error');
+
+        $this->assertFalse((bool) $bloqueado->fresh()->bloqueado);
+        $this->assertTrue((bool) $admin->fresh()->bloqueado);
+    }
+
+    public function test_el_gestor_puede_rechazar_una_resena_y_se_borra(): void
+    {
+        $this->como('gestor');
+        $this->resenaPendiente('series', User::factory()->create());
+        $resena = ResenaSerie::first();
+
+        $this->delete(route('eliminar_resenas_gestor', ['series', $resena->id]))->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('resenas_series', ['id' => $resena->id]);
+    }
+
+    public function test_aprobar_una_resena_inexistente_no_falla(): void
+    {
+        $this->como('gestor');
+
+        $this->post(route('aprobar_resenas', ['peliculas', 9999]))->assertRedirect();
+    }
+
+    // ---------------------------------------------------------------- contenido oculto
+
+    private function fakeApis(bool $caidas = false): void
+    {
+        Http::fake(function (Request $request) use ($caidas) {
+            if ($caidas) {
+                return Http::response([], 500);
+            }
+            $url = $request->url();
+
+            return match (true) {
+                str_contains($url, 'tmdb.test/3/movie/550') => Http::response(['id' => 550, 'title' => 'Peli Oculta', 'poster_path' => '/p.jpg']),
+                str_contains($url, 'tmdb.test/3/tv/77') => Http::response(['id' => 77, 'name' => 'Serie Oculta', 'poster_path' => '/s.jpg']),
+                str_contains($url, 'rawg.test/api/games/900') => Http::response(['id' => 900, 'name' => 'Juego Oculto', 'background_image' => 'https://img.test/j.jpg']),
+                default => Http::response([], 404),
+            };
+        });
+    }
+
+    private function oculto(string $tipo, int $apiId, bool $visible = false): void
+    {
+        ContenidoControl::create(['tipo' => $tipo, 'api_id' => $apiId, 'visible' => $visible]);
+    }
+
+    public function test_la_pantalla_de_contenido_oculto_muestra_titulos_de_los_tres_tipos(): void
+    {
+        $this->fakeApis();
+        $this->oculto('pelicula', 550);
+        $this->oculto('serie', 77);
+        $this->oculto('videojuego', 900);
+        $this->oculto('pelicula', 551, true); // visible: no sale
+
+        $this->como('gestor');
+
+        $this->get(route('contenido_oculto'))
+            ->assertOk()
+            ->assertSee('Peli Oculta')
+            ->assertSee('Serie Oculta')
+            ->assertSee('Juego Oculto')
+            ->assertSee('ID API: 550')
+            ->assertDontSee('ID API: 551');
+    }
+
+    public function test_el_contenido_oculto_vacio_muestra_un_aviso(): void
+    {
+        $this->como('admin');
+
+        $this->get(route('contenido_oculto'))->assertOk()->assertSee('No hay contenido oculto.');
+    }
+
+    public function test_el_contenido_oculto_sigue_funcionando_si_las_apis_caen(): void
+    {
+        $this->fakeApis(caidas: true);
+        $this->oculto('pelicula', 550);
+        $this->oculto('videojuego', 900);
+
+        $this->como('gestor');
+
+        $this->get(route('contenido_oculto'))
+            ->assertOk()
+            ->assertSee('ID API: 550')
+            ->assertSee('ID API: 900');
+    }
+
+    public function test_mostrar_contenido_lo_vuelve_visible_solo_para_ese_tipo(): void
+    {
+        $this->oculto('pelicula', 5);
+        $this->oculto('serie', 5);   // mismo api_id, otro tipo
+        $this->como('gestor');
+
+        $this->post(route('contenido_mostrar'), ['id' => 5, 'tipo' => 'pelicula'])->assertSessionHas('success');
+
+        $this->assertTrue((bool) ContenidoControl::where('tipo', 'pelicula')->first()->visible);
+        $this->assertFalse((bool) ContenidoControl::where('tipo', 'serie')->first()->visible);
+    }
+
+    public function test_un_usuario_normal_no_puede_ver_ni_mostrar_contenido_oculto(): void
+    {
+        $this->oculto('pelicula', 5);
+        $this->como('usuario');
+
+        $this->get(route('contenido_oculto'))->assertForbidden();
+        $this->post(route('contenido_mostrar'), ['id' => 5, 'tipo' => 'pelicula'])->assertForbidden();
+
+        $this->assertFalse((bool) ContenidoControl::first()->visible);
+    }
+
+    // ---------------------------------------------------------------- bloqueo con sesión abierta
+
+    public function test_un_usuario_bloqueado_con_la_sesion_abierta_pierde_el_acceso(): void
+    {
+        $this->fakeApis();
+        $user = $this->como('usuario');
+        $user->forceFill(['bloqueado' => true])->save();
+
+        $this->get(route('inicio_peliculas'))->assertRedirect(route('login'));
+    }
+}
