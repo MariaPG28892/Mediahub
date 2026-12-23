@@ -10,7 +10,7 @@
         <link rel="icon" href="{{ Storage::url('favicon.ico') }}">
         <link rel="stylesheet" href="{{ asset('adminlte/dist/css/mediahub-layouts.css') }}">
         <link rel="stylesheet" href="{{ asset('adminlte/dist/css/mediahub-login.css') }}">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        <link rel="stylesheet" href="{{ asset('adminlte/plugins/fontawesome-free/css/all.min.css') }}">
         @yield('styles')
     </head>
 

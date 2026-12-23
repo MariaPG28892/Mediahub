@@ -50,6 +50,25 @@ class ListasPerfilTest extends TestCase
         }
     }
 
+    public function test_la_fecha_de_nacimiento_es_una_fecha_y_se_muestra_en_formato_del_input(): void
+    {
+        $usuario = $this->usuario();
+        $usuario->update(['fecha_nacimiento' => '1995-04-20']);
+
+        $this->assertInstanceOf(\Carbon\CarbonInterface::class, $usuario->fresh()->fecha_nacimiento);
+
+        $this->actingAs($usuario)->get(route('editar_perfil'))
+            ->assertOk()
+            ->assertSee('name="fecha_nacimiento" value="1995-04-20"', false);
+    }
+
+    public function test_el_editar_perfil_funciona_sin_fecha_de_nacimiento(): void
+    {
+        $this->actingAs($this->usuario())->get(route('editar_perfil'))
+            ->assertOk()
+            ->assertSee('name="fecha_nacimiento" value=""', false);
+    }
+
     public function test_las_peliculas_se_filtran_por_estado_y_puntuacion(): void
     {
         $usuario = $this->usuario();

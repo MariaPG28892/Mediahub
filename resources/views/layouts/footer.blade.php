@@ -5,15 +5,15 @@
 
         {{-- MARCA --}}
         <div class="seccion-marca">
-            <h2 class="marca-pie"><i class="fa-solid fa-film" aria-hidden="true"></i> MediaHub</h2>
+            <h2 class="marca-pie"><i class="fas fa-film" aria-hidden="true"></i> MediaHub</h2>
             <p>Explora películas, series y videojuegos como nunca antes.</p>
         </div>
 
         {{-- REDES --}}
         <div class="seccion-redes">
-            <a href="#" aria-label="MediaHub en GitHub"><i class="fa-brands fa-github" aria-hidden="true"></i></a>
-            <a href="#" aria-label="MediaHub en Twitter"><i class="fa-brands fa-twitter" aria-hidden="true"></i></a>
-            <a href="#" aria-label="MediaHub en Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+            <a href="#" aria-label="MediaHub en GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="#" aria-label="MediaHub en Twitter"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+            <a href="#" aria-label="MediaHub en Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
         </div>
 
     </div>
