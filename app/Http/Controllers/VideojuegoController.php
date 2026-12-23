@@ -266,6 +266,7 @@ class VideojuegoController extends Controller
         $juegoBD = Videojuego::where('rawg_id', $id)->first();
 
         $juego = $rawgService->getJuego($id);
+        abort_if(empty($juego), 503, 'No se pudo cargar el videojuego, inténtalo de nuevo.');
         if (!empty($juego['released'])) {
             $juego['released'] = Carbon::parse($juego['released'])->format('d/m/Y');
         }

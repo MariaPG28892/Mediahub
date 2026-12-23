@@ -27,6 +27,12 @@ class TmdbService
         $this->token = (string) config('services.tmdb.token');
     }
 
+    // Deja un aviso para el usuario en la página que se está mostrando (lo pinta layouts/mensajes)
+    private function avisarFallo(): void
+    {
+        rescue(fn () => session()->now('error', 'No se pudo conectar con TMDB. Es posible que falte contenido; inténtalo de nuevo en unos minutos.'), report: false);
+    }
+
     /**
      * Petición GET a TMDB con caché, timeout y reintento.
      * Solo se guardan en caché las respuestas correctas: si la API falla devuelve [] y no se cachea,
@@ -49,11 +55,16 @@ class TmdbService
                 ->get($this->baseUrl . $ruta, $params);
         } catch (ConnectionException $e) {
             Log::warning("TMDB sin conexión en {$ruta}: " . $e->getMessage());
+            $this->avisarFallo();
             return [];
         }
 
         if ($response->failed()) {
             Log::warning("TMDB respondió {$response->status()} en {$ruta}");
+            // Un 404 es "no existe", no una caída del servicio: no avisamos de problemas de conexión
+            if ($response->status() !== 404) {
+                $this->avisarFallo();
+            }
             return [];
         }
 

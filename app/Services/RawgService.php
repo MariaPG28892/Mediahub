@@ -22,6 +22,12 @@ class RawgService
         $this->key = (string) config('services.rawg.key');
     }
 
+    // Deja un aviso para el usuario en la página que se está mostrando (lo pinta layouts/mensajes)
+    private function avisarFallo(): void
+    {
+        rescue(fn () => session()->now('error', 'No se pudo conectar con RAWG. Es posible que falte contenido; inténtalo de nuevo en unos minutos.'), report: false);
+    }
+
     /**
      * Petición GET a RAWG con caché, timeout y reintento.
      * Solo se guardan en caché las respuestas correctas: si la API falla devuelve [] y no se cachea,
@@ -43,11 +49,16 @@ class RawgService
                 ->get($this->baseUrl . $ruta, ['key' => $this->key] + $params);
         } catch (ConnectionException $e) {
             Log::warning("RAWG sin conexión en {$ruta}: " . $e->getMessage());
+            $this->avisarFallo();
             return [];
         }
 
         if ($response->failed()) {
             Log::warning("RAWG respondió {$response->status()} en {$ruta}");
+            // Un 404 es "no existe", no una caída del servicio: no avisamos de problemas de conexión
+            if ($response->status() !== 404) {
+                $this->avisarFallo();
+            }
             return [];
         }
 
