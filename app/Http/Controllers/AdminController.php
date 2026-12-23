@@ -59,6 +59,8 @@ class AdminController extends Controller
      */
     public function cambiarRol(Request $request, $id)
     {
+        $request->validate(['role' => ['required', 'in:usuario,gestor,admin']]);
+
         $user = User::findOrFail($id);
 
         if ($user->role === 'admin' && $request->role !== 'admin') {

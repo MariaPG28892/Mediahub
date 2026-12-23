@@ -98,9 +98,9 @@ class GestorController extends Controller
     }
 
     //Función para aprobar reseñas 
-    public function aprobar($id)
+    public function aprobar($tipo, $id)
     {
-        $resena = $this->buscarResena($id);
+        $resena = $this->buscarResena($tipo, $id);
         if (!$resena){
             return back();
         } 
@@ -113,9 +113,9 @@ class GestorController extends Controller
     /**
      * Función para eliminar las reseñas que el gestor considere necesaia
      */
-    public function eliminar($id)
+    public function eliminar($tipo, $id)
     {
-        $resena = $this->buscarResena($id);
+        $resena = $this->buscarResena($tipo, $id);
 
         if (!$resena){
             return back();
@@ -126,11 +126,18 @@ class GestorController extends Controller
     }
 
     /**
-     * Función para buscar la reseña con el id que nos trae del formulario
+     * Busca la reseña por tipo e id (los ids se repiten entre las tres tablas).
      */
-    private function buscarResena($id)
+    private function buscarResena($tipo, $id)
     {
-        return ResenaPelicula::find($id) ?? ResenaSerie::find($id) ?? ResenaVideojuego::find($id);
+        $modelo = match ($tipo) {
+            'peliculas' => ResenaPelicula::class,
+            'series' => ResenaSerie::class,
+            'videojuegos' => ResenaVideojuego::class,
+            default => abort(404),
+        };
+
+        return $modelo::find($id);
     }
 
     /**

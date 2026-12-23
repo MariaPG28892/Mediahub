@@ -136,8 +136,8 @@ use Illuminate\Support\Facades\Route;
         Route::post('/gestor/videojuego/mostrar', [VideojuegoController::class, 'mostrarVideojuego'])->name('videojuego_mostrar');
 
         //CONTENIDO OCULTO
-        Route::post('/gestor/resenas/{id}/aprobar', [GestorController::class, 'aprobar'])->name('aprobar_resenas');
-        Route::delete('/gestor/resenas/{id}', [GestorController::class, 'eliminar'])->name('eliminar_resenas_gestor');
+        Route::post('/gestor/resenas/{tipo}/{id}/aprobar', [GestorController::class, 'aprobar'])->whereIn('tipo', ['peliculas', 'series', 'videojuegos'])->name('aprobar_resenas');
+        Route::delete('/gestor/resenas/{tipo}/{id}', [GestorController::class, 'eliminar'])->whereIn('tipo', ['peliculas', 'series', 'videojuegos'])->name('eliminar_resenas_gestor');
         Route::get('/contenido-oculto', [GestorController::class, 'contenidoOculto'])->name('contenido_oculto');
         Route::post('/contenido/mostrar', [GestorController::class, 'mostrarContenido'])->name('contenido_mostrar');
     });

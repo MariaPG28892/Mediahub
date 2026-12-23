@@ -51,13 +51,13 @@
                     </div>
                     {{--ESTADIS --}}
                     <div class="gestor-acciones">
-                        <form method="POST" action="{{ route('aprobar_resenas', $resena->id) }}">
+                        <form method="POST" action="{{ route('aprobar_resenas', ['series', $resena->id]) }}">
                             @csrf
                             <button class="gestor-btn gestor-btn-aprobar">
                                 Aprobar
                             </button>
                         </form>
-                        <form method="POST" action="{{ route('eliminar_resenas_gestor', $resena->id) }}">
+                        <form method="POST" action="{{ route('eliminar_resenas_gestor', ['series', $resena->id]) }}">
                             @csrf
                             @method('DELETE')
                             <button class="gestor-btn gestor-btn-rechazar">
