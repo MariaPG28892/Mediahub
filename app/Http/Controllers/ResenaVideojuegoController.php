@@ -5,64 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\ResenaVideojuego;
 use App\Models\Videojuego;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
-use App\Services\RawgService;
+use App\Services\CatalogoSync;
 
 class ResenaVideojuegoController extends Controller
 {
-    /**
-     * Función privada para guardar los videojuegos en mi base de datos, uso cache proque aqui si que he tenido que optimizar muchas cosas
-     * como los posters e información
-     */
-    private function guardarJuegoDesdeRawg($rawgId)
-    {
-        
-        $data = app(RawgService::class)->getJuego($rawgId);
-        abort_if(empty($data), 503, 'No se pudo obtener el videojuego, inténtalo de nuevo.');
-
-        $juego = Videojuego::updateOrCreate(
-            ['rawg_id' => $rawgId],
-            [
-                'nombre' => $data['name'] ?? '',
-                'descripcion' => $data['description_raw'] ?? null,
-                'poster' => $data['background_image']
-                    ?? $data['background_image_additional']
-                    ?? null,
-                'rating' => $data['rating'] ?? null,
-
-                'fecha_lanzamiento' => !empty($data['released'])
-                    ? Carbon::parse($data['released'])->format('Y-m-d')
-                    : null,
-
-                'generos' => collect($data['genres'] ?? [])
-                    ->pluck('name')
-                    ->values(),
-
-                'plataformas' => collect($data['platforms'] ?? [])
-                    ->map(fn($p) => $p['platform']['name'] ?? null)
-                    ->filter()
-                    ->values(),
-
-                'desarrolladores' => collect($data['developers'] ?? [])
-                    ->pluck('name')
-                    ->values(),
-
-                'editores' => collect($data['publishers'] ?? [])
-                    ->pluck('name')
-                    ->values(),
-
-                'tags' => collect($data['tags'] ?? [])
-                    ->pluck('name')
-                    ->values(),
-
-                'estado' => 'lanzado',
-            ]
-        );
-
-        return $juego;
-    }
-    
     /**
      * Función para mostrar un listado de las reseñas que ha hecho el usuario.
      */
@@ -96,7 +43,7 @@ class ResenaVideojuegoController extends Controller
         $videojuego = Videojuego::where('rawg_id', $request->videojuego_id)->first();
 
         if (!$videojuego) {
-            $videojuego = $this->guardarJuegoDesdeRawg($request->videojuego_id);
+            $videojuego = app(CatalogoSync::class)->videojuego($request->videojuego_id);
         }
 
         //Guardar reseña

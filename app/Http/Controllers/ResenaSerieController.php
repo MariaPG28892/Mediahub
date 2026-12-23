@@ -5,9 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\ResenaSerie;
 use App\Models\Serie;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
-use App\Services\TmdbService;
+use App\Services\CatalogoSync;
 
 class ResenaSerieController extends Controller
 {
@@ -40,25 +39,7 @@ class ResenaSerieController extends Controller
 
         $serie = Serie::where('tmdb_id', $request->serie_id)->first();
         if (!$serie) {
-            $data = app(TmdbService::class)->getSerie($request->serie_id);
-            abort_if(empty($data), 503, 'No se pudo obtener la serie, inténtalo de nuevo.');
-            //Guardamos la serie en la base de datos
-            $serie = Serie::updateOrCreate(
-                ['tmdb_id' => $request->serie_id],
-                [
-                    'titulo' => $data['name'] ?? '',
-                    'descripcion' => $data['overview'] ?? '',
-                    'poster' => $data['poster_path'] ?? null,
-                    'backdrop' => $data['backdrop_path'] ?? null,
-                    'fecha_estreno' => !empty($data['first_air_date'])
-                        ? Carbon::parse($data['first_air_date'])->format('Y-m-d')
-                        : null,
-                    'emision' => $data['status'] ?? null,
-                    'numero_temporadas' => $data['number_of_seasons'] ?? null,
-                    'numero_episodios' => $data['number_of_episodes'] ?? null,
-                    'rating' => $data['vote_average'] ?? null,
-                ]
-            );
+            $serie = app(CatalogoSync::class)->serie($request->serie_id);
         }
         //creamos la reseña en la base de datos
         ResenaSerie::create([ 'user_id' => $usuario->id, 'serie_id' => $serie->id, 'contenido' => $request->contenido, 'aprobada' => false]);

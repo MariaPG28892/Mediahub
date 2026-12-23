@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\ContenidoControl;
-use App\Models\Genero;
 use App\Models\Pelicula;
 use App\Models\ResenaPelicula;
+use App\Services\CatalogoSync;
 use App\Services\TmdbService;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -14,48 +14,6 @@ use Illuminate\Support\Facades\Auth;
 
 class PeliculaController extends Controller
 {
-    /**
-     * Función privada para guardar las películas en mi base de datos con los datos extraidos de tmdb, esta la utilizaré solo cuando
-     * el usuario cambie de estado, puntue o haga una reseña. 
-     * Esto lo hago para no depender 100% de la API y qu emi base de datos no se sature ni tenga muchos datos sin sentido.
-     */
-    private function guardarPeliculaDesdeTmdb($tmdbId)
-    {
-        $data = app(TmdbService::class)->getPelicula($tmdbId);
-        // Si la API falla no guardo nada, para no sobreescribir los datos buenos con campos vacíos
-        abort_if(empty($data), 503, 'No se pudo obtener la película, inténtalo de nuevo.');
-
-        $pelicula = Pelicula::updateOrCreate(
-            ['tmdb_id' => $tmdbId],
-            [
-                'titulo' => $data['title'] ?? '',
-                'descripcion' => $data['overview'] ?? '',
-                'poster' => $data['poster_path'] ?? null,
-                'backdrop' => $data['backdrop_path'] ?? null,
-                'fecha_estreno' => !empty($data['release_date'])
-                    ? Carbon::parse($data['release_date'])->format('Y-m-d')
-                    : null,
-                'rating' => $data['vote_average'] ?? null,
-            ]
-        );
-
-        //Como en esta API tiene los géneros a parte, lo que hago es guardarlo aquí también para ir obteniendolos.
-    
-        if (isset($data['genres'])) {
-            $idsGeneros = [];
-            foreach ($data['genres'] as $genre) {
-                $genero = Genero::firstOrCreate([
-                    'nombre' => $genre['name']
-                ]);
-                $idsGeneros[] = $genero->id;
-            }
-            //Esto añade generos nuevos sin eliminar los anteriores, porque tuve problemas con eso.
-            $pelicula->generos()->syncWithoutDetaching($idsGeneros);
-        }
-
-        return $pelicula;
-    }
-
     /**
      * Función index, para mostrar el catálogo de las películas
      */
@@ -277,7 +235,7 @@ class PeliculaController extends Controller
         ]);
 
         //Guardamos la película en la base de datos
-        $pelicula = $this->guardarPeliculaDesdeTmdb($request->pelicula_id);
+        $pelicula = app(CatalogoSync::class)->pelicula($request->pelicula_id);
 
         $pivot = $usuario->peliculas()->where('pelicula_id', $pelicula->id)->first()?->pivot;
         $usuario->peliculas()->syncWithoutDetaching([
@@ -303,7 +261,7 @@ class PeliculaController extends Controller
             'puntuacion' => 'required|integer|min:1|max:5'
         ]);
 
-        $pelicula = $this->guardarPeliculaDesdeTmdb($request->pelicula_id);
+        $pelicula = app(CatalogoSync::class)->pelicula($request->pelicula_id);
         $pivot = $usuario->peliculas()->where('pelicula_id', $pelicula->id)->first()?->pivot;
 
         //Si el usuario lo puntúa hacemosque automaticamente cambie el estado a vista
@@ -330,7 +288,7 @@ class PeliculaController extends Controller
             'lista_id' => 'required'
         ]);
 
-        $pelicula = $this->guardarPeliculaDesdeTmdb($request->pelicula_id);
+        $pelicula = app(CatalogoSync::class)->pelicula($request->pelicula_id);
 
         if (in_array($request->lista_id, ['pendiente', 'vista', 'favorito'])) {
 

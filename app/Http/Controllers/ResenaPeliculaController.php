@@ -5,9 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Pelicula;
 use App\Models\ResenaPelicula;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
-use App\Services\TmdbService;
+use App\Services\CatalogoSync;
 
 class ResenaPeliculaController extends Controller
 {
@@ -40,24 +39,8 @@ class ResenaPeliculaController extends Controller
             'contenido' => 'required|string|min:3|max:1000',
         ]);
 
-        // Obtener datos de la pelicula
-        $data = app(TmdbService::class)->getPelicula($request->pelicula_id);
-        abort_if(empty($data), 503, 'No se pudo obtener la película, inténtalo de nuevo.');
-
         // Guardar o actualizar película en mi base de datos para luego usarla en el perfil desde ahí
-        $pelicula = Pelicula::updateOrCreate(
-            ['tmdb_id' => $request->pelicula_id],
-            [
-                'titulo' => $data['title'] ?? '',
-                'descripcion' => $data['overview'] ?? '',
-                'poster' => $data['poster_path'] ?? null,
-                'backdrop' => $data['backdrop_path'] ?? null,
-                'fecha_estreno' => !empty($data['release_date'])
-                    ? Carbon::parse($data['release_date'])->format('Y-m-d')
-                    : null,
-                'rating' => $data['vote_average'] ?? null,
-            ]
-        );
+        $pelicula = app(CatalogoSync::class)->pelicula($request->pelicula_id);
 
         // Guardar reseña
         ResenaPelicula::create([

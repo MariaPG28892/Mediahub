@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ContenidoControl;
 use App\Models\ResenaSerie;
 use App\Models\Serie;
-use App\Models\Genero;
+use App\Services\CatalogoSync;
 use App\Services\TmdbService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,47 +14,6 @@ use Carbon\Carbon;
 
 class SerieController extends Controller
 {
-    /**
-     * Función privada para guardar las series en mi base de datos con los datos extraidos de tmdb, esta la utilizaré solo cuando
-     * el usuario cambie de estado, puntue o haga una reseña. 
-     * Esto lo hago para no depender 100% de la API y qu emi base de datos no se sature ni tenga muchos datos sin sentido.
-     */
-    private function guardarSerieDesdeTmdb($tmdbId)
-    {
-        $data = app(TmdbService::class)->getSerie($tmdbId);
-        abort_if(empty($data), 503, 'No se pudo obtener la serie, inténtalo de nuevo.');
-
-        $serie = Serie::updateOrCreate(
-            ['tmdb_id' => $tmdbId],
-            [
-                'titulo' => $data['name'] ?? '',
-                'descripcion' => $data['overview'] ?? '',
-                'poster' => $data['poster_path'] ?? null,
-                'backdrop' => $data['backdrop_path'] ?? null,
-                'fecha_estreno' => !empty($data['first_air_date'])
-                    ? Carbon::parse($data['first_air_date'])->format('Y-m-d')
-                    : null,
-                'emision' => $data['status'] ?? null,
-                'numero_temporadas' => $data['number_of_seasons'] ?? null,
-                'numero_episodios' => $data['number_of_episodes'] ?? null,
-                'rating' => $data['vote_average'] ?? null,
-            ]
-        );
-
-        //Generos
-        $ids = [];
-        foreach ($data['genres'] ?? [] as $genre) {
-            $genero = Genero::firstOrCreate([
-                'nombre' => $genre['name']
-            ]);
-            $ids[] = $genero->id;
-        }
-        if (!empty($ids)) {
-            $serie->generos()->sync($ids);
-        }
-        return $serie;
-    }
-
     /**
      * Función index, para mostrar el catálogo de las series
      */
@@ -266,7 +225,7 @@ class SerieController extends Controller
             'estado' => 'required|in:pendiente,vista,favorito'
         ]);
 
-        $serie = $this->guardarSerieDesdeTmdb($request->serie_id);
+        $serie = app(CatalogoSync::class)->serie($request->serie_id);
 
         $pivotActual = $usuario->series()
             ->where('serie_id', $serie->id)
@@ -300,7 +259,7 @@ class SerieController extends Controller
             'puntuacion' => 'required|integer|min:1|max:5'
         ]);
 
-        $serie = $this->guardarSerieDesdeTmdb($request->serie_id);
+        $serie = app(CatalogoSync::class)->serie($request->serie_id);
         $pivotActual = $usuario->series()->where('serie_id', $serie->id)->first()?->pivot;
         $usuario->series()->syncWithoutDetaching([
             $serie->id => [
@@ -328,7 +287,7 @@ class SerieController extends Controller
             'lista_id' => 'required'
         ]);
 
-        $serie = $this->guardarSerieDesdeTmdb($request->serie_id);
+        $serie = app(CatalogoSync::class)->serie($request->serie_id);
 
         if (in_array($request->lista_id, ['pendiente', 'vista', 'favorito'])) {
 

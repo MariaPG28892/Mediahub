@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers;
 
-namespace App\Http\Controllers;
-
 use App\Models\ContenidoControl;
 use App\Models\ResenaVideojuego;
 use App\Models\Videojuego;
+use App\Services\CatalogoSync;
 use App\Services\RawgService;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -15,59 +14,6 @@ use Illuminate\Support\Facades\Auth;
 
 class VideojuegoController extends Controller
 {
-    /**
-     * Función privada para guardar las series en mi base de datos con los datos extraidos de tmdb, esta la utilizaré solo cuando
-     * el usuario cambie de estado, puntue o haga una reseña. 
-     * Esto lo hago para no depender 100% de la API y qu emi base de datos no se sature ni tenga muchos datos sin sentido.
-     */
-    private function guardarJuegoDesdeRawg($rawgId)
-    {
-        
-        $data = app(RawgService::class)->getJuego($rawgId);
-        abort_if(empty($data), 503, 'No se pudo obtener el videojuego, inténtalo de nuevo.');
-
-        $juego = Videojuego::updateOrCreate(
-            ['rawg_id' => $rawgId],
-            [
-                'nombre' => $data['name'] ?? '',
-                'descripcion' => $data['description_raw'] ?? null,
-                'poster' => $data['background_image']
-                    ?? $data['background_image_additional']
-                    ?? null,
-                'rating' => $data['rating'] ?? null,
-
-                'fecha_lanzamiento' => !empty($data['released'])
-                    ? Carbon::parse($data['released'])->format('Y-m-d')
-                    : null,
-
-                'generos' => collect($data['genres'] ?? [])
-                    ->pluck('name')
-                    ->values(),
-
-                'plataformas' => collect($data['platforms'] ?? [])
-                    ->map(fn($p) => $p['platform']['name'] ?? null)
-                    ->filter()
-                    ->values(),
-
-                'desarrolladores' => collect($data['developers'] ?? [])
-                    ->pluck('name')
-                    ->values(),
-
-                'editores' => collect($data['publishers'] ?? [])
-                    ->pluck('name')
-                    ->values(),
-
-                'tags' => collect($data['tags'] ?? [])
-                    ->pluck('name')
-                    ->values(),
-
-                'estado' => 'lanzado',
-            ]
-        );
-
-        return $juego;
-    }
-
     /**
      * Función para traducir los géneros del select buscados de videojuegos
      */
@@ -338,7 +284,7 @@ class VideojuegoController extends Controller
             'estado' => 'required|in:pendiente,jugado,favorito'
         ]);
 
-        $videojuego = $this->guardarJuegoDesdeRawg($request->videojuego_id);
+        $videojuego = app(CatalogoSync::class)->videojuego($request->videojuego_id);
         $usuario->videojuegos()->syncWithoutDetaching([
             $videojuego->id => [
                 'estado' => $request->estado,
@@ -363,7 +309,7 @@ class VideojuegoController extends Controller
         ]);
 
         // Guardar el videojuegp
-        $videojuego = $this->guardarJuegoDesdeRawg($request->videojuego_id);
+        $videojuego = app(CatalogoSync::class)->videojuego($request->videojuego_id);
         // Obtener pivot actual
         $pivot = $usuario->videojuegos()->where('videojuego_id', $videojuego->id)->first()?->pivot;
         // Guardar rating sin perder estado
@@ -393,7 +339,7 @@ class VideojuegoController extends Controller
             'lista_id' => 'required'
         ]);
 
-        $videojuego = $this->guardarJuegoDesdeRawg($request->videojuego_id);
+        $videojuego = app(CatalogoSync::class)->videojuego($request->videojuego_id);
         if (in_array($request->lista_id, ['pendiente', 'jugado', 'favorito'])) {
             $pivotActual = $usuario->videojuegos()->where('videojuego_id', $videojuego->id)->first()?->pivot;
             $usuario->videojuegos()->syncWithoutDetaching([
