@@ -12,7 +12,8 @@ class ResenaSerie extends Model
         'user_id',
         'serie_id',
         'contenido',
-        'aprobada'
+        'aprobada',
+        'spoiler'
     ];
 
     //Relación con usuario. Una a muchos. No hay tabla pivote.

@@ -12,7 +12,8 @@ class ResenaPelicula extends Model
         'user_id',
         'pelicula_id',
         'contenido',
-        'aprobada'
+        'aprobada',
+        'spoiler'
     ];
 
     //Relación con usuario. Una a muchos. No hay tabla pivote.

@@ -12,6 +12,7 @@ use App\Http\Controllers\ResenaSerieController;
 use App\Http\Controllers\SerieController;
 use App\Http\Controllers\ResenaVideojuegoController;
 use App\Http\Controllers\VideojuegoController;
+use App\Http\Controllers\VotoResenaController;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
@@ -94,6 +95,9 @@ use Illuminate\Support\Facades\Route;
         Route::post('/videojuegos/estado', [VideojuegoController::class, 'guardarEstadoVideojuego'])->name('guardar_estado_videojuego');
         Route::post('/videojuego/listas/guardar', [VideojuegoController::class, 'guardarVideojuegoEnLista'])->name('videojuego_guardar_lista');
         Route::post('/videojuegos/rating', [VideojuegoController::class, 'guardarRatingVideojuego'])->name('guardar_rating_videojuego');
+
+        //VOTO "ÚTIL" A UNA RESEÑA
+        Route::post('/resenas/{tipo}/{id}/util', [VotoResenaController::class, 'alternar'])->whereIn('tipo', ['pelicula', 'serie', 'videojuego'])->whereNumber('id')->name('votar_resena');
 
         //RESEÑA-PELICULA
         Route::post('/pelicula/resena-pelicula', [ResenaPeliculaController::class, 'guardarResena'])->name('guardar_resena');

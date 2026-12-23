@@ -130,6 +130,19 @@ class GestorAdminTest extends TestCase
             ->assertSee('Activo'); // el propio admin
     }
 
+    public function test_la_tabla_de_datos_muestra_el_ultimo_login_con_formato_y_nunca_si_no_hay(): void
+    {
+        $this->como('admin');
+        User::factory()->create(['name' => 'Con Login', 'ultimo_login' => '2024-03-05 14:30:00']);
+        User::factory()->create(['name' => 'Sin Login', 'ultimo_login' => null]);
+
+        $this->get(route('admin_index_data_table'))
+            ->assertOk()
+            ->assertSee('05/03/2024 14:30')
+            ->assertSee('data-order="2024-03-05 14:30:00"', false)
+            ->assertSee('Nunca');
+    }
+
     public function test_la_tabla_de_datos_filtra_en_la_propia_pagina_sin_formulario_de_busqueda(): void
     {
         $this->como('admin');

@@ -19,7 +19,6 @@ class ResenaPeliculaController extends Controller
 
         $resenas = ResenaPelicula::with('pelicula')
             ->where('user_id', $user->id)
-            ->where('aprobada', true)
             ->orderByDesc('created_at')
             ->get();
 
@@ -45,6 +44,7 @@ class ResenaPeliculaController extends Controller
         // Una reseña por usuario y película: si ya existe se actualiza y vuelve a moderación
         $resena = ResenaPelicula::firstOrNew(['user_id' => $usuario->id, 'pelicula_id' => $pelicula->id]);
         $resena->contenido = $request->contenido;
+        $resena->spoiler = $request->boolean('spoiler');
         $resena->aprobada = false;
         $resena->save();
 
@@ -59,7 +59,7 @@ class ResenaPeliculaController extends Controller
         $request->validate(['contenido' => 'required|string|min:3|max:1000']);
 
         $resena = ResenaPelicula::where('id', $id)->where('user_id', Auth::id())->firstOrFail();
-        $resena->update(['contenido' => $request->contenido, 'aprobada' => false]);
+        $resena->update(['contenido' => $request->contenido, 'spoiler' => $request->boolean('spoiler'), 'aprobada' => false]);
 
         return redirect()->back()->with('mensaje', 'Reseña actualizada y pendiente de aprobación');
     }

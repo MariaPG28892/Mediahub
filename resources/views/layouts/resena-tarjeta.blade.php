@@ -7,7 +7,7 @@
     $nota = (int) ($resena->puntuacion ?? 0);
     $nombre = $resena->usuario->name ?? 'Usuario';
 @endphp
-<article class="resena-tarjeta {{ $propia ? 'resena-propia' : '' }}">
+<article class="resena-tarjeta {{ $propia ? 'resena-propia' : '' }}"@isset($tipoVoto) id="resena-{{ $tipoVoto }}-{{ $resena->id }}"@endisset>
     <header class="resena-cabecera">
         <img class="resena-avatar" alt="" loading="lazy" src="{{ ($resena->usuario->foto ?? null) ? Storage::url($resena->usuario->foto) : Storage::url('default.png') }}">
         <div class="resena-autor">
@@ -24,6 +24,9 @@
                 @endfor
             </div>
         @endif
+        @if($resena->spoiler)
+            <span class="resena-estado estado-spoiler">Spoilers</span>
+        @endif
         @if($propia)
             <span class="resena-estado {{ $resena->aprobada ? 'estado-publicada' : 'estado-pendiente' }}">
                 {{ $resena->aprobada ? 'Publicada' : 'Pendiente de aprobación' }}
@@ -31,7 +34,30 @@
         @endif
     </header>
 
-    <p class="resena-texto-nuevo">{{ $resena->contenido }}</p>
+    @if($resena->spoiler && !$propia)
+        <details class="resena-spoiler">
+            <summary><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Esta reseña contiene spoilers. Pulsa para leerla</summary>
+            <p class="resena-texto-nuevo">{{ $resena->contenido }}</p>
+        </details>
+    @else
+        <p class="resena-texto-nuevo">{{ $resena->contenido }}</p>
+    @endif
+
+    @if(!$propia)
+        <div class="resena-util">
+            @auth
+                <form method="POST" action="{{ route('votar_resena', [$tipoVoto, $resena->id]) }}">
+                    @csrf
+                    <button type="submit" class="resena-util-boton {{ $resena->voto_mio ? 'votado' : '' }}" aria-pressed="{{ $resena->voto_mio ? 'true' : 'false' }}">
+                        <i class="fas fa-thumbs-up" aria-hidden="true"></i> Útil
+                    </button>
+                </form>
+            @endauth
+            @if($resena->votos_utiles > 0)
+                <span class="resena-util-total">{{ $resena->votos_utiles }} {{ $resena->votos_utiles === 1 ? 'persona la ha encontrado útil' : 'personas la han encontrado útil' }}</span>
+            @endif
+        </div>
+    @endif
 
     @if($propia)
         @if(!$resena->aprobada)
@@ -45,6 +71,10 @@
                     @method('PUT')
                     <label class="sr-only" for="editar-resena">Texto de tu reseña</label>
                     <textarea id="editar-resena" name="contenido" rows="4" maxlength="1000" required minlength="3" data-contador="contador-editar">{{ old('contenido', $resena->contenido) }}</textarea>
+                    <label class="resena-spoiler-check">
+                        <input type="checkbox" name="spoiler" value="1" @checked(old('contenido') !== null ? old('spoiler') : $resena->spoiler)>
+                        Contiene spoilers
+                    </label>
                     <div class="resena-pie-form">
                         <span class="resena-contador" id="contador-editar" aria-live="polite"></span>
                         <button type="submit" class="reseña-btn">Guardar cambios</button>

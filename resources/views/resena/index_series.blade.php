@@ -4,58 +4,29 @@
 
 @section('styles')
     <link rel="stylesheet" href="{{ asset('adminlte/dist/css/mediahub-perfil.css') }}">
+    <link rel="stylesheet" href="{{ asset('adminlte/dist/css/mediahub-secciones.css') }}">
 @endsection
 
 @section('content')
     <div class="perfil-container">
-        {{-- HEADER --}}
         <div class="cabecera-seccion">
-            <h2 style="color:#00f7ff; margin:0;">
-                Mis reseñas de series
-            </h2>
-            <a href="{{ route('perfil_usuario') }}" class="btn-editar">
-                Volver al perfil
-            </a>
+            <h2 class="mis-resenas-titulo">Mis reseñas de series</h2>
+            <a href="{{ route('perfil_usuario') }}" class="btn-editar">Volver al perfil</a>
         </div>
-        {{--Listado--}}
-        <div class="grid-resenas">
+
+        <div class="mis-resenas-lista">
             @forelse($resenas as $resena)
-                <div class="resena-card">
-                    <div class="resena-header">
-                        {{-- INFORMACIÓN SERIE --}}
-                        <div class="resena-info">
-                            <img alt="Póster de {{ $resena->serie?->titulo }}" loading="lazy" src="{{ $resena->serie?->poster ? 'https://image.tmdb.org/t/p/w500' . $resena->serie->poster : asset('images/no-poster.png') }}">
-                            <div>
-                                <strong class="resena-titulo">
-                                    {{ $resena->serie?->titulo ?? 'Serie eliminada' }}
-                                </strong>
-                            </div>
-                        </div>
-                        {{-- FECHA Y BORRAR --}}
-                        <div style="display:flex; align-items:center; gap:10px;">
-                            <span class="resena-fecha">
-                                {{ $resena->created_at->format('d/m/Y') }}
-                            </span>
-                            {{-- BOTÓN BORRAR--}}
-                            <form action="{{ route('eliminar_resena_serie', $resena->id) }}" method="POST" onsubmit="return confirm('¿Eliminar esta reseña?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn-borrar">
-                                    <i class="fas fa-trash-alt"></i>
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                    {{-- CONTENIDO --}}
-                    <div class="resena-texto">
-                        {{ $resena->contenido }}
-                    </div>
-                </div>
+                @include('layouts.mi-resena', [
+                    'resena' => $resena,
+                    'titulo' => $resena->serie?->titulo ?? 'Serie eliminada',
+                    'poster' => $resena->serie?->poster ? 'https://image.tmdb.org/t/p/w500' . $resena->serie->poster : null,
+                    'ficha' => $resena->serie ? route('ver_detalle_serie', $resena->serie->tmdb_id) : null,
+                    'eliminarRoute' => 'eliminar_resena_serie',
+                ])
             @empty
-                <p style="color:white; margin-top:20px;">
-                    No has escrito reseñas aún
-                </p>
+                <p class="resenas-vacio">Todavía no has escrito reseñas de series. Entra en la ficha de cualquiera y cuéntanos qué te ha parecido.</p>
             @endforelse
         </div>
     </div>
+    <script src="{{ asset('assets/js/pages/detalle/resenas.js') }}" defer></script>
 @endsection

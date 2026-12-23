@@ -1610,3 +1610,66 @@ body {
 
     .resena-pie-form { flex-direction: column; align-items: stretch; }
 }
+
+/* ===== Reseñas: orden, ver más, útil, spoilers ===== */
+.resenas-orden { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 22px 0 14px; color: #b8b8c8; font-size: 14px; }
+.resenas-orden a {
+    padding: 6px 14px; border-radius: 999px; color: #e8e8f0; text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.06);
+}
+.resenas-orden a:hover { background: rgba(255, 255, 255, 0.14); }
+.resenas-orden a.activo { background: #00f7ff; border-color: #00f7ff; color: #001014; font-weight: 700; }
+.resenas-orden a:focus-visible, .resenas-mas-boton:focus-visible, .resena-util-boton:focus-visible,
+.resena-spoiler summary:focus-visible, .mi-resena-enlace:focus-visible, .mi-resena-titulo a:focus-visible { outline: 3px solid #00f7ff; outline-offset: 3px; }
+
+.resenas-mas { text-align: center; margin-top: 18px; }
+.resenas-mas-boton {
+    display: inline-block; padding: 10px 22px; border-radius: 999px; text-decoration: none; font-weight: 600;
+    color: #00f7ff; border: 1px solid rgba(0, 247, 255, 0.5); background: rgba(0, 247, 255, 0.08);
+}
+.resenas-mas-boton:hover { background: rgba(0, 247, 255, 0.2); color: #fff; }
+
+.resena-util { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+.resena-util form { margin: 0; }
+.resena-util-boton {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+    color: #e8e8f0; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.28); font-size: 14px;
+}
+.resena-util-boton:hover { background: rgba(255, 255, 255, 0.18); }
+.resena-util-boton.votado { background: rgba(0, 255, 136, 0.18); border-color: #00ff88; color: #b6ffd9; }
+.resena-util-total { font-size: 13px; color: #b8b8c8; }
+
+.resena-spoiler { margin: 4px 0 0; }
+.resena-spoiler summary {
+    cursor: pointer; padding: 10px 14px; border-radius: 10px; color: #ffe38a; font-weight: 600;
+    background: rgba(255, 207, 51, 0.1); border: 1px dashed rgba(255, 207, 51, 0.5);
+}
+.resena-spoiler[open] summary { margin-bottom: 10px; }
+.estado-spoiler { background: rgba(255, 207, 51, 0.16); color: #ffe38a; border: 1px solid rgba(255, 207, 51, 0.5); }
+.resena-spoiler-check { display: inline-flex; align-items: center; gap: 8px; margin: 8px 0 0; color: #e8e8f0; font-size: 14px; cursor: pointer; }
+.resena-spoiler-check input { width: 18px; height: 18px; accent-color: #00f7ff; }
+
+/* Mis reseñas */
+.mis-resenas-titulo { margin: 0; color: #00f7ff; }
+.mis-resenas-lista { display: grid; gap: 16px; }
+.mi-resena {
+    display: flex; gap: 18px; padding: 18px; border-radius: 16px;
+    background: rgba(20, 20, 30, 0.9); border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.mi-resena-poster { width: 84px; height: 126px; object-fit: cover; border-radius: 10px; flex-shrink: 0; background: #1e1e2f; }
+.mi-resena-cuerpo { flex: 1; min-width: 0; }
+.mi-resena-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.mi-resena-titulo { margin: 0; font-size: 20px; color: #fff; }
+.mi-resena-titulo a { color: #fff; text-decoration: none; }
+.mi-resena-titulo a:hover { color: #00f7ff; text-decoration: underline; }
+.mi-resena-fecha { display: block; margin-top: 4px; font-size: 13px; color: #b8b8c8; }
+.mi-resena-texto { margin: 12px 0 0; color: #e8e8f0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.6; }
+.mi-resena-enlace {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; text-decoration: none;
+    color: #00f7ff; border: 1px solid rgba(0, 247, 255, 0.5); background: rgba(0, 247, 255, 0.08); font-size: 14px;
+}
+.mi-resena-enlace:hover { background: rgba(0, 247, 255, 0.2); color: #fff; }
+@media (max-width: 575px) {
+    .mi-resena { flex-direction: column; }
+    .mi-resena-poster { width: 70px; height: 105px; }
+}

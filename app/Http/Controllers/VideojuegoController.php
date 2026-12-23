@@ -250,15 +250,15 @@ class VideojuegoController extends Controller
         }
 
         // Reseñas aprobadas (y la propia del usuario aunque esté pendiente), con el resumen
-        ['resenas' => $resenas, 'miResena' => $miResena, 'resumen' => $resumenResenas] = app(\App\Services\ResenasFicha::class)
-            ->datos(ResenaVideojuego::class, 'videojuego_id', $juegoBD?->id, $juegoBD?->users(), $usuario);
+        ['resenas' => $resenas, 'miResena' => $miResena, 'resumen' => $resumenResenas, 'lista' => $listaResenas] = app(\App\Services\ResenasFicha::class)
+            ->datos(ResenaVideojuego::class, 'videojuego_id', $juegoBD?->id, $juegoBD?->users(), $usuario, 'videojuego', request()->only('orden', 'mostrar'));
 
         $oculta = $this->estaOculto('videojuego', $id, $usuario);
 
         //Listas
         $listas = $this->listasDelUsuario('videojuego', 'videojuegos');
 
-        return view('videojuego.detalle-videojuego', compact('capturas', 'ficha', 'etiquetas', 'juego','plataformas','estado','puntuacion','juegoBD','resenas','miResena','resumenResenas','listas', 'oculta'));
+        return view('videojuego.detalle-videojuego', compact('capturas', 'ficha', 'etiquetas', 'juego','plataformas','estado','puntuacion','juegoBD','resenas','miResena','resumenResenas','listaResenas','listas', 'oculta'));
     }
 
     /**

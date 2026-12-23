@@ -18,7 +18,6 @@ class ResenaVideojuegoController extends Controller
         $user = Auth::user();
         $resenas = ResenaVideojuego::with('videojuego')
             ->where('user_id', $user->id)
-            ->where('aprobada', true)
             ->orderByDesc('created_at')
             ->get();
 
@@ -50,6 +49,7 @@ class ResenaVideojuegoController extends Controller
         // Una reseña por usuario y juego: si ya existe se actualiza y vuelve a moderación
         $resena = ResenaVideojuego::firstOrNew(['user_id' => $usuario->id, 'videojuego_id' => $videojuego->id]);
         $resena->contenido = $request->contenido;
+        $resena->spoiler = $request->boolean('spoiler');
         $resena->aprobada = false;
         $resena->save();
 
@@ -64,7 +64,7 @@ class ResenaVideojuegoController extends Controller
         $request->validate(['contenido' => 'required|string|min:3|max:1000']);
 
         $resena = ResenaVideojuego::where('id', $id)->where('user_id', Auth::id())->firstOrFail();
-        $resena->update(['contenido' => $request->contenido, 'aprobada' => false]);
+        $resena->update(['contenido' => $request->contenido, 'spoiler' => $request->boolean('spoiler'), 'aprobada' => false]);
 
         return redirect()->back()->with('mensaje', 'Reseña actualizada y pendiente de aprobación');
     }

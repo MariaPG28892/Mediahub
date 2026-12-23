@@ -122,13 +122,13 @@ class PeliculaController extends Controller
         }
 
         // Reseñas aprobadas (y la propia del usuario aunque esté pendiente), con el resumen
-        ['resenas' => $resenas, 'miResena' => $miResena, 'resumen' => $resumenResenas] = app(\App\Services\ResenasFicha::class)
-            ->datos(ResenaPelicula::class, 'pelicula_id', $peliculaBD?->id, $peliculaBD?->usuarios(), $usuario);
+        ['resenas' => $resenas, 'miResena' => $miResena, 'resumen' => $resumenResenas, 'lista' => $listaResenas] = app(\App\Services\ResenasFicha::class)
+            ->datos(ResenaPelicula::class, 'pelicula_id', $peliculaBD?->id, $peliculaBD?->usuarios(), $usuario, 'pelicula', request()->only('orden', 'mostrar'));
 
         //Para que el gestor pueda ocultar el contenido si lo ve necesario (403 para el resto)
         $oculta = $this->estaOculto('pelicula', $id, $usuario);
 
-        return view('pelicula.detalle-pelicula', compact('trailer', 'equipo', 'datos', 'pelicula', 'actores', 'estado', 'puntuacion', 'peliculaBD', 'generosBD', 'resenas', 'miResena', 'resumenResenas', 'listas', 'oculta'));
+        return view('pelicula.detalle-pelicula', compact('trailer', 'equipo', 'datos', 'pelicula', 'actores', 'estado', 'puntuacion', 'peliculaBD', 'generosBD', 'resenas', 'miResena', 'resumenResenas', 'listaResenas', 'listas', 'oculta'));
     }
 
     /**

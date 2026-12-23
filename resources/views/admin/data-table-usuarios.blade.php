@@ -61,7 +61,9 @@
                                     <span class="estado-activo">Activo</span>
                                 @endif
                             </td>
-                            <td>{{ $usuario->ultimo_login }}</td>
+                            <td data-order="{{ $usuario->ultimo_login?->format('Y-m-d H:i:s') }}">
+                                {{ $usuario->ultimo_login?->format('d/m/Y H:i') ?? 'Nunca' }}
+                            </td>
                         </tr>
                     @empty
                         <tr>

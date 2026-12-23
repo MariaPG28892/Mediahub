@@ -113,12 +113,12 @@ class SerieController extends Controller
             $generosBD = $serieBD->generos()
                 ->pluck('nombre');
         }
-        ['resenas' => $resenas, 'miResena' => $miResena, 'resumen' => $resumenResenas] = app(\App\Services\ResenasFicha::class)
-            ->datos(ResenaSerie::class, 'serie_id', $serieBD?->id, $serieBD?->usuarios(), $usuario);
+        ['resenas' => $resenas, 'miResena' => $miResena, 'resumen' => $resumenResenas, 'lista' => $listaResenas] = app(\App\Services\ResenasFicha::class)
+            ->datos(ResenaSerie::class, 'serie_id', $serieBD?->id, $serieBD?->usuarios(), $usuario, 'serie', request()->only('orden', 'mostrar'));
 
         $oculta = $this->estaOculto('serie', $id, $usuario);
 
-        return view('serie.detalle-serie', compact('trailer', 'temporadas', 'creadores', 'serie','actores','estado','puntuacion','serieBD','generosBD','resenas','miResena','resumenResenas','listas', 'oculta'));
+        return view('serie.detalle-serie', compact('trailer', 'temporadas', 'creadores', 'serie','actores','estado','puntuacion','serieBD','generosBD','resenas','miResena','resumenResenas','listaResenas','listas', 'oculta'));
     }
 
      /**

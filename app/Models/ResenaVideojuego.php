@@ -13,6 +13,7 @@ class ResenaVideojuego extends Model
         'videojuego_id',
         'contenido',
         'aprobada',
+        'spoiler',
     ];
 
     //Relación muchos a muchos con tabla pivote, guardo la fechas de creación y modificación

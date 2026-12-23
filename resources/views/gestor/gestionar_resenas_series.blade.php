@@ -44,6 +44,13 @@
                             </div>
                         </div>
                     </div>
+                    {{-- FECHA Y AVISOS --}}
+                    <div class="gestor-meta">
+                        <time datetime="{{ $resena->created_at->toDateString() }}" title="{{ $resena->created_at->format('d/m/Y H:i') }}">{{ $resena->created_at->locale('es')->diffForHumans() }}</time>
+                        @if($resena->spoiler)
+                            <span class="gestor-etiqueta"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Marcada como spoiler</span>
+                        @endif
+                    </div>
                     {{-- CONTENIDO DE LA RESEÑA--}}
                     <div class="resena-texto">
                         {{ $resena->contenido }}

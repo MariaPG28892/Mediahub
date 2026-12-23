@@ -280,4 +280,142 @@ class ResenasTest extends TestCase
             ->assertSee('4.5/5')->assertSee('2 votos')
             ->assertSee('Puntuación: 5 de 5')->assertSee('Muy buena película');
     }
+
+    /** Crea una película con $n reseñas aprobadas de autores distintos y las devuelve (la 1ª es la más antigua). */
+    private function peliculaConResenas(int $n): array
+    {
+        $pelicula = Pelicula::create(['tmdb_id' => 550, 'titulo' => 'El club de la lucha']);
+        $resenas = [];
+        for ($i = 1; $i <= $n; $i++) {
+            $autor = User::factory()->create();
+            $resena = ResenaPelicula::create([
+                'user_id' => $autor->id, 'pelicula_id' => $pelicula->id,
+                'contenido' => "Opinión número $i", 'aprobada' => true,
+            ]);
+            $resena->forceFill(['created_at' => now()->subDays($n - $i)])->save();
+            $resenas[] = $resena;
+        }
+
+        return $resenas;
+    }
+
+    public function test_la_ficha_pagina_las_resenas_y_permite_ver_mas(): void
+    {
+        $this->fakeTmdbCorrecto();
+        $this->peliculaConResenas(7);
+        $lector = User::factory()->create();
+
+        // Primera página: las 5 más recientes (la 7 es la más nueva) y enlace para ver más
+        $this->actingAs($lector)->get(route('ver_detalle_pelicula', 550))->assertOk()
+            ->assertSee('Opinión número 7')->assertSee('Opinión número 3')
+            ->assertDontSee('Opinión número 2')
+            ->assertSee('Ver más reseñas (2 más)');
+
+        $this->actingAs($lector)->get(route('ver_detalle_pelicula', 550) . '?mostrar=10')->assertOk()
+            ->assertSee('Opinión número 1')->assertDontSee('Ver más reseñas');
+    }
+
+    public function test_las_resenas_se_ordenan_por_utiles_y_por_nota(): void
+    {
+        $this->fakeTmdbCorrecto();
+        [$a, $b, $c] = $this->peliculaConResenas(3);
+        $pelicula = Pelicula::first();
+        $pelicula->usuarios()->attach($a->user_id, ['estado' => 'vista', 'puntuacion' => 5]);
+        $pelicula->usuarios()->attach($b->user_id, ['estado' => 'vista', 'puntuacion' => 2]);
+        $pelicula->usuarios()->attach($c->user_id, ['estado' => 'vista', 'puntuacion' => 4]);
+        // La reseña 2 es la más útil (2 votos)
+        foreach (User::factory()->count(2)->create() as $votante) {
+            \App\Models\VotoResena::create(['user_id' => $votante->id, 'tipo' => 'pelicula', 'resena_id' => $b->id]);
+        }
+        $lector = User::factory()->create();
+
+        $this->actingAs($lector)->get(route('ver_detalle_pelicula', 550) . '?orden=utiles')->assertOk()
+            ->assertSeeInOrder(['Opinión número 2', 'Opinión número 3', 'Opinión número 1']);
+        $this->actingAs($lector)->get(route('ver_detalle_pelicula', 550) . '?orden=nota')->assertOk()
+            ->assertSeeInOrder(['Opinión número 1', 'Opinión número 3', 'Opinión número 2']);
+        // Un orden desconocido cae en "más recientes"
+        $this->actingAs($lector)->get(route('ver_detalle_pelicula', 550) . '?orden=raro')->assertOk()
+            ->assertSeeInOrder(['Opinión número 3', 'Opinión número 2', 'Opinión número 1']);
+    }
+
+    public function test_votar_util_alterna_el_voto_y_no_se_puede_votar_la_propia_ni_una_pendiente(): void
+    {
+        [$resena] = $this->peliculaConResenas(1);
+        $lector = User::factory()->create();
+        $datos = ['user_id' => $lector->id, 'tipo' => 'pelicula', 'resena_id' => $resena->id];
+
+        $this->actingAs($lector)->post(route('votar_resena', ['pelicula', $resena->id]))->assertRedirect();
+        $this->assertDatabaseHas('votos_resenas', $datos);
+
+        // segundo clic: quita el voto
+        $this->actingAs($lector)->post(route('votar_resena', ['pelicula', $resena->id]))->assertRedirect();
+        $this->assertDatabaseMissing('votos_resenas', $datos);
+
+        // la propia: prohibido
+        $this->actingAs($resena->usuario)->post(route('votar_resena', ['pelicula', $resena->id]))->assertForbidden();
+
+        // una pendiente no existe para los demás
+        $resena->update(['aprobada' => false]);
+        $this->actingAs($lector)->post(route('votar_resena', ['pelicula', $resena->id]))->assertNotFound();
+
+        // sin sesión, al login; tipo inventado, 404
+        auth()->logout();
+        $this->post(route('votar_resena', ['pelicula', $resena->id]))->assertRedirect(route('login'));
+        $this->actingAs($lector)->post('/resenas/otracosa/1/util')->assertNotFound();
+    }
+
+    public function test_el_voto_util_se_muestra_en_la_ficha(): void
+    {
+        $this->fakeTmdbCorrecto();
+        [$resena] = $this->peliculaConResenas(1);
+        $lector = User::factory()->create();
+        \App\Models\VotoResena::create(['user_id' => $lector->id, 'tipo' => 'pelicula', 'resena_id' => $resena->id]);
+
+        $this->actingAs($lector)->get(route('ver_detalle_pelicula', 550))->assertOk()
+            ->assertSee('1 persona la ha encontrado útil')
+            ->assertSee('aria-pressed="true"', false);
+    }
+
+    public function test_una_resena_con_spoiler_se_oculta_a_los_demas_pero_no_al_autor(): void
+    {
+        $this->fakeTmdbCorrecto();
+        $autor = User::factory()->create();
+        $this->actingAs($autor)
+            ->post(route('guardar_resena'), ['pelicula_id' => 550, 'contenido' => 'Al final todo era un sueño', 'spoiler' => '1'])
+            ->assertRedirect();
+        $this->assertDatabaseHas('resenas_peliculas', ['user_id' => $autor->id, 'spoiler' => true]);
+        ResenaPelicula::where('user_id', $autor->id)->update(['aprobada' => true]);
+
+        $this->actingAs(User::factory()->create())->get(route('ver_detalle_pelicula', 550))->assertOk()
+            ->assertSee('Esta reseña contiene spoilers')->assertSee('class="resena-spoiler"', false);
+        $this->actingAs($autor)->get(route('ver_detalle_pelicula', 550))->assertOk()
+            ->assertDontSee('Esta reseña contiene spoilers')->assertSee('Spoilers');
+
+        // editarla sin marcar la casilla quita el aviso
+        $resena = ResenaPelicula::first();
+        $this->actingAs($autor)->put(route('actualizar_resena', $resena->id), ['contenido' => 'Sin destripar nada'])->assertRedirect();
+        $this->assertDatabaseHas('resenas_peliculas', ['id' => $resena->id, 'spoiler' => false]);
+    }
+
+    public function test_mis_resenas_incluye_las_pendientes_con_su_estado_y_enlace_a_la_ficha(): void
+    {
+        $autor = User::factory()->create();
+        $this->resenaPendiente($autor);
+
+        $this->actingAs($autor)->get(route('index_resena'))->assertOk()
+            ->assertSee('Pendiente de aprobación')
+            ->assertSee('Muy buena película')
+            ->assertSee(route('ver_detalle_pelicula', 550) . '#resenas', false)
+            ->assertSee('Ver y editar en la ficha');
+    }
+
+    public function test_el_gestor_ve_la_marca_de_spoiler_en_las_pendientes(): void
+    {
+        $autor = User::factory()->create();
+        $this->resenaPendiente($autor)->update(['spoiler' => true]);
+        $gestor = User::factory()->create(['role' => 'gestor']);
+
+        $this->actingAs($gestor)->get(route('gestor_peliculas'))->assertOk()
+            ->assertSee('Marcada como spoiler')->assertSee('Muy buena película');
+    }
 }

@@ -18,7 +18,6 @@ class ResenaSerieController extends Controller
         $user = Auth::user();
         $resenas = ResenaSerie::with('serie')
             ->where('user_id', $user->id)
-            ->where('aprobada', true)
             ->orderByDesc('created_at')
             ->get();
 
@@ -45,6 +44,7 @@ class ResenaSerieController extends Controller
         // Una reseña por usuario y serie: si ya existe se actualiza y vuelve a moderación
         $resena = ResenaSerie::firstOrNew(['user_id' => $usuario->id, 'serie_id' => $serie->id]);
         $resena->contenido = $request->contenido;
+        $resena->spoiler = $request->boolean('spoiler');
         $resena->aprobada = false;
         $resena->save();
 
@@ -59,7 +59,7 @@ class ResenaSerieController extends Controller
         $request->validate(['contenido' => 'required|string|min:3|max:1000']);
 
         $resena = ResenaSerie::where('id', $id)->where('user_id', Auth::id())->firstOrFail();
-        $resena->update(['contenido' => $request->contenido, 'aprobada' => false]);
+        $resena->update(['contenido' => $request->contenido, 'spoiler' => $request->boolean('spoiler'), 'aprobada' => false]);
 
         return redirect()->back()->with('mensaje', 'Reseña actualizada y pendiente de aprobación');
     }
