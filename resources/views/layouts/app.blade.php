@@ -19,7 +19,9 @@
     <div class="wrapper">
 
         {{-- NAVBAR --}}
-        @include('layouts.navbar')
+        @auth
+            @include('layouts.navbar')
+        @endauth
 
         @include('layouts.mensajes')
         
