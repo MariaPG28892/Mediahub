@@ -11,7 +11,6 @@
 @endsection
 
 @section('content')
-    @include('layouts.mensajes')
     <div class="barra-busqueda barra-unificada">
         {{-- BUSCADOR --}}
         <form method="GET" action="{{ route('buscar_serie') }}" class="form-busqueda">

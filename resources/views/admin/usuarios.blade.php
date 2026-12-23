@@ -10,7 +10,6 @@
 @section('content')
 
     <div class="perfil-container gestor-container">
-        @include('layouts.mensajes')
         {{-- HEADER --}}
         <div class="cabecera-seccion gestor-header">
             <h2 style="color:#00ff88;">Gestión de usuarios (Admin)</h2>

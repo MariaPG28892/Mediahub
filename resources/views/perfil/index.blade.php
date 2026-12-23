@@ -11,7 +11,6 @@
 @endsection
 
 @section('content')
-    @include('layouts.mensajes')
     <div class="perfil-container">
         {{--PERFIL--}}
         <div class="perfil-card">

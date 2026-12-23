@@ -7,7 +7,6 @@
 @endsection
 
 @section('content')
-    @include('layouts.mensajes')
     <div class="perfil-editar-container">
         <a href="{{ route('perfil_usuario') }}" class="btn-editar" style="margin-bottom:15px;">
             Volver al perfil

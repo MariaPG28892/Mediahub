@@ -7,7 +7,6 @@
 @endsection
 
 @section('content')
-    @include('layouts.mensajes')
     <div class="perfil-container">
         {{-- HEADER --}}
         <div class="cabecera-seccion">

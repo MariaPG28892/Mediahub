@@ -5,7 +5,6 @@
 @endsection
 
 @section('content')
-    @include('layouts.mensajes')
     {{-- VIDEOJUEGOS --}}
     <div class="perfil-container">
         <div class="cabecera-seccion">

@@ -11,7 +11,6 @@
 @endsection
 
 @section('content')
-    @include('layouts.mensajes')
     {{--BARRA BUSQUEDA--}}
     <div class="barra-busqueda barra-unificada">
         {{-- BUSCADOR --}}

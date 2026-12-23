@@ -7,7 +7,6 @@
 @endsection
 
 @section('content')
-    @include('layouts.mensajes')
     <div class="detalle-media-container">
         @if(Auth::user()->role === 'gestor' || Auth::user()->role === 'admin')
             @if($oculta)

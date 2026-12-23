@@ -14,7 +14,6 @@
 @endsection
 
 @section('content')
-    @include('layouts.mensajes')
 
     <div class="contenedor-gestor">
 

@@ -6,7 +6,6 @@
 
 @section('content')
 
-    @include('layouts.mensajes')
     {{-- SERIES --}}
     <div class="perfil-container">
         <div class="cabecera-seccion">
