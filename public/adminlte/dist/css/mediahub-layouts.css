@@ -154,24 +154,73 @@ section.content {
 }
 
 /* ALERTAS */
-.alert-neon {
+.alert-neon-contenedor {
     position: fixed;
     top: 20%;
     left: 50%;
     transform: translate(-50%, -50%);
     z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.alert-neon {
+    position: relative;
+    pointer-events: auto;
     min-width: 280px;
     max-width: 420px;
-    padding: 15px 20px;
+    padding: 15px 44px 15px 20px;
     border-radius: 12px;
     text-align: center;
     font-weight: 500;
     color: #fff;
-    background: rgba(0, 0, 0, 0.75);
+    background: rgba(0, 0, 0, 0.85);
     backdrop-filter: blur(10px);
     box-shadow: 0 0 12px rgba(0, 247, 255, 0.15);
-    animation: fadeInNeon 0.3s ease,
-               fadeOutNeon 0.5s ease 2.5s forwards;
+    animation: fadeInNeon 0.3s ease;
+}
+
+.alert-neon.saliendo {
+    animation: fadeOutNeon 0.4s ease forwards;
+}
+
+.alert-neon-cerrar {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.alert-neon-cerrar:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .alert-neon,
+    .alert-neon.saliendo {
+        animation: none;
+    }
+}
+
+/* FOCO VISIBLE PARA NAVEGAR CON TECLADO */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #00f7ff;
+    outline-offset: 2px;
 }
 
 /* ALERTAS DE ACEPTADO*/
@@ -205,18 +254,17 @@ section.content {
 @keyframes fadeInNeon {
     from {
         opacity: 0;
-        transform: translate(-50%, -45%);
+        transform: translateY(10px);
     }
     to {
         opacity: 1;
-        transform: translate(-50%, -50%);
+        transform: translateY(0);
     }
 }
 @keyframes fadeOutNeon {
     to {
         opacity: 0;
-        transform: translate(-50%, -60%);
-        visibility: hidden;
+        transform: translateY(-10px);
     }
 }
 
