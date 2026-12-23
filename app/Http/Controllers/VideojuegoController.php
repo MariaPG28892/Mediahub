@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ContenidoControl;
+use App\Http\Controllers\Concerns\ComparteCatalogo;
+use App\Http\Controllers\Concerns\GestionaContenidoOculto;
 use App\Models\ResenaVideojuego;
 use App\Models\Videojuego;
 use App\Services\CatalogoSync;
@@ -14,6 +15,8 @@ use Illuminate\Support\Facades\Auth;
 
 class VideojuegoController extends Controller
 {
+    use ComparteCatalogo, GestionaContenidoOculto;
+
     /**
      * Función para traducir los géneros del select buscados de videojuegos
      */
@@ -63,7 +66,7 @@ class VideojuegoController extends Controller
         
         $usuario = Auth::user();
 
-        $listas = $usuario?->listas()->where('tipo', 'videojuego')->withCount('videojuegos')->get() ?? collect();
+        $listas = $this->listasDelUsuario('videojuego', 'videojuegos');
         $query = $request->query('q');
         $page = $request->query('page', 1);
         $data = $rawg->getJuegosBonitos($page);
@@ -85,7 +88,7 @@ class VideojuegoController extends Controller
             ]
         );
 
-        $ocultas = ContenidoControl::where('tipo', 'videojuego')->where('visible', false)->pluck('api_id')->toArray();
+        $ocultas = $this->idsOcultos('videojuego');
         $videojuegosTotales = $juegos->reject(function ($videojuego) use ($ocultas) {
             return in_array($videojuego['id'], $ocultas);
         });
@@ -104,7 +107,7 @@ class VideojuegoController extends Controller
     {
         $usuario = Auth::user();
 
-        $listas = $usuario?->listas()->where('tipo', 'videojuego')->withCount('videojuegos')->get() ?? collect();
+        $listas = $this->listasDelUsuario('videojuego', 'videojuegos');
         $query = $request->query('q');
         $page = $request->query('page', 1);
         $perPage = 18;
@@ -115,7 +118,7 @@ class VideojuegoController extends Controller
         }
 
         //Videojuegos ocultos en mi base de datos
-        $ocultos =ContenidoControl::where('tipo', 'videojuego')->where('visible', false)->pluck('api_id')->toArray();
+        $ocultos = $this->idsOcultos('videojuego');
 
         //Función de RAWG service
         $data = $rawg->buscarJuegos($query, $page);
@@ -159,13 +162,13 @@ class VideojuegoController extends Controller
     {
         $usuario = Auth::user();
 
-        $listas = $usuario?->listas()->where('tipo', 'videojuego')->withCount('videojuegos')->get() ?? collect();
+        $listas = $this->listasDelUsuario('videojuego', 'videojuegos');
         $query = $request->query('q');
         $page = $request->query('page', 1);
         $perPage = 18;
 
         //Videojuegos ocultos en mi base de dats
-        $ocultos = \App\Models\ContenidoControl::where('tipo', 'videojuego')->where('visible', false)->pluck('api_id')->toArray();
+        $ocultos = $this->idsOcultos('videojuego');
 
         //Función de RAWG service
         $data = $rawg->getJuegosPorGenero($generoId, $page);
@@ -247,26 +250,10 @@ class VideojuegoController extends Controller
                 ->get();
         }
 
-        $oculta = ContenidoControl::where('tipo', 'videojuego')
-            ->where('api_id', $id)
-            ->where('visible', false)
-            ->exists();
-
-        if ($oculta) {
-            if (!$usuario) {
-                abort(403);
-            }
-            if (!in_array($usuario->role, ['gestor', 'admin'])) {
-                abort(403);
-            }
-
-        }
+        $oculta = $this->estaOculto('videojuego', $id, $usuario);
 
         //Listas
-        $listas = $usuario?->listas()
-            ->where('tipo', 'videojuego')
-            ->withCount('videojuegos')
-            ->get() ?? collect();
+        $listas = $this->listasDelUsuario('videojuego', 'videojuegos');
 
         return view('videojuego.detalle-videojuego', compact('juego','plataformas','estado','puntuacion','juegoBD','resenas','listas', 'oculta'));
     }
@@ -361,31 +348,11 @@ class VideojuegoController extends Controller
 
     public function ocultarVideojuego(Request $request)
     {
-        ContenidoControl::updateOrCreate(
-            [
-                'api_id' => $request->videojuego_id,
-                'tipo' => 'videojuego'
-            ],
-            [
-                'visible' => false
-            ]
-        );
-
-        return back()->with('mensaje', 'Videojuego oculto correctamente');
+        return $this->cambiarVisibilidad($request, 'videojuego', 'videojuego_id', false, 'Videojuego oculto correctamente');
     }
 
     public function mostrarVideojuego(Request $request)
     {
-        ContenidoControl::updateOrCreate(
-            [
-                'api_id' => $request->videojuego_id,
-                'tipo' => 'videojuego'
-            ],
-            [
-                'visible' => true
-            ]
-        );
-
-        return back()->with('mensaje', 'Videojuego visible correctamente');
+        return $this->cambiarVisibilidad($request, 'videojuego', 'videojuego_id', true, 'Videojuego visible correctamente');
     }
 }

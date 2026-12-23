@@ -2,54 +2,27 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ContenidoControl;
+use App\Http\Controllers\Concerns\ComparteCatalogo;
+use App\Http\Controllers\Concerns\GestionaContenidoOculto;
 use App\Models\ResenaSerie;
 use App\Models\Serie;
 use App\Services\CatalogoSync;
 use App\Services\TmdbService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Carbon\Carbon;
 
 class SerieController extends Controller
 {
+    use ComparteCatalogo, GestionaContenidoOculto;
+
     /**
      * Función index, para mostrar el catálogo de las series
      */
     public function index(TmdbService $tmdb, Request $request)
     {
-        $usuario = Auth::user();
-        $listas = $usuario?->listas()->where('tipo', 'serie')->withCount('series')->get() ?? collect();
-
-        //Paginación
-        $page = $request->query('page', 1);
-        $porPagina = 18;
-        $tmdbPorPagina = 20;
-        $totalNecesario = $page * $porPagina;
-        $paginasTmdb = ceil($totalNecesario / $tmdbPorPagina);
-        $seriesTotales = collect();
-        $ocultas = ContenidoControl::where('tipo', 'serie')->where('visible', false)->pluck('api_id')->toArray();
-
-        for ($i = 1; $i <= $paginasTmdb; $i++) {
-            $data = $tmdb->getSeriesPopulares($i);
-            $seriesTotales = $seriesTotales->merge($data['results'] ?? []);
-        }
-
-        $seriesTotales = $seriesTotales->reject(function ($serie) use ($ocultas) {
-            return in_array($serie['id'], $ocultas);
-        });
-
-        $series = new LengthAwarePaginator(
-            $seriesTotales->forPage($page, $porPagina),
-            $seriesTotales->count(),
-            $porPagina,
-            $page,
-            [
-                'path' => $request->url(),
-                'query' => $request->query()
-            ]
-        );
+        $listas = $this->listasDelUsuario('serie', 'series');
+        $series = $this->paginarCatalogoTmdb($request, 'serie', fn ($i) => $tmdb->getSeriesPopulares($i));
 
         return view('serie.index', compact('series', 'listas'));
     }
@@ -59,41 +32,15 @@ class SerieController extends Controller
      */
     public function buscarSerie(TmdbService $tmdb, Request $request)
     {
-        $usuario = Auth::user();
-
-        $listas = $usuario?->listas()
-            ->where('tipo', 'serie')
-            ->withCount('series')
-            ->get() ?? collect();
-
+        $listas = $this->listasDelUsuario('serie', 'series');
         $query = $request->query('q');
-        $page = $request->query('page', 1);
-        $porPagina = 18;
 
         if (!$query) {
             return redirect()->route('inicio_series');
         }
 
-        $data = $tmdb->buscarSeries($query, $page);
-        $seriesApi = collect($data['results'] ?? []);
-
-        $ocultas = ContenidoControl::where('tipo', 'serie')->where('visible', false)->pluck('api_id')->toArray();
-        $data = $tmdb->buscarSeries($query, $page);
-        $seriesApi = collect($data['results'] ?? [])
-            ->reject(function ($serie) use ($ocultas) {
-                return in_array($serie['id'], $ocultas);
-        });
-
-        $series = new LengthAwarePaginator(
-            $seriesApi->forPage(1, $porPagina),
-            $data['total_results'] ?? $seriesApi->count(),
-            $porPagina,
-            $page,
-            [
-                'path' => $request->url(),
-                'query' => $request->query()
-            ]
-        );
+        $data = $tmdb->buscarSeries($query, $request->query('page', 1));
+        $series = $this->paginarBusquedaTmdb($request, 'serie', $data);
 
         return view('serie.index', compact('series', 'query', 'listas'));
     }
@@ -103,38 +50,11 @@ class SerieController extends Controller
      */
     public function filtrarPorGenero(TmdbService $tmdb, Request $request, $genero)
     {
-        $usuario = Auth::user();
-
-        $listas = $usuario?->listas()
-            ->where('tipo', 'serie')
-            ->withCount('series')
-            ->get() ?? collect();
-
-        $page = $request->query('page', 1);
-        $porPagina = 18;
-        $tmdbPorPagina = 20;
-        $totalNecesario = $page * $porPagina;
-        $paginasTmdb = ceil($totalNecesario / $tmdbPorPagina);
-        $seriesTotales = collect();
-
-        for ($i = 1; $i <= $paginasTmdb; $i++) {
-            $data = $tmdb->getSeriesPorGenero($genero, $i);
-            $seriesTotales = $seriesTotales->merge($data['results'] ?? []);
-        }
-        $ocultas = \App\Models\ContenidoControl::where('tipo', 'serie')->where('visible', false)->pluck('api_id')->toArray();
-        $seriesTotales = $seriesTotales->reject(function ($serie) use ($ocultas) {
-            return in_array($serie['id'], $ocultas);
-        });
-
-        $series = new LengthAwarePaginator(
-            $seriesTotales->forPage($page, $porPagina),
-            $seriesTotales->count(),
-            $porPagina,
-            $page,
-            [
-                'path' => route('series_genero', $genero),
-                'query' => $request->query()
-            ]
+        $listas = $this->listasDelUsuario('serie', 'series');
+        $series = $this->paginarCatalogoTmdb(
+            $request, 'serie',
+            fn ($i) => $tmdb->getSeriesPorGenero($genero, $i),
+            route('series_genero', $genero)
         );
 
         return view('serie.index', compact('series', 'genero', 'listas'));
@@ -147,7 +67,7 @@ class SerieController extends Controller
     {
         $usuario = Auth::user();
 
-        $listas = $usuario?->listas()->where('tipo', 'serie')->withCount('series')->get() ?? collect();
+        $listas = $this->listasDelUsuario('serie', 'series');
         $serie = app(TmdbService::class)->getSerie($id);
         abort_if(empty($serie), 503, 'No se pudo cargar la serie, inténtalo de nuevo.');
 
@@ -192,19 +112,7 @@ class SerieController extends Controller
                 ->get();
         }
 
-        $oculta = ContenidoControl::where('tipo', 'serie')
-        ->where('api_id', $id)
-        ->where('visible', false)
-        ->exists();
-        if ($oculta) {
-            if (!$usuario) {
-                abort(403);
-            }
-            if (!in_array($usuario->role, ['gestor', 'admin'])) {
-                abort(403);
-            }
-
-        }
+        $oculta = $this->estaOculto('serie', $id, $usuario);
 
         return view('serie.detalle-serie', compact('serie','actores','estado','puntuacion','serieBD','generosBD','resenas','listas', 'oculta'));
     }
@@ -312,32 +220,12 @@ class SerieController extends Controller
 
     public function ocultarSerie(Request $request)
     {
-        ContenidoControl::updateOrCreate(
-            [
-                'api_id' => $request->serie_id,
-                'tipo' => 'serie'
-            ],
-            [
-                'visible' => false
-            ]
-        );
-
-        return back()->with('mensaje', 'Serie oculta correctamente');
+        return $this->cambiarVisibilidad($request, 'serie', 'serie_id', false, 'Serie oculta correctamente');
     }
 
     public function mostrarSerie(Request $request)
     {
-        ContenidoControl::updateOrCreate(
-            [
-                'api_id' => $request->serie_id,
-                'tipo' => 'serie'
-            ],
-            [
-                'visible' => true
-            ]
-        );
-
-        return back()->with('mensaje', 'Serie visible correctamente');
+        return $this->cambiarVisibilidad($request, 'serie', 'serie_id', true, 'Serie visible correctamente');
     }
 
 }

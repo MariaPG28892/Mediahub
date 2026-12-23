@@ -2,56 +2,27 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ContenidoControl;
+use App\Http\Controllers\Concerns\ComparteCatalogo;
+use App\Http\Controllers\Concerns\GestionaContenidoOculto;
 use App\Models\Pelicula;
 use App\Models\ResenaPelicula;
 use App\Services\CatalogoSync;
 use App\Services\TmdbService;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
 class PeliculaController extends Controller
 {
+    use ComparteCatalogo, GestionaContenidoOculto;
+
     /**
      * Función index, para mostrar el catálogo de las películas
      */
     public function index(TmdbService $tmdb, Request $request)
     {
-        $usuario = Auth::user();
-        $listas = $usuario?->listas()->where('tipo', 'pelicula')->withCount('peliculas')->get() ?? collect();
-        $ocultas = ContenidoControl::where('tipo', 'pelicula')->where('visible', false)->pluck('api_id')->toArray();
-        
-        //Para tener la paginación de las películas a mi gusto
-        $page = $request->query('page', 1);
-        $porPagina = 18;
-        $tmdbPorPagina = 20;
-        $totalNecesario = $page * $porPagina;
-        $paginasTmdb = ceil($totalNecesario / $tmdbPorPagina);
-
-        $peliculasTotales = collect();
-
-        for ($i = 1; $i <= $paginasTmdb; $i++) {
-            //Saco la función que he creado en tmdb por services.
-            $data = $tmdb->getPeliculasPopulares($i);
-            $peliculasTotales = $peliculasTotales->merge($data['results'] ?? []);
-        }
-
-        $peliculasTotales = $peliculasTotales->reject(function ($pelicula) use ($ocultas) {
-            return in_array($pelicula['id'], $ocultas);
-        });
-        //La única función de laravel que me ha dejado paginar como quería y sin que me salieran 500 páginas vacías algunas.
-        $peliculas = new LengthAwarePaginator(
-            $peliculasTotales->forPage($page, $porPagina),
-            $peliculasTotales->count(),
-            $porPagina,
-            $page,
-            [
-                'path' => $request->url(),
-                'query' => $request->query()
-            ]
-        );
+        $listas = $this->listasDelUsuario('pelicula', 'peliculas');
+        $peliculas = $this->paginarCatalogoTmdb($request, 'pelicula', fn ($i) => $tmdb->getPeliculasPopulares($i));
 
         return view('pelicula.index', compact('peliculas', 'listas'));
     }
@@ -61,41 +32,16 @@ class PeliculaController extends Controller
      */
     public function buscarPelicula(TmdbService $tmdb, Request $request)
     {
-        $usuario = Auth::user();
-        $listas = $usuario?->listas()->where('tipo', 'pelicula')->withCount('peliculas')->get() ?? collect();
-
-        //Paginación
+        $listas = $this->listasDelUsuario('pelicula', 'peliculas');
         $query = $request->query('q');
-        $page = $request->query('page', 1);
-        $porPagina = 18;
-        
-        //Si no hay películas se va al index
+
+        //Si no hay búsqueda se va al index
         if (!$query) {
             return redirect()->route('inicio_peliculas');
         }
 
-        //Traemos las películas ocultas en BD
-        $ocultas = ContenidoControl::where('tipo', 'pelicula')->where('visible', false)->pluck('api_id')->toArray();
-
-        //Función del services
-        $data = $tmdb->buscarPeliculas($query, $page);
-
-        //Transformamos resultados de la API
-        $peliculasApi = collect($data['results'] ?? [])
-            ->reject(function ($pelicula) use ($ocultas) {
-                return in_array($pelicula['id'], $ocultas);
-            });
-
-        $peliculas = new LengthAwarePaginator(
-            $peliculasApi->forPage(1, $porPagina),
-            $data['total_results'] ?? $peliculasApi->count(),
-            $porPagina,
-            $page,
-            [
-                'path' => $request->url(),
-                'query' => $request->query()
-            ]
-        );
+        $data = $tmdb->buscarPeliculas($query, $request->query('page', 1));
+        $peliculas = $this->paginarBusquedaTmdb($request, 'pelicula', $data);
 
         return view('pelicula.index', compact('peliculas', 'query', 'listas'));
     }
@@ -105,39 +51,11 @@ class PeliculaController extends Controller
      */
     public function filtrarPorGenero(TmdbService $tmdb, Request $request, $genero)
     {
-        $usuario = Auth::user();
-        $listas = $usuario?->listas()->where('tipo', 'pelicula')->withCount('peliculas')->get() ?? collect();
-
-        $page = $request->query('page', 1);
-        $porPagina = 18;
-        $tmdbPorPagina = 20;
-        $totalNecesario = $page * $porPagina;
-        $paginasTmdb = ceil($totalNecesario / $tmdbPorPagina);
-        $peliculasTotales = collect();
-
-        //Películas ocultas en mi base de datos
-        $ocultas = ContenidoControl::where('tipo', 'pelicula')->where('visible', false)->pluck('api_id')->toArray();
-
-        for ($i = 1; $i <= $paginasTmdb; $i++) {
-            //Función de services
-            $data = $tmdb->getPeliculasPorGenero($genero, $i);
-            $peliculasTotales = $peliculasTotales->merge($data['results'] ?? []);
-        }
-
-        //Filtrar películas ocultas
-        $peliculasTotales = $peliculasTotales->reject(function ($pelicula) use ($ocultas) {
-            return in_array($pelicula['id'], $ocultas);
-        });
-
-        $peliculas = new LengthAwarePaginator(
-            $peliculasTotales->forPage($page, $porPagina),
-            $peliculasTotales->count(),
-            $porPagina,
-            $page,
-            [
-                'path' => route('peliculas_genero', $genero),
-                'query' => $request->query()
-            ]
+        $listas = $this->listasDelUsuario('pelicula', 'peliculas');
+        $peliculas = $this->paginarCatalogoTmdb(
+            $request, 'pelicula',
+            fn ($i) => $tmdb->getPeliculasPorGenero($genero, $i),
+            route('peliculas_genero', $genero)
         );
 
         return view('pelicula.index', compact('peliculas', 'genero', 'listas'));
@@ -150,7 +68,7 @@ class PeliculaController extends Controller
     {
         $usuario = Auth::user();
 
-        $listas = $usuario?->listas()->where('tipo', 'pelicula')->withCount('peliculas')->get() ?? collect();
+        $listas = $this->listasDelUsuario('pelicula', 'peliculas');
         //petición a la API
         $pelicula = app(TmdbService::class)->getPelicula($id);
         abort_if(empty($pelicula), 503, 'No se pudo cargar la película, inténtalo de nuevo.');
@@ -197,26 +115,8 @@ class PeliculaController extends Controller
                 ->get();
         }
 
-        //Para que el gestor pueda ocultar el contenido si lo ve necesario
-        $oculta = ContenidoControl::where('tipo', 'pelicula')
-        ->where('api_id', $id)
-        ->where('visible', false)
-        ->exists();
-        if ($oculta) {
-            if (!$usuario) {
-                abort(403);
-            }
-            if (!in_array($usuario->role, ['gestor', 'admin'])) {
-                abort(403);
-            }
-
-        }
-        // dd([
-        //     'oculta' => $oculta,
-        //     'usuario' => $usuario,
-        //     'role' => $usuario?->role,
-        //     'check' => in_array($usuario->role, ['gestor', 'admin'])
-        // ]);
+        //Para que el gestor pueda ocultar el contenido si lo ve necesario (403 para el resto)
+        $oculta = $this->estaOculto('pelicula', $id, $usuario);
 
         return view('pelicula.detalle-pelicula', compact('pelicula', 'actores', 'estado', 'puntuacion', 'peliculaBD', 'generosBD', 'resenas', 'listas', 'oculta'));
     }
@@ -314,31 +214,13 @@ class PeliculaController extends Controller
     //Función para que el gestor pueda ocultar el contenido
     public function ocultarPelicula(Request $request)
     {
-        $request->validate([
-            'pelicula_id' => 'required'
-        ]);
-
-        ContenidoControl::updateOrCreate(
-            [
-                'tipo' => 'pelicula',
-                'api_id' => $request->pelicula_id,
-            ],
-            [
-                'visible' => false
-            ]
-        );
-
-        return back()->with('mensaje', 'Película oculta correctamente');
+        return $this->cambiarVisibilidad($request, 'pelicula', 'pelicula_id', false, 'Película oculta correctamente');
     }
 
-    //Función para volver a mostrar la película que hemos oculatado
+    //Función para volver a mostrar la película que hemos ocultado
     public function mostrarPelicula(Request $request)
     {
-        ContenidoControl::where('tipo', 'pelicula')
-            ->where('api_id', $request->pelicula_id)
-            ->update(['visible' => true]);
-
-        return back()->with('mensaje', 'Película visible correctamente');;
+        return $this->cambiarVisibilidad($request, 'pelicula', 'pelicula_id', true, 'Película visible correctamente');
     }
 
 }
