@@ -71,8 +71,11 @@ class VideojuegoController extends Controller
         $page = $request->query('page', 1);
         $data = $rawg->getJuegosBonitos($page);
 
+        $ocultas = $this->idsOcultos('videojuego');
+
         $results = collect($data['results'] ?? [])
             ->filter(fn($j) => !empty($j['background_image']))
+            ->reject(fn($j) => in_array($j['id'], $ocultas))
             ->values()
             ->take(18);
 
@@ -87,11 +90,6 @@ class VideojuegoController extends Controller
                 'query' => $request->query()
             ]
         );
-
-        $ocultas = $this->idsOcultos('videojuego');
-        $videojuegosTotales = $juegos->reject(function ($videojuego) use ($ocultas) {
-            return in_array($videojuego['id'], $ocultas);
-        });
 
         //Traducir los generos en la función privada, si no sale todo en inglés.
         $generos = $this->traducirGeneros($rawg);
@@ -114,7 +112,7 @@ class VideojuegoController extends Controller
 
         //Si no hay búsqueda nos vamos al index
         if (!$query) {
-            return redirect()->route('videojuegos.index');
+            return redirect()->route('inicio_videojuegos');
         }
 
         //Videojuegos ocultos en mi base de datos
@@ -237,12 +235,15 @@ class VideojuegoController extends Controller
         $resenas = collect();
 
         if ($usuario && $juegoBD) {
-
             $relacion = $usuario->videojuegos()->where('videojuego_id', $juegoBD->id)->first();
             if ($relacion) {
                 $estado = $relacion->pivot->estado;
                 $puntuacion = $relacion->pivot->puntuacion;
             }
+        }
+
+        // Las reseñas aprobadas las ve todo el mundo, como en películas y series
+        if ($juegoBD) {
             $resenas = ResenaVideojuego::where('videojuego_id', $juegoBD->id)
                 ->where('aprobada', true)
                 ->with('usuario')
@@ -272,10 +273,11 @@ class VideojuegoController extends Controller
         ]);
 
         $videojuego = app(CatalogoSync::class)->videojuego($request->videojuego_id);
+        $pivot = $usuario->videojuegos()->where('videojuego_id', $videojuego->id)->first()?->pivot;
         $usuario->videojuegos()->syncWithoutDetaching([
             $videojuego->id => [
                 'estado' => $request->estado,
-                'puntuacion' => null
+                'puntuacion' => $pivot->puntuacion ?? null
             ]
         ]);
 

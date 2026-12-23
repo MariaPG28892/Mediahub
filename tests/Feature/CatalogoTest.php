@@ -6,6 +6,7 @@ use App\Models\ContenidoControl;
 use App\Models\Lista;
 use App\Models\Pelicula;
 use App\Models\ResenaPelicula;
+use App\Models\ResenaVideojuego;
 use App\Models\Serie;
 use App\Models\User;
 use App\Models\Videojuego;
@@ -378,5 +379,56 @@ class CatalogoTest extends TestCase
         }
 
         $this->assertDatabaseCount('contenido_control', 0);
+    }
+
+    // ------------------------------------------- fallos corregidos (videojuegos)
+
+    public function test_el_catalogo_de_videojuegos_esconde_los_ocultos(): void
+    {
+        $this->fakeApis();
+        $this->ocultar('videojuego', 900);
+
+        $this->actingAs($this->usuario())->get(route('inicio_videojuegos'))
+            ->assertOk()->assertDontSee('Juego Uno');
+    }
+
+    public function test_el_filtro_de_genero_de_videojuegos_esconde_los_ocultos(): void
+    {
+        $this->fakeApis();
+        $this->ocultar('videojuego', 900);
+
+        $this->actingAs($this->usuario())->get(route('videojuegos_genero', 4))
+            ->assertOk()->assertDontSee('Juego Uno');
+    }
+
+    public function test_buscar_videojuegos_sin_texto_vuelve_al_catalogo(): void
+    {
+        $this->actingAs($this->usuario())->get(route('buscar_videojuego'))
+            ->assertRedirect(route('inicio_videojuegos'));
+    }
+
+    public function test_las_resenas_aprobadas_de_un_videojuego_las_ve_cualquier_usuario(): void
+    {
+        $this->fakeApis();
+        $autor = $this->usuario();
+        $juego = Videojuego::create(['rawg_id' => 900, 'nombre' => 'Juego Uno']);
+        ResenaVideojuego::create(['user_id' => $autor->id, 'videojuego_id' => $juego->id, 'contenido' => 'Reseña aprobada', 'aprobada' => true]);
+        ResenaVideojuego::create(['user_id' => $autor->id, 'videojuego_id' => $juego->id, 'contenido' => 'Reseña pendiente', 'aprobada' => false]);
+
+        // Un usuario que no ha guardado el juego tampoco tiene relación con él
+        $this->actingAs($this->usuario())->get(route('ver_detalle_videojuego', 900))
+            ->assertOk()->assertSee('Reseña aprobada')->assertDontSee('Reseña pendiente');
+    }
+
+    public function test_cambiar_el_estado_de_un_videojuego_conserva_la_puntuacion(): void
+    {
+        $this->fakeApis();
+        $usuario = $this->usuario();
+
+        $this->actingAs($usuario)->post(route('guardar_rating_videojuego'), ['videojuego_id' => 900, 'puntuacion' => 4]);
+        $this->actingAs($usuario)->post(route('guardar_estado_videojuego'), ['videojuego_id' => 900, 'estado' => 'favorito']);
+
+        $juego = Videojuego::where('rawg_id', 900)->firstOrFail();
+        $this->assertDatabaseHas('videojuego_user', ['videojuego_id' => $juego->id, 'estado' => 'favorito', 'puntuacion' => 4]);
     }
 }
